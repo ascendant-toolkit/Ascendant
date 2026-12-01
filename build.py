@@ -173,6 +173,11 @@ def plural(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def section_label(sec):
+    """'Topic 4: ...' for syllabus topics; sections marked 'extra' (exam technique, changes) have no topic number."""
+    return sec["title"] if sec.get("extra") else f"Topic {sec['n']}: {sec['title']}"
+
+
 # Index chapters -> path, and artifacts -> chapters.
 chapter_info = {}  # (course, key) -> dict(path, title, crumbs, chapter)
 for ckey, c in COURSES.items():
@@ -184,7 +189,7 @@ for ckey, c in COURSES.items():
             for ch in sec["chapters"]:
                 chapter_info[(ckey, ch["id"])] = {
                     "path": f"{ckey}/{sec['id']}/{ch['id']}/", "ch": ch,
-                    "parents": [(f"Topic {sec['n']}: {sec['title']}", f"{ckey}/{sec['id']}/")],
+                    "parents": [(section_label(sec), f"{ckey}/{sec['id']}/")],
                 }
     else:
         for lv in c["levels"]:
@@ -281,7 +286,7 @@ def chapter_page(ckey, key):
     info = chapter_info[(ckey, key)]
     c, ch = COURSES[ckey], info["ch"]
     arts = by_chapter.get((ckey, key), [])
-    label = chapter_label(ch, "Exam preparation")
+    label = chapter_label(ch, ch.get("kicker", "Exam preparation"))
     revs = [a for a in arts if is_review(a)]
     ress = [a for a in arts if not is_review(a)]
 
@@ -331,10 +336,10 @@ def build_courses():
             for sec in c["sections"]:
                 keys = [(ckey, ch["id"]) for ch in sec["chapters"]]
                 cards.append(card(f"{sec['id']}/", str(sec["n"]), sec["title"], plural(len(sec["chapters"]), "chapter"), count(keys)))
-                sub_crumbs = [("Home", ""), (c["title"], f"{ckey}/"), (f"Topic {sec['n']}", None)]
+                sub_crumbs = [("Home", ""), (c["title"], f"{ckey}/"), (sec["title"] if sec.get("extra") else f"Topic {sec['n']}", None)]
                 grid = chapter_grid(ckey, ckey, sec["chapters"])
                 write(f"{ckey}/{sec['id']}/index.html",
-                      layout(sec["title"], head(sec["title"], f"Topic {sec['n']} of the {c['title']} syllabus.", c["title"]) + grid,
+                      layout(sec["title"], head(sec["title"], sec.get("lead") or f"Topic {sec['n']} of the {c['title']} syllabus.", c["title"]) + grid,
                              f"{ckey}/{sec['id']}/", ckey, sub_crumbs, c["accent"]))
                 for ch in sec["chapters"]:
                     chapter_page(ckey, ch["id"])
@@ -924,7 +929,7 @@ def build_catalog():
         if c["kind"] == "chapters":
             raw = [("Chapters", [(ch, ch["id"]) for ch in c["chapters"]])]
         elif c["kind"] == "sections":
-            raw = [(f"Topic {sec['n']}: {sec['title']}", [(ch, ch["id"]) for ch in sec["chapters"]]) for sec in c["sections"]]
+            raw = [(section_label(sec), [(ch, ch["id"]) for ch in sec["chapters"]]) for sec in c["sections"]]
         else:
             raw = [(lv["title"], [(ch, f"{lv['id']}/{ch['id']}") for ch in lv["chapters"]]) for lv in c["levels"]]
         groups, slugs = [], []

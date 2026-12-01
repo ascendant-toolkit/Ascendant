@@ -25,7 +25,7 @@ Shared components for the AS Economics artifacts (stepper animations, sliders, d
 - `lt` = A Level Econ ch 44 Liquidity Trap Lab. Older content is ported with `legacy_wrap.py` (prefixes every class with `lt-` and scopes CSS under `.lt`), so it cannot clash with kit classes.
 - `ltn` = A Level Econ ch 44 Liquidity Trap Notes.
 - Pages that keep their own CSS (`bigo`, `adtimp`, `ll`, `isort`, `bst`, `comp`, `www`, `bc`, `cyber`, `pab`): the first line of `<name>.css` is `/* legacy */`, which swaps `lib.css` for `legacy_base.css` (tab bar plus kit components scoped under `.kit`). Kit-written blocks sit in `<div class="kit">`; the page's original sections are left alone.
-- `hwl`, `dnsc`, `kww` embed the original stand-alone page as `animation.htm`, `clue-station.htm` and `worksheet.htm` (iframe; `.htm` so the build does not inject the login gate twice). `mae` = IGCSE Econ Four + Two Aims, driven by the original OBJECTIVES data.
+- `hwl`, `dnsc`, `kww` embed the original stand-alone page as `animation.htm`, `clue-station.htm` and `worksheet.htm` (iframe; `.htm` so the build does not inject the login gate twice).
 - `lab` = A Level Econ ch 40 Labour Market Forces (`python3 tools/artifact-kit/assemble.py lab "Labour Market Forces and Government Intervention" labour-market-forces`).
 - `gs` = A Level Econ ch 36 Growth and Survival of Firms (`python3 tools/artifact-kit/assemble.py gs "Growth and Survival of Firms" growth-and-survival-of-firms`).
 - `ob` = A Level Econ ch 37 Differing Objectives and Policies of Firms (`python3 tools/artifact-kit/assemble.py ob "Differing Objectives and Policies of Firms" differing-objectives-of-firms`).
@@ -53,7 +53,7 @@ Shared components for the AS Economics artifacts (stepper animations, sliders, d
 
 - `kd` = A Level Econ ch 35 Kinked Demand Curve (`python3 tools/artifact-kit/assemble.py kd "The Kinked Demand Curve" kinked-demand-curve`).
 - `c411`..`c425` = IGCSE CS chapter 4 Software reviews 4.1.1 to 4.2.5 (nine pages). Sources live in `tools/artifact-kit/ch4/` (`common.js` helpers, `skeleton.html`, then `<id>.learn.html`, `<id>.explore.html`, `<id>.js` per page). Build with `python3 tools/artifact-kit/mk_ch4.py [id ...]`, then `python3 build.py`. `ch4/smoke.sh <slug>` loads a page headless, clicks every control and reports JS errors.
-- IGCSE Economics follows the syllabus numbering (4.2 Fiscal policy, 4.3 Monetary policy), one review per sub-topic (`ig-fiscal-budget` 4.2.1 ... `ig-monetary-aims` 4.3.3; 4.1.1 is `mae`). `python3 tools/artifact-kit/mk_ig42.py` and `mk_ig43.py` build them from slices of `fisc.*` / `mon.*` (the old whole-topic overview pages, kept as resources) via `igsy.py` helpers. Chapter ids are `s<topic>-<sub>` (e.g. `s4-3`).
+- IGCSE Economics follows the syllabus numbering (4.2 Fiscal policy, 4.3 Monetary policy), one review per sub-topic (`ig-fiscal-budget` 4.2.1 ... `ig-monetary-aims` 4.3.3; 4.1.1 is `mk_ig41.py`). `python3 tools/artifact-kit/mk_ig42.py` and `mk_ig43.py` build them from slices of `fisc.*` / `mon.*` (the old whole-topic overview pages, kept as resources) via `igsy.py` helpers. Chapter ids are `s<topic>-<sub>` (e.g. `s4-3`).
 - `ss1`..`ss3` = IGCSE Econ 4.4.1 to 4.4.3 supply-side policy (`mk_ig44.py`).
 - `eg1`..`eg5` = IGCSE Econ 4.5.1 to 4.5.5 economic growth (`mk_ig45.py`; reads the shared chart helpers out of `mk_ig44.py`).
 - `em1`..`em5` = IGCSE Econ 4.6.1 to 4.6.5 employment and unemployment (`mk_ig46.py`).
@@ -86,6 +86,9 @@ Shared components for the AS Economics artifacts (stepper animations, sliders, d
 - mk_ig35.py — 3.5.1 to 3.5.3 firms and production (ig-factor-demand, ig-labour-capital-intensive, ig-production-productivity)
 - mk_ig36.py — 3.6.1 to 3.6.5 costs, revenue, objectives (ig-costs-*, ig-revenue-*, ig-firm-objectives)
 - mk_ig37.py — 3.7.1 to 3.7.2 types of markets (ig-competitive-markets, ig-monopoly-markets)
+- mk_ig41.py — 4.1 macroeconomic aims (macro-aims-explorer, bundle `ma1`) and environmental sustainability (`env1`)
+- mk_ig8.py — Paper 1 and Paper 2 guides (`z73`, `z74`); mk_igchanges.py — public 2027 syllabus changes page (`syl27`)
+- IGCSE Econ pages have been edited directly since their generators ran (model answers, 2027 syllabus removals): edit `artifacts_src/ig-*/index.html` and do not rerun the older `mk_ig*.py` (only mk_ig41, mk_ig8 and mk_igchanges are safe).
 - mk_ig7.py — Topic 7 AO1 and AO2 exam technique (ig-ao1-knowledge, ig-ao2-analysis); AO3 is ig-ao3-evaluation
 
 - `ac111`, `ac112`, `ac113`, `ac121`, `ac122`, `ac13` = A Level CS syllabus section 1 (9618), one page per syllabus group: 1.1.1 prefixes, number bases, BCD, hex (`mk_ac111.py`), 1.1.2 negative integers, binary arithmetic, overflow (`mk_ac112.py`), 1.1.3 character sets (`mk_ac113.py`), 1.2.1 bitmap and vector graphics (`mk_ac121.py`), 1.2.2 sound (`mk_ac122.py`), 1.3 compression (`mk_ac13.py`). Written from scratch with `ak.py` (A CS helpers: `EYA`, `CBK`, `AP`, `aexam`, `boxRow`) on top of `csk.py`. Run `python3 tools/artifact-kit/mk_ac111.py` etc., then `python3 build.py`. Slugs are `ac-1-1-1-...`; registered under `a-cs` `as/s1-1`, `as/s1-2`, `as/s1-3`.

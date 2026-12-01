@@ -272,7 +272,7 @@ table.mx td.ls{text-align:left}
   </ul>
   <p><b>Gender structure:</b> a country may have more women than men because women tend to live longer, because men die in war or dangerous work, or because young men emigrate to work abroad.</p>
   <h2>More key terms from the coursebook</h2>
-  <div class="tw"><table class="t"><tr><th>Term</th><th>Meaning</th></tr><tr><td><b>Net immigration</b></td><td>More people coming to live in a country than leaving it.</td></tr><tr><td><b>Infant mortality rate</b></td><td>The number of deaths of babies under one year old per 1,000 live births in a year.</td></tr><tr><td><b>Population pyramid</b></td><td>A chart showing the number or proportion of the population in each age group, split by gender.</td></tr></table></div>
+  <div class="tw"><table class="t"><tr><th>Term</th><th>Meaning</th></tr><tr><td><b>Net immigration</b></td><td>More people coming to live in a country than leaving it.</td></tr><tr><td><b>Infant mortality rate</b></td><td>The number of deaths of babies under one year old per 1,000 live births in a year.</td></tr></table></div>
 
 </section>
 
@@ -292,8 +292,8 @@ table.mx td.ls{text-align:left}
   </div>
 
   <h2>Lab 2 · Age structure</h2>
-  <p>Pick a type of population. A young structure has a wide base; an ageing one is wide at the top.</p>
-  <div class="card"><div class="row" id="paBtns" style="margin-bottom:10px"></div><svg id="labA" viewBox="0 0 760 335" role="img" aria-label="Population pyramid"></svg><div id="paOut"></div></div>
+  <p>Pick a type of population to compare the shares in each age group.</p>
+  <div class="card"><div class="row" id="paBtns" style="margin-bottom:10px"></div><svg id="labA" viewBox="0 0 760 335" role="img" aria-label="Share of the population in each age group"></svg><div id="paOut"></div></div>
 
   <h2>Lab 3 · Push and pull factors</h2>
   <p>Pick a factor to see whether it pushes people out or pulls them in.</p>
@@ -767,12 +767,11 @@ const PYR = {
   old: { n: "Ageing population (like Japan)", b: [12, 14, 16, 30, 28] },
 };
 const BANDS = ["0-14", "15-29", "30-44", "45-64", "65+"];
-function pyrChart(b) {
-  const cx = 380, k = 9, bh = 46; let o = SV.line(cx, 20, cx, 290) + SV.text(cx - 6, 14, "Male", "sm", { "text-anchor": "end" }) + SV.text(cx + 6, 14, "Female", "sm");
-  b.forEach((v, i) => { const y = 250 - i * (bh + 6), w = (v / 2) * k; o += SV.rect(cx - w, y, w, bh, "", { style: `fill:var(${i === 0 || i === 4 ? "--warn" : "--accent"})`, opacity: 0.85 }) + SV.rect(cx, y, w, bh, "", { style: `fill:var(${i === 0 || i === 4 ? "--warn" : "--accent"})`, opacity: 0.85 }) + SV.text(cx - w - 8, y + bh / 2 + 4, v + "%", "sm bd", { "text-anchor": "end" }) + SV.text(cx + 330, y + bh / 2 + 4, BANDS[i], "sm"); });
-  return o + SV.text(cx + 330, 300, "Age", "sm") + SV.text(60, 326, "Amber bars: dependants (0-14 and 65+). Blue: working age.", "sm");
+function ageChart(b) {
+  const base = 270, k = 6; let o = SV.line(60, base, 700, base);
+  b.forEach((v, i) => { const x = 90 + i * 122, h = v * k; o += SV.rect(x, base - h, 90, h, "", { style: `fill:var(${i === 0 || i === 4 ? "--warn" : "--accent"})`, opacity: 0.85 }) + SV.text(x + 45, base - h - 8, v + "%", "lbl bd", { "text-anchor": "middle" }) + SV.text(x + 45, base + 22, BANDS[i], "sm", { "text-anchor": "middle" }); });
+  return o + SV.text(380, 318, "Age group. Amber: dependants (0-14 and 65+). Blue: working age.", "sm", { "text-anchor": "middle" });
 }
-
 function natChart(s) {
   const x0 = 330, k = 16; let o = "";
   const row = (i, label, v, c, op) => { const y = 40 + i * 62, w = Math.abs(v) * k; return `<g opacity="${op}">` + SV.text(24, y + 24, label, "lbl bd", { "text-anchor": "start" }) + SV.rect(v >= 0 ? x0 : x0 + v * k, y, w, 38, "", { style: `fill:var(${c})`, opacity: 0.85 }) + SV.text(v >= 0 ? x0 + w + 8 : x0 + v * k - 8, y + 25, (v >= 0 ? "" : "−") + Math.abs(v), "lbl bd", { "text-anchor": v >= 0 ? "start" : "end" }) + "</g>"; };
@@ -830,7 +829,7 @@ function labA() {
   $$("#paBtns .b").forEach((b) => (b.onclick = () => { selA = b.dataset.k; labA(); }));
   const y = t.b[0], o = t.b[4], w = 100 - y - o, dep = (y + o) / w;
   $("#paOut").innerHTML = `<div class="tw"><table class="t"><tr><th>Aged 0-14</th><th>Working age (15-64)</th><th>Aged 65+</th><th>Dependency ratio</th></tr><tr><td>${y}%</td><td>${w}%</td><td>${o}%</td><td>${money(dep, 2)} dependants per worker</td></tr></table></div><p class="note">Illustrative shares. A young structure has many children to support; an ageing one has many pensioners.</p>`;
-  $("#labA").innerHTML = pyrChart(t.b);
+  $("#labA").innerHTML = ageChart(t.b);
 }
 const PP = [
   { n: "Low wages and unemployment at home", t: "Push", e: "People leave to find work and higher pay abroad." },
@@ -882,7 +881,6 @@ Lib.quiz($("#qz1"), { qs: [
 Lib.cards($("#fc1"), { cards: [
   ["Net immigration", "More people coming to live in a country than leaving it."],
   ["Infant mortality rate", "The number of deaths of babies under one year old per 1,000 live births in a year."],
-  ["Population pyramid", "A chart showing the number or proportion of the population in each age group, split by gender."],
   ["Birth rate", "The number of live births per 1,000 of the population in a year."],
   ["Death rate", "The number of deaths per 1,000 of the population in a year."],
   ["Natural increase", "The birth rate minus the death rate."],

@@ -83,10 +83,15 @@ IG_ECON_SECTIONS = [
         _sy(5, 1, "Living standards"), _sy(5, 2, "Poverty"), _sy(5, 3, "Population"), _sy(5, 4, "Differences in economic development between countries")]},
     {"id": "section-6", "n": 6, "title": "International trade and globalisation", "chapters": [
         _sy(6, 1, "Specialisation and free trade"), _sy(6, 2, "Globalisation and trade restrictions"), _sy(6, 3, "Foreign exchange rates"), _sy(6, 4, "Current account of the balance of payments")]},
-    {"id": "section-7", "n": 7, "title": "Exam technique", "chapters": [
+    {"id": "section-7", "n": 7, "title": "Exam technique", "extra": True, "lead": "How both papers work from 2027, and how to earn marks for each assessment objective.", "chapters": [
+        {"id": "paper-1", "n": None, "label": "P1", "title": "Paper 1: Multiple choice", "group": None},
+        {"id": "paper-2", "n": None, "label": "P2", "title": "Paper 2: Structured questions", "group": None},
         {"id": "ao1", "n": None, "label": "AO1", "title": "Assessment Objective 1: Knowledge and understanding", "group": None},
         {"id": "ao2", "n": None, "label": "AO2", "title": "Assessment Objective 2: Analysis", "group": None},
         {"id": "ao3", "n": None, "label": "AO3", "title": "Assessment Objective 3: Evaluation", "group": None},
+    ]},
+    {"id": "section-8", "n": 8, "title": "Syllabus changes", "extra": True, "lead": "What has been added and removed for exams from 2027.", "chapters": [
+        {"id": "changes-2027", "n": None, "label": "2027", "title": "What changes from 2027", "kicker": "Syllabus changes", "group": None},
     ]},
 ]
 
@@ -440,6 +445,9 @@ ARTIFACTS = [
     {"src": "macro-aims-explorer", "role": "review", "at": "4.1.1", "title": "Macroeconomic Aims", "kind": "Interactive",
      "desc": "4.1.1 The macroeconomic aims of government, why they matter, the criteria for meeting them and the conflicts between them.",
      "places": [("ig-econ", "s4-1")]},
+    {"src": "ig-environmental-sustainability", "role": "review", "at": "4.1.2", "title": "Environmental Sustainability", "kind": "Interactive",
+     "desc": "New for 2027: the environmental sustainability aim, why governments choose it, how success is judged, policies and the conflict with growth.",
+     "places": [("ig-econ", "s4-1")]},
     {"src": "ig-fiscal-budget", "role": "review", "at": "4.2.1", "title": "Government Budget", "kind": "Interactive",
      "desc": "4.2.1 Budget deficits, surpluses and the national debt, how to calculate them, and automatic stabilisers, with animated diagrams, labs and exam practice.",
      "places": [("ig-econ", "s4-2")]},
@@ -514,9 +522,6 @@ ARTIFACTS = [
      "places": [("ig-econ", "s4-6")]},
     {"src": "ig-unemployment-policies", "role": "review", "at": "4.6.5", "title": "Policies to Reduce Unemployment", "kind": "Interactive",
      "desc": "4.6.5 Demand-side and supply-side policies matched to the type of unemployment, and how effective each is.",
-     "places": [("ig-econ", "s4-6")]},
-    {"src": "ig-employment-patterns-extension", "role": "review", "at": "4.6.99", "title": "Extension: Changing Patterns and Levels of Employment", "kind": "Interactive",
-     "desc": "Extension, not in the 2027-29 syllabus: sector, gender, public/private and informal work, job quality, and changes in employment and the labour force.",
      "places": [("ig-econ", "s4-6")]},
     {"src": "ig-inflation-definitions", "role": "review", "at": "4.7.1", "title": "Definitions of Inflation and Deflation", "kind": "Interactive",
      "desc": "4.7.1 What inflation, disinflation and deflation mean and how inflation changes the value of money.",
@@ -661,6 +666,15 @@ ARTIFACTS = [
     {"src": "ig-firm-objectives", "role": "review", "at": "3.6.5", "title": "Objectives of Firms", "kind": "Interactive", "desc": "3.6.5 Survival, social welfare, profit maximisation and growth.", "places": [("ig-econ", "s3-6")]},
     {"src": "ig-competitive-markets", "role": "review", "at": "3.7.1", "title": "Competitive Markets", "kind": "Interactive", "desc": "3.7.1 Characteristics, advantages and disadvantages of competitive markets.", "places": [("ig-econ", "s3-7")]},
     {"src": "ig-monopoly-markets", "role": "review", "at": "3.7.2", "title": "Monopoly Markets", "kind": "Interactive", "desc": "3.7.2 Characteristics, advantages and disadvantages of monopoly markets.", "places": [("ig-econ", "s3-7")]},
+    {"src": "ig-econ-paper1-guide", "role": "review", "title": "Paper 1: Multiple Choice", "kind": "Interactive",
+     "desc": "The 40-question, one-hour paper from 2027: format, method, common traps and timed practice.",
+     "places": [("ig-econ", "paper-1")]},
+    {"src": "ig-econ-paper2-guide", "role": "review", "title": "Paper 2: Structured Questions", "kind": "Interactive",
+     "desc": "The two-hour, 80-mark paper from 2027: Section A and B, marks for each part, levels of response and timing.",
+     "places": [("ig-econ", "paper-2")]},
+    {"src": "ig-econ-syllabus-changes", "public": True, "tier": "free", "title": "What Changes from 2027", "kind": "Guide",
+     "desc": "New exam formats, added and removed content and new sub-topic numbers for the 2027 to 2029 syllabus.",
+     "places": [("ig-econ", "changes-2027")]},
     {"src": "ig-ao1-knowledge", "role": "review", "title": "AO1 Knowledge and Understanding: Securing the Recall Marks", "kind": "Interactive",
      "desc": "Definitions, formulas and terminology: what AO1 tests, the command words that signal it, a time budget for Paper 2 and model answers.",
      "places": [("ig-econ", "ao1")]},
