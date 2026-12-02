@@ -11,8 +11,12 @@ START = "<!-- extra exam-style -->"
 CLS = {"K": "k", "A": "a", "N": "n", "E": "e"}
 
 DATA = {}
-for _mod in ("ig_exam_extra_1",):
+for _mod in ("ig_exam_extra_1", "ig_exam_extra_2", "ig_exam_extra_3"):
     DATA.update(__import__(_mod).DATA)
+
+# near-repeats of questions the lessons already have
+DROP = ['Explain how a government could use a subsidy to help reduce a current account deficit.', "Explain what is meant by the question 'for whom to produce'.", 'Explain two characteristics of a competitive market.', 'Explain the difference between an economic good and a free good.', 'Explain two internal economies of scale.', 'Explain the difference between price elastic and price inelastic demand.', 'Explain the difference between elastic and inelastic supply.', 'Explain why the supply of fresh strawberries is price inelastic in the short run.', 'Explain the difference between revenue and profit.', 'Explain the difference between an extension of supply and an increase in supply.', 'Explain one consequence of a persistent current account deficit.', 'Discuss whether economic growth is always harmful to the environment.', 'Explain what is meant by a recession.', 'Explain the difference between inflation and deflation.', 'Explain two causes of poverty.', 'Explain the difference between absolute poverty and relative poverty.', 'Explain the difference between supply-side policy and demand-side policy.', 'Explain how privatisation might improve efficiency.']
+DATA = {k: [q for q in v if q[2] not in DROP] for k, v in DATA.items()}
 
 
 def _q(cmd, marks, q, tip, paras):
