@@ -1,0 +1,211 @@
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">A Level Computer Science · 9618 · Syllabus 14.1 · Resource</div>
+  <h1>BitTorrent Explained</h1>
+  <p class="cbook">Coursebook: Chapter 14 · Communication and internet technologies, section 14.1 Protocols</p>
+  <p class="lead">How BitTorrent shares a file peer to peer: pieces, the torrent file, the tracker, the swarm and seeds, with animations, a swarm simulator, a server-against-swarm calculator and the real 9618 questions.</p>
+</header>
+
+<nav class="tablist" role="tablist" aria-label="Sections">
+  <button role="tab" data-p="learn">Learn</button>
+  <button role="tab" data-p="watch">Watch</button>
+  <button role="tab" data-p="explore">Explore</button>
+  <button role="tab" data-p="practise">Practise</button>
+  <button role="tab" data-p="real">Real world</button>
+  <button role="tab" data-p="exam">Exam questions</button>
+  <button role="tab" data-p="tips">Tips &amp; keywords</button>
+</nav>
+
+<section id="learn" role="tabpanel">
+  <div class="card big"><h3>This page in five sentences</h3>
+  <p><b>BitTorrent</b> is an Application layer protocol for <b>peer-to-peer file sharing</b>. The file is split into equal <b>pieces</b>, and a small <b>torrent file</b> describes it. A <b>tracker</b> gives a new peer a list of the other computers in the <b>swarm</b>, and the peer then downloads different pieces from many of them at the same time. Every piece it receives it can pass on, so a peer that has the whole file and keeps sharing it is a <b>seed</b>. No central server holds the file, which is why BitTorrent copes with thousands of users at once.</p></div>
+
+  <h2>1 · The problem it solves</h2>
+  <p>With HTTP or FTP, one server holds the file and every user downloads a full copy from it. If 1000 people want a 4 GB file, the server must upload 4000 GB, and everyone slows down together. BitTorrent turns each downloader into an uploader too, so <b>the more people want the file, the more places there are to get it from</b>.</p>
+  <div class="tw"><table class="t">
+    <tr><th></th><th>Client and server (HTTP, FTP)</th><th>BitTorrent (peer to peer)</th></tr>
+    <tr><td><b>Where the file is</b></td><td>On one server</td><td>Spread across the peers in the swarm</td></tr>
+    <tr><td><b>Who uploads</b></td><td>Only the server</td><td>Every peer that has a piece</td></tr>
+    <tr><td><b>More users means</b></td><td>More load on the server, slower for everyone</td><td>More sources, so it can get faster</td></tr>
+    <tr><td><b>If the source goes offline</b></td><td>Nobody can download</td><td>Downloads continue while the pieces exist somewhere in the swarm</td></tr>
+    <tr><td><b>Status of the computers</b></td><td>Server and clients are different</td><td>All peers are of equal status</td></tr>
+  </table></div>
+
+  <h2>2 · The parts of BitTorrent</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Part</th><th>What it is</th></tr>
+    <tr><td><b>Piece</b></td><td>One of the equal-sized parts the file is split into. Pieces are downloaded separately and in any order</td></tr>
+    <tr><td><b>Torrent file</b></td><td>A small descriptor file: the file's name and size, the size of each piece, a <b>hash</b> for every piece so it can be checked, and the address of the tracker. It does <b>not</b> contain the file</td></tr>
+    <tr><td><b>Tracker</b></td><td>A server that keeps data about the peers in the swarm (their addresses). It never holds the file or any of its pieces</td></tr>
+    <tr><td><b>Peer</b></td><td>Any computer taking part in the sharing: it downloads pieces it lacks and uploads pieces it has</td></tr>
+    <tr><td><b>Seed</b></td><td>A peer that has every piece and keeps sharing. At least one seed (or a set of peers that together hold every piece) must exist for the file to be completed</td></tr>
+    <tr><td><b>Swarm</b></td><td>All the peers sharing one particular file at the same time</td></tr>
+  </table></div>
+
+  <h2>3 · How a download works</h2>
+  <ol>
+    <li>A user who has the whole file creates a <b>torrent file</b>. The file is split into equal <b>pieces</b> and a hash of each piece is stored in the torrent file. That user is the first <b>seed</b>.</li>
+    <li>A new user gets the torrent file, for example from a website. The website holds only this small file, not the large one.</li>
+    <li>The user's BitTorrent program connects to the <b>tracker</b> named in the torrent file.</li>
+    <li>The tracker replies with a list of <b>peers</b> in the <b>swarm</b>.</li>
+    <li>The program connects to several of those peers and asks each for a <b>different piece</b>, so pieces arrive from many places at once.</li>
+    <li>Each piece is <b>checked against its hash</b>. A piece that does not match is thrown away and requested again.</li>
+    <li>Every verified piece can be <b>shared immediately</b> with other peers. When the user has all the pieces the file is complete, and by staying connected they become a <b>seed</b>.</li>
+  </ol>
+  <div class="tip"><b class="h">Beyond the syllabus</b>Real clients also use <b>magnet links</b> (a short link that identifies the file instead of a torrent file), <b>DHT</b> (a way of finding peers without a tracker), <b>rarest first</b> (asking for the piece fewest peers have, so every piece stays available) and <b>tit for tat</b> (uploading more to peers who upload to you). They are not named in the 14.1 syllabus, so do not rely on them in an answer.</div>
+
+  <h2>4 · Advantages and disadvantages</h2>
+  <div class="grid2">
+    <div class="card"><h3>Advantages</h3><ul>
+      <li>The load is <b>shared across the swarm</b>, so no single server is overloaded.</li>
+      <li>Downloads can be <b>faster</b> because pieces arrive from many peers at once.</li>
+      <li>No <b>single point of failure</b>: the file is still available if some peers leave.</li>
+      <li>The cost of distributing a large file is spread over the users, so the publisher needs less bandwidth.</li>
+      <li>Bad pieces are detected by the hash check, and a download can be paused and resumed.</li>
+    </ul></div>
+    <div class="card"><h3>Disadvantages</h3><ul>
+      <li>Speed depends on the <b>number of seeds and peers</b> and their upload speeds; a rare file can be slow.</li>
+      <li>If <b>no peer has some piece</b>, the download stalls and cannot finish.</li>
+      <li>Peers use their own <b>upload bandwidth</b> and their IP addresses are visible to the swarm.</li>
+      <li>Nobody controls the content, so it can be used to share <b>copyright material</b> illegally and files may contain <b>malware</b>.</li>
+      <li>The tracker is a possible weak point if it goes offline (modern clients can find peers without it).</li>
+    </ul></div>
+  </div>
+
+  <h2>5 · Common mistakes</h2>
+  <ul>
+    <li>Saying the tracker holds the file. It holds only <b>data about the peers</b>; the pieces come from the peers.</li>
+    <li>Saying BitTorrent is "a website for downloading" or "illegal". It is a protocol, and it has many legal uses.</li>
+    <li>Saying the file is sent in one stream from one place. It arrives as <b>pieces from many peers</b>.</li>
+    <li>Describing a download without saying that <b>peers also upload</b>.</li>
+  </ul>
+</section>
+
+<section id="watch" role="tabpanel" hidden>
+  <h2>1 · One server against a swarm</h2>
+  <p>Four users want the same large file. Press Play, or click the steps.</p>
+  <div id="stA"></div>
+  <h2>2 · A download, step by step</h2>
+  <div id="stB"></div>
+  <h2>3 · Why every piece is checked</h2>
+  <div id="stC"></div>
+</section>
+
+<section id="explore" role="tabpanel" hidden>
+  <h2>Lab 1 · Run a swarm</h2>
+  <p>The file has 8 pieces. Every seed and every peer can upload <b>one piece per round</b>. Choose the seeds and the number of downloaders, then press Next round. Switch between a server that only the seeds provide and BitTorrent, where downloaders share what they have.</p>
+  <div class="card"><div id="sdS"></div><div id="sdP"></div>
+  <div class="btnrow"><button class="b pri" id="sdM1">BitTorrent: peers share</button><button class="b" id="sdM2">Seeds only (like a server)</button></div>
+  <div id="sdT"></div><div class="btnrow"><button class="b pri" id="sdN">Next round</button><button class="b" id="sdA">Run to the end</button><button class="b" id="sdR">Reset</button></div><div class="verdict" id="sdV"></div></div>
+
+  <h2>Lab 2 · How long does everyone wait?</h2>
+  <p>An idealised comparison of one server with a swarm. It ignores delays, overheads and peers leaving, so use it to see the shape of the effect, not exact times.</p>
+  <div class="card"><div id="cmF"></div><div id="cmN"></div><div id="cmU"></div><div id="cmP"></div><div id="cmD"></div>
+  <div class="readout" id="cmO"></div><div class="verdict" id="cmV"></div></div>
+
+  <h2>Lab 3 · Can the download finish?</h2>
+  <p>A file has 6 pieces and the swarm has four peers. Click a peer to take it offline or bring it back, and see whether every piece is still available.</p>
+  <div class="card"><div id="avB" class="btnrow"></div><div id="avO"></div></div>
+</section>
+
+<section id="practise" role="tabpanel" hidden>
+  <h2>1 · Key words</h2><div id="m2" class="card"></div>
+  <h2>2 · Which part is it?</h2><div id="cl1" class="card"></div>
+  <h2>3 · Client and server, or BitTorrent?</h2><div id="cl2" class="card"></div>
+  <h2>4 · Put a download in order</h2><div id="o1" class="card"></div>
+  <h2>5 · Pieces and peers</h2><div id="c1"></div>
+  <h2>6 · Multiple choice</h2><div id="qz1"></div>
+</section>
+
+<section id="real" role="tabpanel" hidden>
+<p class="note">Examples are explained in general terms. Check current details before quoting them in an exam answer.</p>
+  <div class="rw"><h3>Downloading a Linux distribution</h3><p>Projects that publish large installer images often offer a torrent as well as a normal download. Thousands of people fetch it at release time, and the swarm takes much of the load that would otherwise fall on the project's servers.</p><div class="use"><b>Exam use:</b> BitTorrent: peer-to-peer file sharing; no central server holds the file.</div></div>
+  <div class="rw"><h3>Sharing a large public dataset</h3><p>Archives and research groups offer very large datasets as torrents. Users who finish downloading keep sharing, so the archive pays for less bandwidth.</p><div class="use"><b>Exam use:</b> Peers become sources for the pieces they have received; the load is spread.</div></div>
+  <div class="rw"><h3>Distributing game updates</h3><p>A game publisher can push a large patch to millions of players by letting players' computers send pieces to each other, with each piece checked against its hash.</p><div class="use"><b>Exam use:</b> Pieces from many peers at once; the hash check detects a damaged piece.</div></div>
+  <div class="rw"><h3>When it goes wrong</h3><p>A torrent of a popular film that nobody is sharing legally is copyright infringement, and a file from an unknown source may contain malware. The protocol is neutral: what matters is what is shared and whether the owner allows it.</p><div class="use"><b>Exam use:</b> BitTorrent is a protocol, not a website and not automatically illegal.</div></div>
+</section>
+
+<section id="exam" role="tabpanel" hidden>
+  <h2>Exam questions</h2>
+  <p>Part 1 is the real 9618 questions on BitTorrent (Paper 3), 2023 to 2025. Part 2 is a set of review questions on the whole protocol; they are not in exam format. Open each question for a reminder, a model answer and a common mistake. Each coloured phrase earns one mark; the number shows which mark point it is.</p>
+  <div class="key"><span class="k"><i></i> mark-scheme point</span><span class="a"><i></i> second part or applied point</span></div>
+  <h2>1. Past paper questions</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Session</th><th>Paper</th><th>Question</th><th>Marks</th><th>What it asks</th></tr>
+    <tr><td>O/N 2023</td><td>31, 33</td><td>2(a)</td><td>4</td><td>Match four protocols to their uses, including BitTorrent</td></tr>
+    <tr><td>M/J 2024</td><td>32</td><td>2(c)</td><td>3</td><td>The meaning of 'BitTorrent protocol provides peer-to-peer file sharing'</td></tr>
+    <tr><td>O/N 2025</td><td>32</td><td>3(b)</td><td>4</td><td>How files are shared using BitTorrent</td></tr>
+  </table></div>
+  <p class="note">BitTorrent is examined in Paper 3 as a name-and-describe or explain question. Questions are reworded from the papers; check the original paper and mark scheme for the exact wording.</p>
+  <details class="eq"><summary><span class="src">O/N 2023 · 9618/31, 33 · Q2(a)</span> <span class="cmd">Match</span> <span class="mark">4 marks</span> Draw one line from each protocol to its most appropriate use. Protocols: HTTP, BitTorrent, SMTP, IMAP. Uses: (A) to provide peer-to-peer file sharing; (B) when retrieving email messages from a mail server over a TCP/IP connection; (C) when transmitting hypertext documents; (D) to map MAC addresses onto IP addresses; (E) when sending email messages towards the intended destination.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Five uses, four protocols: (D) is the distractor.</div>
+    <div class="ans"><p><span class="mk k" data-t="1">HTTP matches (C) transmitting hypertext documents</span> <span class="mk k" data-t="2">BitTorrent matches (A) peer-to-peer file sharing</span> <span class="mk k" data-t="3">SMTP matches (E) sending email messages towards the destination</span> <span class="mk k" data-t="4">IMAP matches (B) retrieving email from a mail server</span></p><p>(D) is not an Application layer protocol use: mapping MAC addresses onto IP addresses is done at the Link layer.</p></div>
+    <div class="warn"><b class="h">Common mistake</b>Matching SMTP to retrieving email. SMTP sends; IMAP and POP3 retrieve.</div>
+  </div></details>
+  <details class="eq"><summary><span class="src">M/J 2024 · 9618/32 · Q2(c)</span> <span class="cmd">Explain</span> <span class="mark">3 marks</span> Explain the meaning of the phrase: BitTorrent protocol provides peer-to-peer file sharing.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Many users, directly, no central server, equal status.</div>
+    <div class="ans"><p>Any three: <span class="mk k" data-t="1">BitTorrent allows the sharing of files between thousands of users connected together over the internet</span> <span class="mk k" data-t="2">It allows more users to share files with each other than would be the case with a simple peer-to-peer network</span> <span class="mk k" data-t="3">Users share files directly with each other: their computers act as peers</span> <span class="mk k" data-t="4">No web server / central device is used: all users are of equal status</span></p></div>
+  </div></details>
+  <details class="eq"><summary><span class="src">O/N 2025 · 9618/32 · Q3(b)</span> <span class="cmd">Describe</span> <span class="mark">4 marks</span> Describe how files are shared using the BitTorrent protocol.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Torrent file, pieces, tracker and swarm, peers become sources, seeds.</div>
+    <div class="ans"><p>Any four: <span class="mk k" data-t="1">Files are shared over a peer-to-peer network</span> <span class="mk k" data-t="2">A small torrent (descriptor) file with metadata about the file is created by a peer</span> <span class="mk k" data-t="3">The whole file must initially be on at least one peer</span> <span class="mk k" data-t="4">The file is broken into equal-sized pieces</span> <span class="mk k" data-t="5">Other peers obtain the torrent file and connect to a tracker, which holds data about all the computers in the swarm</span> <span class="mk k" data-t="6">Each peer downloads parts of the file from other peers until it has the whole file</span> <span class="mk k" data-t="7">As each peer receives a piece it becomes a source for that piece</span> <span class="mk k" data-t="8">A peer that has the complete file and shares it is a seed</span></p></div>
+    <div class="warn"><b class="h">Common mistake</b>Describing a central server that holds the file. In BitTorrent the tracker only holds data about the peers; the pieces come from the peers.</div>
+  </div></details>
+  <h2>2. Review questions</h2>
+  <p>Written for practice and revision, not taken from past papers. Use them to check your understanding before attempting the real questions above.</p>
+  <details class="eq"><summary><span class="cmd">State</span> <span class="mark">2 marks</span> State what the tracker does in a BitTorrent swarm.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Data about peers, not the file.</div>
+    <div class="ans"><p><span class="mk k" data-t="1">It keeps data about the peers (computers) that are sharing the file.</span> <span class="mk k" data-t="2">It gives a new peer a list of peers to connect to. It does not hold the file.</span></p></div>
+    <div class="warn"><b class="h">Common mistake</b>Saying the tracker holds the file.</div>
+  </div></details>
+  <details class="eq"><summary><span class="cmd">Describe</span> <span class="mark">3 marks</span> Describe the purpose of the torrent file.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Metadata, hashes, tracker.</div>
+    <div class="ans"><p><span class="mk k" data-t="1">It is a small file that describes the shared file: its name, size and the size of each piece.</span> <span class="mk k" data-t="2">It contains a hash for each piece so a peer can check that the piece it received is correct.</span> <span class="mk k" data-t="3">It gives the address of the tracker so a peer can find the swarm. It does not contain the file.</span></p></div>
+  </div></details>
+  <details class="eq"><summary><span class="cmd">Explain</span> <span class="mark">2 marks</span> Explain why a BitTorrent download can be faster than downloading the same file from one web server.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Where do the pieces come from?</div>
+    <div class="ans"><p><span class="mk k" data-t="1">The pieces are downloaded from many peers at the same time, not from one source.</span> <span class="mk k" data-t="2">Each peer also uploads pieces, so the load is spread and no single server is overloaded.</span></p></div>
+  </div></details>
+  <details class="eq"><summary><span class="cmd">Explain</span> <span class="mark">2 marks</span> A BitTorrent download stops at 97% and does not finish. Give one possible reason.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Think about which pieces exist.</div>
+    <div class="ans"><p><span class="mk k" data-t="1">No peer currently online has one or more of the missing pieces (for example every seed has left).</span> <span class="mk k" data-t="2">So the remaining pieces cannot be downloaded until a peer that has them reconnects.</span></p></div>
+  </div></details>
+  <details class="eq"><summary><span class="cmd">Explain</span> <span class="mark">2 marks</span> Explain why a peer checks each piece it receives against a hash.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Is the piece correct?</div>
+    <div class="ans"><p><span class="mk k" data-t="1">To check the piece has not been damaged or changed on the way (or been sent by a faulty or dishonest peer).</span> <span class="mk k" data-t="2">If it does not match it is discarded and requested again, so the finished file is correct.</span></p></div>
+  </div></details>
+  <details class="eq"><summary><span class="cmd">Distinguish</span> <span class="mark">2 marks</span> Distinguish between a seed and a peer that is still downloading.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Does it have every piece?</div>
+    <div class="ans"><p><span class="mk k" data-t="1">A seed has all of the pieces of the file and keeps sharing them.</span> <span class="mk k" data-t="2">A downloading peer has only some pieces; it uploads those while it fetches the rest.</span></p></div>
+  </div></details>
+</section>
+
+<section id="tips" role="tabpanel" hidden>
+<h2>Top tips</h2>
+  <ul class="tips">
+    <li><b>Peer to peer, no central server.</b> Say that users share the file directly and have equal status.</li>
+    <li><b>Pieces, from many peers at once.</b> Equal-sized pieces, downloaded in parallel from different peers.</li>
+    <li><b>Peers upload as well as download.</b> Every piece received can be passed on, so each peer becomes a source.</li>
+    <li><b>Tracker: data about peers.</b> It never holds the file.</li>
+    <li><b>Seed: has every piece and keeps sharing.</b> The first seed must hold the whole file.</li>
+    <li><b>Torrent file: describes the file.</b> Name, size, piece hashes and the tracker address.</li>
+  </ul>
+  <h2>Sentences you can use</h2>
+  <div class="tw"><table class="t">
+    <tr><th>You want to say</th><th>Use this sentence</th></tr>
+    <tr><td>what BitTorrent is</td><td>"BitTorrent is an Application layer protocol that provides peer-to-peer file sharing: users share pieces of a file directly with each other, with no central server holding the file."</td></tr>
+    <tr><td>how a file is shared</td><td>"The file is split into equal pieces and described by a torrent file. A new peer contacts the tracker, gets a list of peers in the swarm and downloads different pieces from several peers at once. Each piece it receives it can share, and a peer with all the pieces becomes a seed."</td></tr>
+    <tr><td>why it copes with many users</td><td>"Every downloader is also an uploader, so the load is spread across the swarm instead of falling on one server."</td></tr>
+  </table></div>
+<h2>Command words</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Command word</th><th>What it asks for</th></tr>
+    <tr><td>State / Identify</td><td>Give the term or protocol.</td></tr>
+    <tr><td>Outline</td><td>Give the main points briefly.</td></tr>
+    <tr><td>Describe</td><td>Give the steps in order, using the key words.</td></tr>
+    <tr><td>Explain</td><td>Give the meaning with reasons, or say why.</td></tr>
+    <tr><td>Distinguish</td><td>Say how two things differ.</td></tr>
+  </table></div>
+<h2>Flashcards</h2><div id="fc1"></div>
+</section>
+</div>
