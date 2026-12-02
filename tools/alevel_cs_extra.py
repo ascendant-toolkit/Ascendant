@@ -12,13 +12,23 @@ import ig_cs_extra as _ig
 START = "<!-- extra a-level cs exam-style -->"
 
 DATA = {}
-for _n in range(1, 7):
+for _n in range(1, 8):
     try:
         DATA.update(__import__(f"alevel_cs_{_n}").DATA)
     except ModuleNotFoundError:
         pass
 
+# lessons whose Exam tab holds several nested sections: add the block at the end of the tab, not the first section
+OUTER = {"linked-lists", "implementing-adts", "big-o-notation"}
+
 DROP = set()  # (slug, question start) pairs that repeat an existing question
+
+
+def _block(slug):
+    qs = [q for q in DATA[slug] if (slug, q[1][:40]) not in DROP]
+    return (START + '<div class="kit"><h3>More exam-style questions</h3><p>Original questions in the style of the 9618 papers, written for this site. '
+            "They are not taken from past papers. Each coloured phrase earns one mark.</p>\n"
+            + "\n".join(_ig._q(*q) for q in qs) + "</div>\n")
 
 
 def apply(page, slug):
@@ -27,6 +37,9 @@ def apply(page, slug):
     tab = re.search(r'<section id="exam"[^>]*>', page)
     if not tab:
         return page
+    if slug in OUTER:
+        end = page.rindex("</section>", 0, page.index('<section id="tips"'))
+        return page[:end] + _block(slug) + page[end:]
     qs = [q for q in DATA[slug] if (slug, q[1][:40]) not in DROP]
     block = (START + '<div class="kit"><h3>More exam-style questions</h3><p>Original questions in the style of the 9618 papers, written for this site. '
              "They are not taken from past papers. Each coloured phrase earns one mark.</p>\n"
