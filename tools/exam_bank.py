@@ -25,8 +25,13 @@ EXTRA_CSS = """
 .bank-bar input{flex:1;min-width:200px}
 .bank-bar .cnt{font:600 .85rem var(--sans);color:var(--muted)}
 .bank-pane h2.top{margin-top:8px}
-.bank-pane h3.chh{margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);font-size:1.12rem}
-.bank-pane h3.chh span{font:600 .8rem var(--sans);color:var(--muted);margin-left:8px}
+.bank-pane details.grp{margin:14px 0 0}
+.bank-pane summary.chh{cursor:pointer;list-style:none;margin:0 0 10px;padding:6px 0;border-bottom:2px solid var(--line);font:700 1.12rem var(--serif)}
+.bank-pane summary.chh::-webkit-details-marker{display:none}
+.bank-pane summary.chh::before{content:"▸";display:inline-block;width:1.1em;color:var(--muted);font-size:.9em}
+.bank-pane details.grp[open]>summary.chh::before{content:"▾"}
+.bank-pane summary.chh span{font:600 .8rem var(--sans);color:var(--muted);margin-left:8px}
+.bank-pane summary.chh:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bank-pane p.from{font-size:.82rem;color:var(--muted);margin:10px 0 0}
 .bank-pane p.from a{color:var(--accent)}
 .bank-empty{padding:24px;text-align:center;color:var(--muted)}
@@ -169,7 +174,7 @@ def page(ckey, title, data):
     for t in tabs:
         body = []
         for gtitle, qs in t["groups"]:
-            body.append(f'<h3 class="chh">{html.escape(gtitle)}<span>{len(qs)} question{"s" if len(qs) != 1 else ""}</span></h3>' + "".join(qs))
+            body.append(f'<details class="grp"><summary class="chh">{html.escape(gtitle)}<span data-n="{len(qs)}">{len(qs)} question{"s" if len(qs) != 1 else ""}</span></summary>' + "".join(qs) + '</details>')
         panes.append(f'<script type="text/x-bank" data-pane="{html.escape(t["key"], quote=True)}">{esc_script("".join(body))}</script>')
     meta = {t["key"]: ((f'{t["num"]} · ' if t["num"] else "") + t["name"], t["n"]) for t in tabs}
     js = """
@@ -186,7 +191,10 @@ function show(key,keep){
 function filter(){
   var t=q.value.trim().toLowerCase(),k=kind.value,shown=0,all=pane.querySelectorAll('details.eq');
   all.forEach(function(d){var ok=(!k||d.dataset.k===k)&&(!t||d.textContent.toLowerCase().indexOf(t)>-1);d.hidden=!ok;if(ok)shown++});
-  pane.querySelectorAll('h3.chh').forEach(function(h){var n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H3'){if(n.tagName==='DETAILS'&&!n.hidden)any=true;n=n.nextElementSibling}h.hidden=!any});
+  var on=!!(t||k);
+  pane.querySelectorAll('details.grp').forEach(function(g){var n=g.querySelectorAll('details.eq:not([hidden])').length,tot=+g.querySelector('summary span').dataset.n,sp=g.querySelector('summary span');
+    g.hidden=!n;sp.textContent=(on?n+' of '+tot:tot)+' question'+(tot!==1?'s':'');
+    if(on){g.open=true}else if(g.dataset.f){g.open=false}g.dataset.f=on?'1':''});
   cnt.textContent=(t||k)?shown+' of '+all.length+' shown':all.length+' questions';
   var e=pane.querySelector('.bank-empty');if(e)e.remove();
   if(!shown){var p=document.createElement('p');p.className='bank-empty';p.textContent='No questions match.';pane.appendChild(p)}
