@@ -14,6 +14,18 @@ DATA = {}
 for _mod in ("ig_exam_extra_1", "ig_exam_extra_2", "ig_exam_extra_3"):
     DATA.update(__import__(_mod).DATA)
 
+# fuller model answers for the 6 and 8 mark questions, keyed "slug|n"
+FULL = {}
+for _mod in ("ig_exam_full_a", "ig_exam_full_b", "ig_exam_full_c"):
+    FULL.update(__import__(_mod).FULL)
+for _slug, _qs in DATA.items():
+    _n = 0
+    for _i, _q in enumerate(_qs):
+        if _q[1] in (6, 8):
+            _n += 1
+            if f"{_slug}|{_n}" in FULL:
+                _qs[_i] = _q[:4] + (FULL[f"{_slug}|{_n}"],)
+
 # near-repeats of questions the lessons already have
 DROP = ['Explain how a government could use a subsidy to help reduce a current account deficit.', "Explain what is meant by the question 'for whom to produce'.", 'Explain two characteristics of a competitive market.', 'Explain the difference between an economic good and a free good.', 'Explain two internal economies of scale.', 'Explain the difference between price elastic and price inelastic demand.', 'Explain the difference between elastic and inelastic supply.', 'Explain why the supply of fresh strawberries is price inelastic in the short run.', 'Explain the difference between revenue and profit.', 'Explain the difference between an extension of supply and an increase in supply.', 'Explain one consequence of a persistent current account deficit.', 'Discuss whether economic growth is always harmful to the environment.', 'Explain what is meant by a recession.', 'Explain the difference between inflation and deflation.', 'Explain two causes of poverty.', 'Explain the difference between absolute poverty and relative poverty.', 'Explain the difference between supply-side policy and demand-side policy.', 'Explain how privatisation might improve efficiency.']
 DATA = {k: [q for q in v if q[2] not in DROP] for k, v in DATA.items()}
