@@ -102,7 +102,7 @@ _D = {
          "Trace each value of I.",
          ["1", "20", "3"], None),
         ("Write", "A mark is input. Write pseudocode to output \"Distinction\" for 80 or more, \"Merit\" for 60 to 79, \"Pass\" for 40 to 59 and \"Fail\" for less than 40.",
-         "IF / ELSE IF, in order.",
+         "Test the highest grade first. Close every IF.",
          ["INPUT Mark", "IF Mark >= 80 THEN OUTPUT \"Distinction\"", "ELSE IF Mark >= 60 THEN OUTPUT \"Merit\" and ELSE IF Mark >= 40 THEN OUTPUT \"Pass\"", "ELSE OUTPUT \"Fail\" and the ENDIFs"], "Testing the lowest grade first, for example Mark >= 40, which makes every mark of 40 or more a Pass."),
     ],
     "operators": [

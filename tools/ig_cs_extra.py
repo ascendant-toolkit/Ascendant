@@ -14,6 +14,15 @@ DATA = {}
 for _mod in ("ig_cs_extra_1", "ig_cs_extra_2"):
     DATA.update(__import__(_mod).DATA)
 
+# model answers written out as pseudocode
+from ig_cs_full import FULL  # noqa: E402
+for _k, _qs in DATA.items():
+    for _i, _q in enumerate(_qs):
+        for _start, _pts in FULL.items():
+            if _q[1].startswith(_start):
+                assert len(_pts) == len(_q[3]), _q[1]
+                _qs[_i] = _q[:3] + (_pts,) + _q[4:]
+
 # near-repeats of questions the lessons already have
 DROP = ['Explain the difference between validation and verification.', 'Describe two characteristics of a robot.', 'Describe what is meant by artificial intelligence (AI).', 'State one difference between a procedure and a function.', 'State the four stages of the program development life cycle in the correct order.', 'Explain the difference between a variable and a constant.', 'Describe what is meant by sequence in a program.', 'Write pseudocode to input a word and output its first character and its last character.']
 DATA = {k: [q for q in v if q[1] not in DROP] for k, v in DATA.items()}
@@ -21,12 +30,13 @@ DATA = {k: [q for q in v if q[1] not in DROP] for k, v in DATA.items()}
 
 def _t(s):
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", escape(s, quote=False))
-    return re.sub(r"\n( +)", lambda m: "<br>" + "&nbsp;" * len(m[1]), s).replace("\n", "<br>")
+    s = re.sub(r"(^|\n)( +)", lambda m: ("<br>" if m[1] else "") + "&nbsp;" * len(m[2]), s)
+    return s.replace("\n", "<br>")
 
 
 def _q(cmd, q, tip, points, mistake):
     n = len(points)
-    ans = " ".join(f'<span class="mk k" data-t="{i}">{_t(p)}</span>' for i, p in enumerate(points, 1))
+    ans = ("<br>" if cmd == "Write" else " ").join(f'<span class="mk k" data-t="{i}">{_t(p)}</span>' for i, p in enumerate(points, 1))
     warn = f'\n    <div class="warn"><b class="h">Common mistake</b>{_t(mistake)}</div>' if mistake else ""
     return (f'<details class="eq"><summary><span class="cmd">{cmd}</span> <span class="mark">{n} mark{"s" if n > 1 else ""}</span> {_t(q)}</summary><div class="body">\n'
             f'    <div class="tip"><b class="h">Reminder</b>{_t(tip)}</div>\n    <div class="ans">{ans}</div>{warn}\n  </div></details>')
