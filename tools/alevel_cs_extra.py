@@ -12,7 +12,7 @@ import ig_cs_extra as _ig
 START = "<!-- extra a-level cs exam-style -->"
 
 DATA = {}
-for _n in range(1, 6):
+for _n in range(1, 7):
     try:
         DATA.update(__import__(f"alevel_cs_{_n}").DATA)
     except ModuleNotFoundError:
