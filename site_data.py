@@ -86,6 +86,7 @@ IG_ECON_SECTIONS = [
     {"id": "section-7", "n": 7, "title": "Exam technique", "extra": True, "lead": "How both papers work from 2027, and how to earn marks for each assessment objective.", "chapters": [
         {"id": "paper-1", "n": None, "label": "P1", "title": "Paper 1: Multiple choice", "group": None},
         {"id": "paper-2", "n": None, "label": "P2", "title": "Paper 2: Structured questions", "group": None},
+        {"id": "skills", "n": None, "label": "★", "title": "Exam skills clinic: eight fixes", "group": None},
         {"id": "ao1", "n": None, "label": "AO1", "title": "Assessment Objective 1: Knowledge and understanding", "group": None},
         {"id": "ao2", "n": None, "label": "AO2", "title": "Assessment Objective 2: Analysis", "group": None},
         {"id": "ao3", "n": None, "label": "AO3", "title": "Assessment Objective 3: Evaluation", "group": None},
@@ -684,6 +685,9 @@ ARTIFACTS = [
     {"src": "ig-ao2-analysis", "role": "review", "title": "AO2 Analysis: Chains of Reasoning and Context", "kind": "Interactive",
      "desc": "Explain and Analyse: building developed chains of reasoning and applying them to data, context and diagrams, with model answers.",
      "places": [("ig-econ", "ao2")]},
+    {"src": "ig-econ-skills-clinic", "role": "review", "title": "Exam Skills Clinic: Eight Fixes for Higher Marks", "kind": "Interactive",
+     "desc": "Answer the exact question, tighter chains, keyword-rich sentences, discussing both sides, diagrams that generate analysis, and separated points. Weak, secure and top answers with AO labels, sentence frames and self-marked practice.",
+     "places": [("ig-econ", "skills")]},
     {"src": "ig-ao3-evaluation", "role": "review", "title": "AO3 Evaluation: Long-Answer Technique", "kind": "Interactive",
      "desc": "The levels table decoded, five question stems, eight evaluation levers, a lever finder, 144 past questions sorted and three model answers.",
      "places": [("ig-econ", "ao3")]},
