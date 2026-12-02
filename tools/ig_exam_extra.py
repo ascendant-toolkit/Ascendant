@@ -11,7 +11,7 @@ START = "<!-- extra exam-style -->"
 CLS = {"K": "k", "A": "a", "N": "n", "E": "e"}
 
 DATA = {}
-for _mod in ("ig_exam_extra_1", "ig_exam_extra_2", "ig_exam_extra_3"):
+for _mod in ("ig_exam_extra_1", "ig_exam_extra_2", "ig_exam_extra_3", "ig_exam_extra_4"):
     DATA.update(__import__(_mod).DATA)
 
 # fuller model answers for the 6 and 8 mark questions, keyed "slug|n"

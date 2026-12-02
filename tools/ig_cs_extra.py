@@ -11,7 +11,7 @@ from html import escape
 START = "<!-- extra cs exam-style -->"
 
 DATA = {}
-for _mod in ("ig_cs_extra_1", "ig_cs_extra_2"):
+for _mod in ("ig_cs_extra_1", "ig_cs_extra_2", "ig_cs_extra_3"):
     DATA.update(__import__(_mod).DATA)
 
 # model answers written out as pseudocode
