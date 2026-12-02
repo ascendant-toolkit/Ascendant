@@ -1632,6 +1632,17 @@ ARTIFACTS = [
     {"src": "as-paper2-technique", "role": "review", "title": "Paper 2 Data Response and Essays: Technique and Practice", "kind": "Interactive",
      "desc": "The 120 minute plan, what each part is marked for, 8 mark and 12 mark structure, and one real paper worked part by part. Animations, labs and practice.",
      "places": [("a-econ", "as/exam-technique")]},
+
+    # Exam question banks: built from the lessons' exam questions by tools/exam_bank.py (no folder in artifacts_src).
+    # Placed on the course page itself (the "bank" pseudo-chapter), listed under Exam preparation.
+    {"src": "ig-cs-exam-bank", "gen": "bank", "tier": "full", "title": "IGCSE Computer Science: Exam Questions by Chapter", "kind": "Question bank",
+     "desc": "Every exam-style question from the lessons, grouped by coursebook chapter, with mark scheme points.", "places": [("ig-cs", "bank")]},
+    {"src": "ig-econ-exam-bank", "gen": "bank", "tier": "full", "title": "IGCSE Economics: Exam Questions by Topic", "kind": "Question bank",
+     "desc": "Every exam-style question from the lessons, grouped by syllabus topic, with mark scheme points.", "places": [("ig-econ", "bank")]},
+    {"src": "a-cs-exam-bank", "gen": "bank", "tier": "full", "title": "A-Level Computer Science: Exam Questions by Syllabus Section", "kind": "Question bank",
+     "desc": "Every exam-style question from the lessons, grouped by syllabus section, with mark scheme points.", "places": [("a-cs", "bank")]},
+    {"src": "a-econ-exam-bank", "gen": "bank", "tier": "full", "title": "A-Level Economics: Exam Questions by Syllabus Topic", "kind": "Question bank",
+     "desc": "Every exam-style question from the lessons, grouped by syllabus topic, with mark scheme points.", "places": [("a-econ", "bank")]},
 ]
 
 # Old textbook-numbered chapter paths for A-Level Economics -> syllabus-numbered paths. build.py writes a redirect page at each old path.

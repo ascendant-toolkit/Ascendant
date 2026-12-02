@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+import exam_bank  # noqa: E402
 import econ_past  # noqa: E402
 import ig_past  # noqa: E402
 import igcs_past  # noqa: E402
@@ -204,13 +205,17 @@ for ckey, c in COURSES.items():
                     "parents": [(lv["title"], f"{ckey}/{lv['id']}/")],
                 }
 
+# The exam question bank sits on the course page itself, not in a chapter: one pseudo-chapter per course for its placement.
+for ckey, c in COURSES.items():
+    chapter_info[(ckey, "bank")] = {"path": f"{ckey}/", "ch": {"id": "bank", "n": None, "label": "★", "title": "Exam questions", "group": None}, "parents": []}
+
 by_chapter = {}
 for a in ARTIFACTS:
     a["slug"] = a["src"]
     for place in a["places"]:
         assert place in chapter_info, f"Unknown placement {place} for {a['src']}"
         by_chapter.setdefault(place, []).append(a)
-    assert (SRC / a["src"] / "index.html").exists(), a["src"]
+    assert a.get("gen") or (SRC / a["src"] / "index.html").exists(), a["src"]
 
 
 def is_review(a):
@@ -253,7 +258,25 @@ def card(href, label, title, sub="", n=None, group=None, res=None):
             f'<span class="num">{esc(label)}</span><span class="t">{esc(title)}</span>{subh}{badge}</a>')
 
 
-def chapter_grid(ckey, prefix, chapters, root_key=lambda ch: ch["id"], grouped=False):
+def bank_card(ckey):
+    d = bank_data(ckey)
+    return card(f"../artifacts/{bank_slug(ckey)}/", "★", "Exam questions",
+                sub=f"{d['total']:,} exam-style questions from the lessons, grouped by topic, with mark scheme points")
+
+
+# Other exam technique pages that belong in a course's Exam preparation section (the ig-cs one is already a chapter in its grid).
+EXAM_LINKS = {
+    "a-econ": [("as/exam-technique/", "AS exam technique"), ("a-level/exam-prep/", "A Level exam technique")],
+    "ig-econ": [("section-7/", "Exam technique")],
+}
+
+
+def exam_prep_section(ckey):
+    cards = [bank_card(ckey)] + [card(h, "★", t, sub="Command words, mark schemes and how to earn each mark") for h, t in EXAM_LINKS.get(ckey, [])]
+    return f'<h2 class="group">Exam preparation</h2><div class="grid">{"".join(cards)}</div>'
+
+
+def chapter_grid(ckey, prefix, chapters, root_key=lambda ch: ch["id"], grouped=False, extra=""):
     """Grid of chapter cards; hrefs are relative to the page (chapter id folder)."""
     def one(ch):
         k = [(ckey, root_key(ch))]
@@ -271,6 +294,8 @@ def chapter_grid(ckey, prefix, chapters, root_key=lambda ch: ch["id"], grouped=F
                 out.append(f'<h2 class="group">{esc(current)}</h2>')
             cards = []
         cards.append(one(ch))
+    if extra and current == "Exam preparation":
+        cards.insert(0, extra)
     out.append(f'<div class="grid">{"".join(cards)}</div>')
     return "".join(out)
 
@@ -332,7 +357,7 @@ def build_courses():
     for ckey, c in COURSES.items():
         crumbs = [("Home", ""), (c["title"], None)]
         if c["kind"] == "chapters":
-            grid = chapter_grid(ckey, ckey, c["chapters"], grouped=any(ch["group"] for ch in c["chapters"]))
+            grid = chapter_grid(ckey, ckey, c["chapters"], grouped=any(ch["group"] for ch in c["chapters"]), extra=bank_card(ckey))
             write(f"{ckey}/index.html", layout(c["title"], head(c["title"], c["blurb"], "Course") + grid, f"{ckey}/", ckey, crumbs, c["accent"]))
             for ch in c["chapters"]:
                 chapter_page(ckey, ch["id"])
@@ -348,7 +373,7 @@ def build_courses():
                              f"{ckey}/{sec['id']}/", ckey, sub_crumbs, c["accent"]))
                 for ch in sec["chapters"]:
                     chapter_page(ckey, ch["id"])
-            write(f"{ckey}/index.html", layout(c["title"], head(c["title"], c["blurb"], "Course") + f'<div class="grid">{"".join(cards)}</div>',
+            write(f"{ckey}/index.html", layout(c["title"], head(c["title"], c["blurb"], "Course") + f'<div class="grid">{"".join(cards)}</div>' + exam_prep_section(ckey),
                                                f"{ckey}/", ckey, crumbs, c["accent"]))
         else:
             cards = []
@@ -370,7 +395,7 @@ def build_courses():
                           '<!doctype html><meta charset="utf-8"><title>Moved</title>'
                           f'<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}">'
                           f'<p>This chapter is now numbered as in the syllabus. <a href="{target}">Continue</a>.</p>')
-            write(f"{ckey}/index.html", layout(c["title"], head(c["title"], c["blurb"], "Course") + f'<div class="grid two">{"".join(cards)}</div>',
+            write(f"{ckey}/index.html", layout(c["title"], head(c["title"], c["blurb"], "Course") + f'<div class="grid two">{"".join(cards)}</div>' + exam_prep_section(ckey),
                                                f"{ckey}/", ckey, crumbs, c["accent"]))
 
 
@@ -1161,6 +1186,38 @@ def shell_page(slug, title, courses, tier, split=False):
 """
 
 
+def transform_page(page, src):
+    """Every content pass a lesson page goes through before it is published."""
+    page = igcs_past.apply(page, src)
+    page = ig_exam_extra.apply(page, src)
+    page = ig_cs_extra.apply(page, src)
+    page = ig_past.apply(page, src)
+    page = econ_past.apply(page, src)
+    page = alevel_econ_extra.apply(page, src)
+    page = alevel_cs_extra.apply(page, src)
+    page = extra_lessons.apply(page, src)
+    page = keywords.apply(page, src)
+    return flashcards.apply(reword.apply(page))
+
+
+_LESSONS = {}
+
+
+def lesson_page(a):
+    """A lesson's index.html after every content pass, read once."""
+    if a["src"] not in _LESSONS:
+        _LESSONS[a["src"]] = transform_page((SRC / a["src"] / "index.html").read_text(encoding="utf-8"), a["src"])
+    return _LESSONS[a["src"]]
+
+
+def bank_data(ckey):
+    return exam_bank.collect(ckey, COURSES[ckey], by_chapter, chapter_info, lesson_page)
+
+
+def bank_slug(ckey):
+    return f"{ckey}-exam-bank"
+
+
 def build_artifacts():
     master = gate_master()
     seed = []
@@ -1181,14 +1238,17 @@ def build_artifacts():
         courses = [] if a.get("public") else sorted({c for c, _ in a["places"] if c in COURSES})
         locked = bool(master and courses)
         bundle = {}
-        for f in src.rglob("*"):
-            if f.is_dir():
-                continue
-            rel = f.relative_to(src)
-            if f.suffix == ".html":
-                page = f.read_text(encoding="utf-8")
-                if rel.name == "index.html":
-                    page = flashcards.apply(reword.apply(keywords.apply(extra_lessons.apply(alevel_cs_extra.apply(alevel_econ_extra.apply(econ_past.apply(ig_past.apply(ig_cs_extra.apply(ig_exam_extra.apply(igcs_past.apply(page, a["src"]), a["src"]), a["src"]), a["src"]), a["src"]), a["src"]), a["src"]), a["src"]), a["src"])))
+        gen = a.get("gen")
+        if gen:  # generated at build time from the lessons, not read from artifacts_src
+            back, label = depth_root + f"{first[0]}/", COURSES[first[0]]["title"]
+            crumbs = [("Home", ""), (label, f"{first[0]}/"), (a["title"], None)]
+        files = [(Path("index.html"), None)] if gen else [(f.relative_to(src), f) for f in sorted(src.rglob("*")) if f.is_file()]
+        for rel, f in files:
+            if gen:
+                page = exam_bank.page(first[0], a["title"], bank_data(first[0]))
+                content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, is_review(a), crumbs, False))
+            elif f.suffix == ".html":
+                page = lesson_page(a) if rel.name == "index.html" else f.read_text(encoding="utf-8")
                 content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, is_review(a), crumbs, bool(a.get("public"))))
             elif f.suffix in TEXT_EXT:
                 content = f.read_text(encoding="utf-8")
