@@ -26,5 +26,5 @@ def apply(page):
     page = page[:m.start()] + page[m.end():]
     page = page[:tips.end()] + cards + page[tips.end():]
     head = page.index("</head>")
-    at = page.rfind("</style>", 0, head) + len("</style>\n")
-    return page[:at] + CSS + page[at:]
+    at = page.rfind("</style>", 0, head) + len("</style>")
+    return page[:at] + "\n" + CSS + page[at:]
