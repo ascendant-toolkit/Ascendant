@@ -17,6 +17,19 @@ for _mod in ("alevel_econ_1", "alevel_econ_2", "alevel_econ_3", "alevel_econ_4",
     except ModuleNotFoundError:
         pass
 
+def _short(entry):
+    cmd, marks, q, plan, paras = entry
+    return (cmd, marks, q, plan, [[(seg[0], seg[2:]) for seg in para.split(" || ")] for para in paras])
+
+
+for _n in range(1, 6):
+    try:
+        for _k, _v in __import__(f"alevel_econ_s{_n}").DATA.items():
+            if _k in DATA:
+                DATA[_k] = DATA[_k] + [_short(e) for e in _v]
+    except ModuleNotFoundError:
+        pass
+
 # repeats of questions the lessons already have
 DROP = {"consumer-equilibrium-deriving-demand-ic", "price-effect-substitution-income", "policies-to-reduce-unemployment"}
 for _k in DROP:
