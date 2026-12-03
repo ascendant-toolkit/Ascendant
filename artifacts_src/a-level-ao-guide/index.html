@@ -71,6 +71,14 @@ table.t th{font:700 .72rem var(--sans);text-transform:uppercase;letter-spacing:.
 .opt.ok{border-color:var(--good);background:var(--good-soft)} .opt.no{border-color:var(--bad);background:var(--bad-soft)}
 .why{display:none;margin-top:8px;font-size:.92rem;padding:8px 12px;background:var(--soft);border-radius:8px}
 .q.done .why{display:block}
+.opt[data-mk]::after{content:attr(data-mk);float:right;font:700 .8rem var(--sans);padding:1px 8px;border-radius:99px;color:#fff;background:var(--good)}
+.opt.no[data-mk]::after{background:var(--bad)}
+.opt.no{text-decoration:line-through;text-decoration-thickness:1px}
+.q.done .opt:not(.ok):not(.no){opacity:.5}
+.why b.rt{color:var(--good)} .why b.wr{color:var(--bad)}
+.lnk{font:700 .85rem var(--sans);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.ao-learn p{margin:6px 0}
+.ao-learn .t1{color:var(--k,var(--accent))} .ao-learn .t2{color:var(--n,var(--accent))} .ao-learn .t3{color:var(--e,var(--warn))}
 .score{font:700 1.05rem var(--sans);margin:10px 0}
 details.eq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
 details.eq>summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -241,6 +249,12 @@ ul.tips li b{color:var(--warn)}
 
 <section id="tag" role="tabpanel" hidden>
   <p>Read each sentence from a model answer to <em>"Assess the effectiveness of a carbon tax in reducing pollution from coal-fired power stations in a country that generates 70% of its electricity from coal."</em> Choose the objective it is mainly earning.</p>
+  <div class="card ao-learn">
+    <h3>Before you start: how to tell them apart</h3>
+    <p><b class="t1">AO1 Knowledge and understanding</b> says <em>what</em> is true: a definition, a formula, a fact, or a fact applied to the case in the question (the 70% of electricity from coal). <button class="lnk" data-go="ao1">Review AO1</button></p>
+    <p><b class="t2">AO2 Analysis</b> says <em>why</em>: a chain of cause and effect, usually with "so" or "which means", ending on the thing the question asks about. <button class="lnk" data-go="ao2">Review AO2</button></p>
+    <p><b class="t3">AO3 Evaluation</b> says <em>how far</em>: a condition that changes the result ("if demand is inelastic"), the time period, who gains and who loses, or a judgement. <button class="lnk" data-go="ao3">Review AO3</button></p>
+  </div>
   <div id="tagq"></div>
   <div class="score" id="tagscore"></div>
   <div class="row"><button class="b pri" id="tagreset">Start again</button></div>
@@ -269,11 +283,14 @@ Q.forEach(function(q,i){var d=document.createElement('div');d.className='q';
 d.innerHTML='<p class="qt">'+(i+1)+'. '+q[0]+'</p>';
 names.forEach(function(n,k){var o=document.createElement('button');o.className='opt';o.textContent=n+(k==0?' Knowledge and application':k==1?' Analysis':' Evaluation');
 o.addEventListener('click',function(){if(d.classList.contains('done'))return;d.classList.add('done');done++;
-var kids=d.querySelectorAll('.opt');kids[q[1]].classList.add('ok');if(k===q[1])score++;else o.classList.add('no');
-var w=document.createElement('div');w.className='why';w.textContent=q[2];d.appendChild(w);
+var kids=d.querySelectorAll('.opt'),right=k===q[1];kids[q[1]].classList.add('ok');kids[q[1]].setAttribute('data-mk','✓ Correct answer');if(right)score++;else{o.classList.add('no');o.setAttribute('data-mk','✗ Your answer');}
+// Say the result in words, not only in colour, and point to the tab that teaches the right objective.
+var w=document.createElement('div');w.className='why';
+w.innerHTML='<b class="'+(right?'rt':'wr')+'">'+(right?'✓ Correct.':'✗ Not quite. It is '+names[q[1]]+'.')+'</b> '+q[2]+(right?'':' <button class="lnk" data-go="ao'+(q[1]+1)+'">Review '+names[q[1]]+'</button>');d.appendChild(w);
 document.getElementById('tagscore').textContent=done===Q.length?('Score: '+score+' / '+Q.length):(done+' of '+Q.length+' answered');});
 d.appendChild(o)});root.appendChild(d)})}
 document.getElementById('tagreset').addEventListener('click',build);build();
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;show(b.dataset.go);window.scrollTo(0,0)});
 })();
 </script>
 
