@@ -275,12 +275,16 @@ Lib.cards($("#fcP4"), { cards: [
 /* ---------- question tagger ---------- */
 function tagger(el, o) {
   const R = { cmd: "Command word", lim: "Limit word", parts: "Parts to cover", ctx: "Topic and context", dia: "Diagram demand" };
+  const D = { cmd: "the verb that sets the job (evaluate, assess, consider, discuss).", lim: "a word that sets how far the claim goes (always, only, alone, all, likely). Test it.",
+    parts: "each group, policy or effect named. Every one needs analysis and a verdict.", ctx: "the economics and the situation the question sets. Use it in every paragraph.",
+    dia: "wording that requires a diagram, such as \"with the help of a diagram\". Many questions have none." };
   let qi = 0, tool = "cmd", tags = {}, checked = false;
   const draw = () => {
     const q = o.qs[qi];
     el.innerHTML = `<div class="row">${o.qs.map((x, i) => `<button class="b${i === qi ? " pri" : ""}" data-q="${i}">Question ${i + 1}</button>`).join("")}</div>
       <p class="note" style="margin:8px 0 0">${esc(q.src)}</p>
       <div class="tg-tools">${Object.keys(R).map((k) => `<button class="r-${k}${k === tool ? " on" : ""}" data-t="${k}">${R[k]}</button>`).join("")}</div>
+      <p class="tg-def r-${tool}"><b>${R[tool]}:</b> ${D[tool]}</p>
       <div class="tg-q">${q.c.map((c, i) => `<span class="ch${tags[i] ? " r-" + tags[i] : ""}" ${tags[i] ? `data-r="${tags[i]}"` : ""} data-i="${i}" tabindex="0" role="button">${esc(c[0])}</span>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="b pri" data-a="ck">Check</button><button class="b" data-a="rs">Reset</button></div><div class="tg-note msg" aria-live="polite"></div>`;
     $$("[data-q]", el).forEach((b) => (b.onclick = () => { qi = +b.dataset.q; tags = {}; checked = false; draw(); }));
@@ -289,8 +293,15 @@ function tagger(el, o) {
     $("[data-a=rs]", el).onclick = () => { tags = {}; draw(); };
     $("[data-a=ck]", el).onclick = () => {
       let ok = 0, no = 0, miss = 0;
-      $$(".ch", el).forEach((s) => { const i = +s.dataset.i, e = q.c[i][1], g = tags[i]; s.classList.remove("ok", "no", "miss"); if (g && g === e) { s.classList.add("ok"); ok++; } else if (g) { s.classList.add("no"); no++; } else if (e) { s.classList.add("miss"); miss++; } });
-      $(".tg-note", el).innerHTML = `${ok} correct, ${no} wrong, ${miss} missed (dashed). <span class="note" style="font-weight:400"><b>The trap:</b> ${q.trap}</span>`;
+      $$(".tg-q .mk-b, .tg-q .fix", el).forEach((x) => x.remove());
+      // Badges and written answers instead of outline colours, which clash with the red and green tags.
+      const badge = (s, cls, txt) => s.insertAdjacentHTML("beforebegin", `<span class="mk-b ${cls}" aria-label="${cls === "ok" ? "correct" : "wrong"}">${txt}</span>`);
+      const fix = (s, lead, e) => s.insertAdjacentHTML("afterend", `<span class="fix${e ? " r-" + e : ""}">${e ? "<i></i>" : ""}${lead} ${e ? R[e] : "no tag"}</span>`);
+      $$(".ch", el).forEach((s) => { const i = +s.dataset.i, e = q.c[i][1], g = tags[i]; s.classList.remove("ok", "no", "miss");
+        if (g && g === e) { s.classList.add("ok"); badge(s, "ok", "✓"); ok++; }
+        else if (g) { s.classList.add("no"); badge(s, "no", "✗"); fix(s, "should be:", e); no++; }
+        else if (e) { s.classList.add("miss"); fix(s, "missed:", e); miss++; } });
+      $(".tg-note", el).innerHTML = `${ok} correct, ${no} wrong, ${miss} missed. <span class="note" style="font-weight:400"><b>The trap:</b> ${q.trap}</span><div class="tg-key"><span><span class="mk-b ok">✓</span> correct tag</span><span><span class="mk-b no">✗</span> wrong tag, struck through, with the right one in the red label</span><span>Dashed red: should have been tagged</span></div>${no + miss ? `<p class="note" style="margin-top:6px">Unsure why? <a href="#learn-tags">Review the five things to find</a>, then try again.</p>` : ""}`;
     };
   };
   draw();
@@ -485,3 +496,5 @@ function planner(el) {
   $$("[data-s]", el).forEach((b) => (b.onclick = () => pick(b.dataset.s)));
 }
 planner($("#plan"));
+// Scroll to the tag lesson without changing the hash, which the tabs use to pick the open tab.
+document.addEventListener("click", (e) => { const a = e.target.closest('a[href="#learn-tags"]'); if (!a) return; e.preventDefault(); document.getElementById("learn-tags").scrollIntoView({ behavior: "smooth", block: "start" }); });
