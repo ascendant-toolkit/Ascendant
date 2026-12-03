@@ -563,6 +563,19 @@ NOTIFY = """<section class="sec" id="notify" aria-labelledby="nf"><div class="fr
 <button class="btn" type="submit">Notify me</button><p class="msg" hidden role="status"></p></form></div></section>"""
 
 
+# The two free exam technique samplers: shown on the home page and beside the Full plan on the pricing page.
+EXAM_SAMPLERS = [("a-econ", "A-Level Economics", "exam-technique-sampler", "Decode a real Paper 4 question, then a 20-mark essay marked against the Cambridge levels, beside an improved version."),
+                 ("ig-econ", "IGCSE Economics", "ig-exam-technique-sampler", "Decode a real Paper 2 question, then an 8-mark Discuss answer marked against the Cambridge levels, beside an improved version.")]
+
+
+def sampler_cards(root):
+    by_slug = {a["slug"]: a for a in ARTIFACTS}
+    return "".join(
+        f'<a class="card" data-accent="{COURSES[ck]["accent"]}" href="{root}artifacts/{sl}/"><span class="tag">{lab}</span>'
+        f'<span class="t">{esc(by_slug[sl]["title"])}</span><span class="sub">{esc(blurb)}</span>'
+        f'<span class="count">Opens now, no account</span></a>' for ck, lab, sl, blurb in EXAM_SAMPLERS)
+
+
 def build_home():
     r = ""
     cards = []
@@ -634,6 +647,9 @@ def build_home():
 <section class="sec lp-final" id="samples"><h2>Try a free lesson</h2>
 <p class="lede">Pick your subject. Every sample opens straight away, no account needed.</p>
 <div class="grid">{samples_html}</div>
+<h3 class="samp-h">Free exam technique samplers</h3>
+<p class="lede">See how the exam section teaches: decode a real past-paper question, then read a marked answer beside an improved version.</p>
+<div class="grid">{sampler_cards("")}</div>
 <p class="cta"><a class="btn ghost" href="pricing/">See plans</a></p></section>
 
 {NOTIFY}
@@ -901,6 +917,10 @@ def build_pricing():
         '<p><a class="btn" href="../plan/">Go to My plan</a></p></div>'
         '<form method="dialog"><button class="btn" id="paid-ok">OK, I will check my email</button></form></dialog>'
         f'<div class="plans-wrap">{free}{basic}{full}{allp}</div>'
+        '<section class="sec" aria-labelledby="xs"><h2 id="xs">See what Full adds for the exam</h2>'
+        '<p class="lede">Full includes the exam technique section for your subject. Try a free sample first: decode a real past-paper question, '
+        'then read a marked answer beside an improved version.</p>'
+        f'<div class="grid">{sampler_cards("../")}</div></section>'
         '<section class="sec" aria-labelledby="ts"><h2 id="ts">For teachers and schools</h2>'
         '<p class="lede">Teach with it in the classroom, or roll it out across a whole school.</p>'
         f'<div class="plans-wrap plans-two">{teacher}{school}</div></section>'
