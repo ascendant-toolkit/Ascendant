@@ -30,7 +30,7 @@ import alevel_cs_extra  # noqa: E402
 import reword  # noqa: E402
 import split_full  # noqa: E402
 
-from site_data import A_CS_MOVED, A_ECON_MOVED, ARTIFACTS, COURSES, PADDLE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
+from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -264,9 +264,19 @@ def bank_card(ckey):
                 sub=f"{d['total']:,} exam-style questions from the lessons, grouped by topic, with mark scheme points")
 
 
+# Free exam technique sampler shown first in a course's exam section (two folders below the site root).
+SAMPLER_FOR = {"a-econ": "exam-technique-sampler", "ig-econ": "ig-exam-technique-sampler"}
+
+
+def sampler_card(ckey):
+    sl = SAMPLER_FOR.get(ckey)
+    return card(f"../../artifacts/{sl}/", "Free", "Exam technique sampler",
+                sub="Try it first: decode a real question, then a marked answer beside an improved version") if sl else ""
+
+
 # Other exam technique pages that belong in a course's Exam preparation section (the ig-cs one is already a chapter in its grid).
 EXAM_LINKS = {
-    "a-econ": [("as/exam-technique/", "AS exam technique"), ("a-level/exam-prep/", "A Level exam technique")],
+    "a-econ": [("as/exam-understanding/", "AS exam technique"), ("a-level/exam-understanding/", "A Level exam technique")],
     "ig-econ": [("section-7/", "Exam technique")],
 }
 
@@ -283,7 +293,7 @@ def chapter_grid(ckey, prefix, chapters, root_key=lambda ch: ch["id"], grouped=F
         return card(f"{ch['id']}/", ch["label"], ch["title"], res=(count(k, True), count(k, False)))
 
     if not grouped:
-        return f'<div class="grid">{"".join(one(ch) for ch in chapters)}</div>'
+        return f'<div class="grid">{extra}{"".join(one(ch) for ch in chapters)}</div>'
     out, current, cards = [], object(), []
     for ch in chapters:
         if ch["group"] != current:
@@ -367,7 +377,7 @@ def build_courses():
                 keys = [(ckey, ch["id"]) for ch in sec["chapters"]]
                 cards.append(card(f"{sec['id']}/", str(sec["n"]), sec["title"], plural(len(sec["chapters"]), "chapter"), count(keys)))
                 sub_crumbs = [("Home", ""), (c["title"], f"{ckey}/"), (sec["title"] if sec.get("extra") else f"Topic {sec['n']}", None)]
-                grid = chapter_grid(ckey, ckey, sec["chapters"])
+                grid = chapter_grid(ckey, ckey, sec["chapters"], extra=sampler_card(ckey) if sec["id"] == "section-7" else "")
                 write(f"{ckey}/{sec['id']}/index.html",
                       layout(sec["title"], head(sec["title"], sec.get("lead") or f"Topic {sec['n']} of the {c['title']} syllabus.", c["title"]) + grid,
                              f"{ckey}/{sec['id']}/", ckey, sub_crumbs, c["accent"]))
@@ -397,6 +407,14 @@ def build_courses():
                           f'<p>This chapter is now numbered as in the syllabus. <a href="{target}">Continue</a>.</p>')
             write(f"{ckey}/index.html", layout(c["title"], head(c["title"], c["blurb"], "Course") + f'<div class="grid two">{"".join(cards)}</div>' + exam_prep_section(ckey),
                                                f"{ckey}/", ckey, crumbs, c["accent"]))
+    # The exam areas were split into three chapters; keep the old chapter addresses working.
+    for ckey, moves in EXAM_MOVED.items():
+        for old_path, new_path in moves.items():
+            target = os.path.relpath(f"{ckey}/{new_path}", f"{ckey}/{old_path}") + "/"
+            write(f"{ckey}/{old_path}/index.html",
+                  '<!doctype html><meta charset="utf-8"><title>Moved</title>'
+                  f'<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}">'
+                  f'<p>The exam section has been reorganised. <a href="{target}">Continue</a>.</p>')
 
 
 def chapter_grid_levels(ckey, lv, grouped):
@@ -414,6 +432,8 @@ def chapter_grid_levels(ckey, lv, grouped):
             out.append(f'<h2 class="group">{esc(current or "")}</h2>')
             cards = []
         cards.append(one(ch))
+    if current == "Exam preparation":
+        cards.insert(0, sampler_card(ckey))
     out.append(f'<div class="grid">{"".join(cards)}</div>')
     return "".join(out)
 

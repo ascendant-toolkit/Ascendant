@@ -650,14 +650,20 @@ SAMPLE_Q = {"src": "S24/42 Q5", "text": None,
                   ["a low-income country's", "ctx"], [" ", None], ["standard of living.", "parts"]]}
 
 LOCKED = [
-    ("a-level-paper4-essay", "Paper 4: The 20-Mark Essay", "How the 14 and 6 marks are earned, fifteen real questions to tag in five types, paragraphs at each level, four full model essays and 76 past questions with planning prompts."),
-    ("a-level-marked-essays", "Marked Essays and Improvements", "Six essays on real 9708 questions (8, 12 and 20 marks), each marked, each with an improved version that fixes a different weakness."),
-    ("a-level-econ-skills-clinic", "Exam Skills Clinic: Eight Fixes", "The eight mistakes examiners report most, each with weak, secure and top answers and practice."),
-    ("a-level-ao-guide", "AO1, AO2 and AO3: What Each Mark Rewards", "What knowledge, analysis and evaluation look like in a sentence, with a tagging task."),
-    ("a-level-ao3-evaluation", "AO3 Evaluation: How the 6 Marks Are Earned", "The evaluation table explained, the levers, Condition-If-Then, and how to write a judgement."),
-    ("a-level-paper4-data-response", "Paper 4 Section A: Data Response", "How each part is marked, using the data, and three full reworded questions."),
-    ("a-level-paper3-mcq-technique", "Paper 3 Multiple Choice", "A four-step method, seven question types and twelve past questions by type."),
-    ("paper4-worked-essays-9-1", "Two Paper 4 Essays on 9.1, Marked in Depth", "A 13-mark and a 20-mark essay with plans, diagrams and where every mark comes from."),
+    ("1 · Understanding the exam", [
+        ("a-level-paper4-essay", "Paper 4: The 20-Mark Essay", "How the 14 and 6 marks are earned, fifteen real questions to tag in five types, paragraphs at each level, four full model essays and 76 past questions with planning prompts."),
+        ("a-level-paper4-data-response", "Paper 4 Section A: Data Response", "How each part is marked, using the data, and three full reworded questions."),
+        ("a-level-paper3-mcq-technique", "Paper 3 Multiple Choice", "A four-step method, seven question types and twelve past questions by type."),
+        ("a-level-ao-guide", "AO1, AO2 and AO3: What Each Mark Rewards", "What knowledge, analysis and evaluation look like in a sentence, with a tagging task."),
+        ("a-level-ao3-evaluation", "AO3 Evaluation: How the 6 Marks Are Earned", "The evaluation table explained, the levers, Condition-If-Then, and how to write a judgement."),
+    ]),
+    ("2 · Skills clinic", [
+        ("a-level-econ-skills-clinic", "Exam Skills Clinic: Eight Fixes", "The eight mistakes examiners report most, each with weak, secure and top answers and practice."),
+    ]),
+    ("3 · Marking and feedback", [
+        ("a-level-marked-essays", "Marked Essays and Improvements", "Six essays on real 9708 questions (8, 12 and 20 marks), each marked, each with an improved version that fixes a different weakness."),
+        ("paper4-worked-essays-9-1", "Two Paper 4 Essays on 9.1, Marked in Depth", "A 13-mark and a 20-mark essay with plans, diagrams and where every mark comes from."),
+    ]),
 ]
 
 SAMPLER_CSS = r'''
@@ -686,6 +692,7 @@ SAMPLER_CSS = r'''
 .lk a:hover{border-color:var(--accent)}
 .lk b{display:block;color:var(--accent);margin-bottom:4px} .lk span{font-size:.92rem;color:var(--muted)}
 .lk .lock{float:right;font:700 .7rem var(--sans);color:var(--warn);background:var(--warn-soft);padding:2px 8px;border-radius:99px}
+.lk-h{margin:18px 0 8px;font-size:1.05rem}
 .cta{margin:16px 0;padding:14px 18px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent)}
 '''
 
@@ -725,7 +732,10 @@ SAMPLER_JS = r'''
 def sampler(c):
     """One free sampler page: decode a real question, one marked answer with an improved version, previews of the Full pages."""
     learn = "".join(f'<li class="r-{k}"><b>{t}.</b> {d}</li>' for k, t, d in c["learn"])
-    cards = "".join(f'<a href="../{s}/"><span class="lock">Full plan</span><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s, t, d in c["locked"])
+    # The previews follow the exam section's three chapters.
+    cards = "".join(f'<h3 class="lk-h">{g}</h3><div class="lk">' + "".join(
+        f'<a href="../{s}/"><span class="lock">Full plan</span><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s, t, d in items) + "</div>"
+        for g, items in c["locked"])
     out = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts_src", c["slug"], "index.html")
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -759,7 +769,7 @@ def sampler(c):
 <section id="full" role="tabpanel" hidden>
   <h2>What the full exam section contains</h2>
   <p>{c["full_intro"]}</p>
-  <div class="lk">{cards}</div>
+  {cards}
   <div class="cta"><b>Full plan.</b> All the exam pages above, plus topic tests and the practice and exam-question tabs in every lesson. <a href="../../pricing/">See plans and prices</a>.</div>
 </section>
 </div>
@@ -841,14 +851,20 @@ However, inflation might not harm firms. {4|Firms can sell at higher prices and 
              ("The ending says what the answer depends on (cause and rate) and which firms are most affected.", "A reasoned ending answers 'whether or not' instead of repeating one side.")])
 
 IG_LOCKED = [
-    ("ig-econ-paper2-guide", "Paper 2: Structured Questions", "The 80-mark paper from 2027: Section A and B, how each part is marked, levels of response and timing."),
-    ("ig-ao3-evaluation", "AO3 Evaluation: Long-Answer Technique", "The levels table decoded, five question stems, eight evaluation levers, 144 past questions sorted and three model answers."),
-    ("ig-ao2-analysis", "AO2 Analysis: Chains of Reasoning and Context", "Building developed chains for Explain and Analyse questions, applied to data, context and diagrams."),
-    ("ig-ao1-knowledge", "AO1 Knowledge and Understanding", "Definitions, formulas and terminology: what AO1 tests and the command words that signal it."),
-    ("ig-econ-skills-clinic", "Exam Skills Clinic: Eight Fixes", "The eight mistakes that cost most marks, with weak, secure and top answers and practice."),
-    ("ig-econ-paper1-guide", "Paper 1: Multiple Choice", "The 40-question paper: method, common traps and timed practice."),
-    ("ig-fiscal-evaluation", "Fiscal Policy: Evaluation Technique", "Seven fiscal policy levers, ten past questions and four colour-coded model answers."),
-    ("ig-econ-exam-bank", "Exam Questions by Topic", "Every exam-style question from the lessons, grouped by syllabus topic, with mark scheme points."),
+    ("1 · Understanding the exam", [
+        ("ig-econ-paper2-guide", "Paper 2: Structured Questions", "The 80-mark paper from 2027: Section A and B, how each part is marked, levels of response and timing."),
+        ("ig-econ-paper1-guide", "Paper 1: Multiple Choice", "The 40-question paper: method, common traps and timed practice."),
+        ("ig-ao1-knowledge", "AO1 Knowledge and Understanding", "Definitions, formulas and terminology: what AO1 tests and the command words that signal it."),
+        ("ig-ao2-analysis", "AO2 Analysis: Chains of Reasoning and Context", "Building developed chains for Explain and Analyse questions, applied to data, context and diagrams."),
+        ("ig-ao3-evaluation", "AO3 Evaluation: Long-Answer Technique", "The levels table decoded, five question stems, eight evaluation levers, 144 past questions sorted and three model answers."),
+    ]),
+    ("2 · Skills clinic", [
+        ("ig-econ-skills-clinic", "Exam Skills Clinic: Eight Fixes", "The eight mistakes that cost most marks, with weak, secure and top answers and practice."),
+        ("ig-fiscal-evaluation", "Fiscal Policy: Evaluation Technique", "Seven fiscal policy levers, ten past questions and four colour-coded model answers."),
+    ]),
+    ("3 · Marking and feedback", [
+        ("ig-econ-exam-bank", "Exam Questions by Topic", "Every exam-style question from the lessons, grouped by syllabus topic, with mark scheme points."),
+    ]),
 ]
 
 IGCSE = dict(
