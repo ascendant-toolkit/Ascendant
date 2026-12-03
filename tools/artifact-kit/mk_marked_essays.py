@@ -5,7 +5,7 @@ Each essay has a real question from a past paper, a fictional student answer wit
 improved version as a chain of K/A/N/E steps, and the marking. Every essay fixes a different weakness.
 Run from the repo root: python3 tools/artifact-kit/mk_marked_essays.py, then python3 build.py.
 """
-import re, html, os
+import re, html, os, json
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts_src", "a-level-marked-essays", "index.html")
 
@@ -722,60 +722,156 @@ SAMPLER_JS = r'''
 '''
 
 
-def sampler():
-    e6 = dict(next(e for e in ESSAYS if e["id"] == "e6"), id="essay")
-    learn = "".join(f'<li class="r-{k}"><b>{t}.</b> {d}</li>' for k, t, d in [
-        ("cmd", "Command word", "The verb that sets the job: evaluate, assess, consider, discuss. Each one ends in a judgement."),
-        ("lim", "Limit word", "A word that sets how far the claim goes: always, only, equally, likely, the extent to which. Plan how you will test it."),
-        ("parts", "Parts to cover", "Every group, policy or effect the question names. Each needs analysis and a verdict."),
-        ("ctx", "Topic and context", "The economics the question is about and the situation it sets. Use it in every paragraph."),
-        ("dia", "Diagram demand", "Wording such as \"with the help of a diagram\". A marked requirement: without it the 14-mark scale is capped.")])
-    cards = "".join(f'<a href="../{s}/"><span class="lock">Full plan</span><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s, t, d in LOCKED)
+def sampler(c):
+    """One free sampler page: decode a real question, one marked answer with an improved version, previews of the Full pages."""
+    learn = "".join(f'<li class="r-{k}"><b>{t}.</b> {d}</li>' for k, t, d in c["learn"])
+    cards = "".join(f'<a href="../{s}/"><span class="lock">Full plan</span><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s, t, d in c["locked"])
+    out = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts_src", c["slug"], "index.html")
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exam Technique Sampler: CIE A-Level Economics</title>
+<title>{c["title"]}</title>
 <style>{CSS}{SAMPLER_CSS}</style></head>
 <body>
 <div class="wrap">
 <header class="top">
-  <div class="eyebrow">CIE A-Level Economics · 9708 · Free sample</div>
+  <div class="eyebrow">{c["eyebrow"]}</div>
   <h1>Exam Technique Sampler</h1>
-  <p class="lead">A free taste of the exam section: one question to decode, and one 20-mark essay marked against the Cambridge levels, with an improved version that shows exactly what earns the extra marks. The full section has much more of each.</p>
+  <p class="lead">{c["lead"]}</p>
+  <p class="note">{c["note"]}</p>
 </header>
 
 <nav class="tablist" role="tablist" aria-label="Sampler">
   <button role="tab" data-p="read">1 · Read the question</button>
-  <button role="tab" data-p="essay">2 · A marked essay</button>
+  <button role="tab" data-p="essay">2 · {c["essay_tab"]}</button>
   <button role="tab" data-p="full">3 · The full exam section</button>
 </nav>
 
 <section id="read" role="tabpanel" hidden>
   <h2>The five things to find in every question</h2>
-  <p>Most lost marks start before the first sentence is written. Every Paper 4 question contains some of these five things, and each one changes what the essay has to do.</p>
+  <p>{c["learn_intro"]}</p>
   <ul class="tg-learn">{learn}</ul>
   <h2>Try it: tag a real question</h2>
   <p>Choose a tag, then click the parts of the question it applies to. Press Check to see what you found and what you missed.</p>
   <div class="tg-box"><div id="tgQ"></div></div>
-  <p class="note">The full 20-mark essay guide has fifteen questions to tag, grouped into five question types, each with its own trap.</p>
+  <p class="note">{c["more_tagging"]}</p>
 </section>
-{essay(e6)}
+{essay(dict(c["essay"], id="essay"))}
 <section id="full" role="tabpanel" hidden>
   <h2>What the full exam section contains</h2>
-  <p>Everything below is part of the Full plan for A-Level Economics. Each page uses real 9708 questions, and the marking follows the published level descriptors.</p>
+  <p>{c["full_intro"]}</p>
   <div class="lk">{cards}</div>
-  <div class="cta"><b>Full plan.</b> All the exam pages above, plus topic tests, assessments and the practice and exam-question tabs in every lesson. <a href="../../pricing/">See plans and prices</a>.</div>
+  <div class="cta"><b>Full plan.</b> All the exam pages above, plus topic tests and the practice and exam-question tabs in every lesson. <a href="../../pricing/">See plans and prices</a>.</div>
 </section>
 </div>
-<script>window.SAMPLE_Q = {json.dumps(SAMPLE_Q)};
+<script>window.SAMPLE_Q = {json.dumps(c["q"])};
 {JS}
 {SAMPLER_JS}</script>
 </body></html>
 '''
-    os.makedirs(os.path.dirname(SAMPLER), exist_ok=True)
-    open(SAMPLER, "w").write(page)
-    print("wrote", os.path.normpath(SAMPLER), len(page))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w").write(page)
+    print("wrote", os.path.normpath(out), len(page))
 
 
-import json
+A_LEVEL = dict(
+    slug="exam-technique-sampler", title="Exam Technique Sampler: CIE A-Level Economics",
+    eyebrow="CIE A-Level Economics · 9708 · Free sample",
+    lead="A free taste of the exam section: one question to decode, and one 20-mark essay marked against the Cambridge levels, with an improved version that shows exactly what earns the extra marks. The full section has much more of each.",
+    note="The question and essay title are from past 9708 papers. The student answer is fictional, and its mark is an estimate against the level descriptors, not an official mark.",
+    essay_tab="A marked essay",
+    learn_intro="Most lost marks start before the first sentence is written. Every Paper 4 question contains some of these five things, and each one changes what the essay has to do.",
+    learn=[("cmd", "Command word", "The verb that sets the job: evaluate, assess, consider, discuss. Each one ends in a judgement."),
+           ("lim", "Limit word", "A word that sets how far the claim goes: always, only, equally, likely, the extent to which. Plan how you will test it."),
+           ("parts", "Parts to cover", "Every group, policy or effect the question names. Each needs analysis and a verdict."),
+           ("ctx", "Topic and context", "The economics the question is about and the situation it sets. Use it in every paragraph."),
+           ("dia", "Diagram demand", "Wording such as \"with the help of a diagram\". A marked requirement: without it the 14-mark scale is capped.")],
+    more_tagging="The full 20-mark essay guide has fifteen questions to tag, grouped into five question types, each with its own trap.",
+    q=SAMPLE_Q, essay=next(e for e in ESSAYS if e["id"] == "e6"),
+    full_intro="Everything below is part of the Full plan for A-Level Economics. Each page uses real 9708 questions, and the marking follows the published level descriptors.",
+    locked=LOCKED)
+
+IG_ESSAY = dict(
+    id="ig", tab="", title="Inflation and a country's firms",
+    focus="One side developed, the other a list.", focus_note="The 'harm' side has a real chain; the 'not harm' side is two bare statements, so the answer cannot reach Level 3.",
+    cmd="Discuss", marks=8,
+    q="Discuss whether or not inflation will harm a country's firms.",
+    src="0455/22 February/March 2025, Question 4(d). Marked by levels: Level 3 (6–8) is a reasoned discussion in which both sides are considered and developed, Level 2 (3–5) may lack depth or be one-sided, Level 1 (1–2) is a simple attempt using terms.",
+    student="""Inflation is when prices go up. {1|Inflation is bad for firms because everything costs more.} Firms have to pay more for raw materials like oil and steel, so their costs of production rise. If they raise their prices, consumers may buy less of their products and their profits may fall. Workers may also ask for higher wages because their cost of living has risen, and if firms pay this their costs rise again.
+
+Firms also have to change their prices often, {2|which is annoying}. Firms that export {3|will lose out to other countries}.
+
+However, inflation might not harm firms. {4|Firms can sell at higher prices and make more money. They also pay back loans more easily.}
+
+{5|In conclusion, inflation is bad for firms.}""",
+    diag=None,
+    blocks=[[
+        ("K", "Inflation is a sustained rise in the general price level."),
+        ("N", "If it is cost-push inflation, the prices of raw materials, fuel and components rise, so firms' costs of production increase."),
+        ("N", "Firms that pass the higher costs on in their prices may see quantity demanded fall, especially if demand for their product is price elastic, so sales and profits could fall."),
+        ("N", "Workers whose real wages are falling may press for pay rises, possibly through industrial action, which raises costs again and may disrupt output."),
+        ("N", "If the country's inflation rate is higher than its trading partners', its exports become less internationally competitive, so export sales could fall."),
+        ("N", "Changing price lists has menu costs, and uncertain future prices make it harder for firms to plan and invest."),
+        ],
+        [
+        ("N", "However, if the inflation is demand-pull, it comes from rising spending, so firms' sales may be rising too, and revenue could rise faster than costs, raising profits."),
+        ("N", "Firms that have borrowed gain, because inflation reduces the real value of their debts and the real burden of repaying them."),
+        ("N", "If the country's inflation rate is lower than in rival countries, its products become relatively cheaper abroad, so exporters could become more internationally competitive."),
+        ("E", "Low and stable inflation, such as about 2%, is also easier to predict, so firms can plan for it and are less likely to be harmed."),
+        ],
+        [
+        ("E", "Whether inflation harms a country's firms therefore depends mainly on its cause and its rate. High, unstable or cost-push inflation is likely to harm most firms, especially exporters and firms with price-elastic demand, while low, stable, demand-pull inflation may even help firms that can raise prices and have debts."),
+    ]],
+    aim="7 to 8 / 8 (Level 3)", score=4,
+    split="Level 2 (3–5): the analysis of harm is developed, but the other side is two bare statements, so the discussion is one-sided",
+    earned=[("K", "Knows that inflation raises firms' costs and that higher wage demands follow a higher cost of living."),
+            ("N", "A developed chain on the harm side: raw material prices, costs of production, higher prices, lower sales and profits."),
+            ("N", "Sees a wage-price link: workers ask for more, so costs rise again."),
+            ("E", "Recognises there is another side, which is what lifts the answer out of Level 1.")],
+    missed=["\"Prices go up\" and \"everything costs more\" are not the definition. Inflation is a sustained rise in the general price level.",
+            "This is menu costs, named in the mark scheme. \"Annoying\" earns nothing; the term and its effect on costs do.",
+            "\"Lose out\" needs the condition and the chain: if inflation is higher than in rival countries, exports become less internationally competitive, so export sales fall.",
+            "Two good ideas with no development. Why would sales rise (demand-pull)? Why are loans easier to repay (the real value of debt falls)? Without the steps, this side cannot be credited as developed.",
+            "The conclusion ignores the other side it has just raised and gives no reason. It does not say when inflation would or would not harm firms."],
+    absent=["No distinction between cost-push and demand-pull inflation, which is what decides the answer.",
+            "Nothing on how high or how stable the inflation is.",
+            "No comparison with inflation in other countries."],
+    changes=[("The 'not harm' side gets three developed reasons: demand-pull sales, the real value of debt, and lower inflation than rivals.", "Level 3 needs both sides considered and developed. Bare statements on one side hold the answer in Level 2."),
+             ("Everyday phrases become terms: general price level, cost-push, menu costs, internationally competitive, real value of debts.", "The descriptor rewards accurate use of economic terminology, and these are the words in the mark scheme."),
+             ("Export competitiveness depends on inflation compared with trading partners, used on both sides.", "A condition that can push the answer either way is exactly the thoughtful evaluation Level 3 describes."),
+             ("The ending says what the answer depends on (cause and rate) and which firms are most affected.", "A reasoned ending answers 'whether or not' instead of repeating one side.")])
+
+IG_LOCKED = [
+    ("ig-econ-paper2-guide", "Paper 2: Structured Questions", "The 80-mark paper from 2027: Section A and B, how each part is marked, levels of response and timing."),
+    ("ig-ao3-evaluation", "AO3 Evaluation: Long-Answer Technique", "The levels table decoded, five question stems, eight evaluation levers, 144 past questions sorted and three model answers."),
+    ("ig-ao2-analysis", "AO2 Analysis: Chains of Reasoning and Context", "Building developed chains for Explain and Analyse questions, applied to data, context and diagrams."),
+    ("ig-ao1-knowledge", "AO1 Knowledge and Understanding", "Definitions, formulas and terminology: what AO1 tests and the command words that signal it."),
+    ("ig-econ-skills-clinic", "Exam Skills Clinic: Eight Fixes", "The eight mistakes that cost most marks, with weak, secure and top answers and practice."),
+    ("ig-econ-paper1-guide", "Paper 1: Multiple Choice", "The 40-question paper: method, common traps and timed practice."),
+    ("ig-fiscal-evaluation", "Fiscal Policy: Evaluation Technique", "Seven fiscal policy levers, ten past questions and four colour-coded model answers."),
+    ("ig-econ-exam-bank", "Exam Questions by Topic", "Every exam-style question from the lessons, grouped by syllabus topic, with mark scheme points."),
+]
+
+IGCSE = dict(
+    slug="ig-exam-technique-sampler", title="Exam Technique Sampler: Cambridge IGCSE Economics",
+    eyebrow="Cambridge IGCSE Economics · 0455 · Free sample",
+    lead="A free taste of the exam section: one question to decode, and one 8-mark Discuss answer marked against the Cambridge levels, with an improved version that shows exactly what earns the extra marks. The full section has much more of each.",
+    note="Both questions are from past 0455 papers. The student answer is fictional, and its mark is an estimate against the level descriptors, not an official mark.",
+    essay_tab="A marked answer",
+    learn_intro="Most lost marks start before the first sentence is written. Every Paper 2 question contains some of these five things, and each one changes what the answer has to do.",
+    learn=[("cmd", "Command word", "The verb that sets the job: define, explain, analyse, discuss. Discuss means both sides, developed."),
+           ("lim", "Limit word", "A word that sets how far the claim goes: always, most, likely, for a long time. Plan how you will test it."),
+           ("parts", "Parts to cover", "What the answer must cover, such as both sides in \"whether or not\", or two named groups or policies."),
+           ("ctx", "Topic and context", "The economics the question is about and the situation it sets. Use it in every point."),
+           ("dia", "Diagram demand", "Wording such as \"with the help of a diagram\". When it appears, the diagram is part of the marks.")],
+    more_tagging="The full exam section has the levels table decoded, five Discuss question stems and 144 past questions sorted by type.",
+    q={"src": "0455/22 October/November 2024", "text": None,
+       "trap": "'Whether or not' asks for both sides: reasons workers may stay unemployed (skills that no longer match, a recession, being unable to move, age) and reasons they may not (retraining, a growing economy, other jobs nearby). 'Likely' and 'for a long time' set the test: a short frictional spell between jobs is not long-term unemployment. No diagram is demanded.",
+       "c": [["Discuss", "cmd"], [" ", None], ["whether or not", "parts"], [" ", None], ["workers who lose their jobs", "ctx"], [" are ", None],
+             ["likely", "lim"], [" to stay unemployed ", None], ["for a long time.", "lim"]]},
+    essay=IG_ESSAY,
+    full_intro="Everything below is part of the Full plan for IGCSE Economics. Each page uses real 0455 questions, and the marking follows the published mark schemes.",
+    locked=IG_LOCKED)
+
 main()
-sampler()
+sampler(A_LEVEL)
+sampler(IGCSE)
