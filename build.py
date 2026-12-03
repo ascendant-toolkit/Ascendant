@@ -522,7 +522,8 @@ CF_BEACON = (f'<script defer src="https://static.cloudflareinsights.com/beacon.m
 SUPPORT_EMAIL = "support@ascendant.academy"
 SUPPORT_LINK = f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>'
 NUM_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
-N_FREE = len([a for a in ARTIFACTS if a.get("tier") == "free"])
+# Lessons only: the exam samplers and guides are free too, but they are not sample lessons.
+N_FREE = len([a for a in ARTIFACTS if a.get("tier") == "free" and a.get("kind") not in ("Exam skills", "Guide")])
 FREE_WORD = NUM_WORDS.get(N_FREE, str(N_FREE))
 
 HOME_FAQ = [
@@ -840,7 +841,7 @@ def build_pricing():
 
     free = plan("Free", '<p class="price"><span class="amt">$0</span><span class="per">forever</span></p>',
                 "Try the lessons before you pay anything.",
-                [f"{FREE_WORD.capitalize()} full sample lessons, no account needed", "Interactive charts and code walkthroughs", "A free account saves your progress"],
+                [f"{FREE_WORD.capitalize()} full sample lessons, no account needed", "Exam technique samplers for A-Level and IGCSE Economics", "Interactive charts and code walkthroughs", "A free account saves your progress"],
                 f'<a class="btn ghost" href="{join}">Create a free account</a>')
     basic = plan("Basic", price(100, 10), "One subject, the whole syllabus to learn from.",
                  ["Learn, Watch, Explore and Real world in every chapter", "Every animation and interactive tool",
