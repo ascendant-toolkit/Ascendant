@@ -273,7 +273,7 @@ ex = exam(
     Q(3, "Explain", 4, "Explain the difference between an extension in demand and an increase in demand. (Feb/Mar 2021, P22 style)", "Extension: price change, movement along. Increase: other factor, shift right.",
       "[K|An extension in demand is caused by a fall in the good's own price] [N|and is shown by a movement down along the same demand curve.] [K|An increase in demand is caused by a change in another factor such as income] [N|and is shown by a shift of the whole curve to the right.]"),
     Q(4, "Explain", 4, "Explain how a rise in the price of cigarettes will affect the quantity demanded.", "Contraction; substitution; income; addiction may limit.",
-      "[K|A rise in the price of cigarettes causes a contraction in demand: a movement up along the demand curve to a lower quantity.] [N|Cigarettes are dearer, so affordability falls and some smokers cut down or quit.] [E|However, the fall may be small because cigarettes are addictive and have few substitutes, so demand is likely to be inelastic and quantity demanded falls by less than the price rises.]"),
+      "[K|A rise in the price of cigarettes causes a contraction in quantity demanded: a movement up along the demand curve to a lower quantity.] [N|Cigarettes are dearer, so affordability falls and some smokers cut down or quit.] [N|However, the fall may be small because cigarettes are addictive and have few substitutes, so demand is likely to be inelastic and quantity demanded falls by less than the price rises.]"),
 )
 tp = tips([
     ("Own price changes = movement along.", "Anything else = shift."),
