@@ -16,9 +16,9 @@ function markChart(s) {
 Lib.stepper($("#stMarks"), { w: 760, h: 270, label: "How the marks build across an essay", base: { ka: 0, ev: 0 }, draw: markChart, dwell: 5200, steps: [
   { cap: "<b>Opening paragraph.</b> Definitions in one block and a clear line on the question. Knowledge begins to score.", s: { ka: 2, ev: 0 } },
   { cap: "<b>The diagram the question asks for</b>, accurate and labelled for the context. Without it, the 14-mark scale is capped at Level 2.", s: { ka: 4, ev: 0 } },
-  { cap: "<b>First analysis paragraph</b>: a developed chain, applied to the context with a real example or number.", s: { ka: 7, ev: 0 } },
-  { cap: "<b>Second paragraph.</b> Two good chains still sit at the top of Level 2, which stops at 10. This is where many answers end.", s: { ka: 10, ev: 0 } },
-  { cap: "<b>A third developed, applied chain</b> moves the answer into Level 3. Application and depth together make the difference.", s: { ka: 13, ev: 0 } },
+  { cap: "<b>First analysis paragraph</b>: a developed chain, applied to the context with a real example or number. One good chain shows quality, but the level is decided by the whole essay.", s: { ka: 7, ev: 0 } },
+  { cap: "<b>Second paragraph.</b> Accurate chains that stay general, or leave the diagram unused, tend to be held in Level 2, which stops at 10. This is where many answers end.", s: { ka: 10, ev: 0 } },
+  { cap: "<b>Depth and application across the whole essay</b>: every part of the question covered, chains fully developed and tied to the context, the diagram used by label. This is what Level 3 rewards, not a set number of paragraphs.", s: { ka: 13, ev: 0 } },
   { cap: "<b>Micro-evaluation</b> at the end of each paragraph. Named factors with no explanation reach E1.", s: { ka: 13, ev: 2 } },
   { cap: "<b>Developed evaluation</b>: each lever is explained with economics, so the comment reaches E2.", s: { ka: 13, ev: 4 } },
   { cap: "<b>A justified judgement</b> that answers the question's scope word, with a reason and a condition. Full marks are available when everything is secure.", s: { ka: 14, ev: 6 } },
