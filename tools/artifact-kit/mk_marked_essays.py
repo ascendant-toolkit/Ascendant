@@ -645,9 +645,9 @@ def main():
 SAMPLER = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts_src", "exam-technique-sampler", "index.html")
 
 SAMPLE_Q = {"src": "S24/42 Q5", "text": None,
-            "trap": "Only one country type, a low-income country, and the focus is the standard of living, which has a material side (income, goods) and a non-material side (health, education, working conditions). 'Likely' asks for a qualified judgement. No diagram is demanded.",
-            "c": [["Evaluate", "cmd"], [" the ", None], ["likely", "lim"], [" impact of ", None], ["globalisation", "ctx"], [" on ", None],
-                  ["a low-income country's", "ctx"], [" ", None], ["standard of living.", "parts"]]}
+            "trap": "There is no limit word. The focus is the likely impact on the standard of living, which has a material side (income, goods) and a non-material side (health, education, working conditions), and 'likely' asks for a qualified judgement. The context is a low-income country only. No diagram is demanded.",
+            "c": [["Evaluate", "cmd"], [" ", None], ["the likely impact of", "foc"], [" ", None], ["globalisation", "con"], [" on ", None],
+                  ["a low-income country's", "ctx"], [" ", None], ["standard of living.", "foc"], [" ", None], ["[20]", "mrk"]]}
 
 LOCKED = [
     ("1 · Understanding the exam", [
@@ -670,7 +670,7 @@ SAMPLER_CSS = r'''
 .tg-learn{list-style:none;padding:0;margin:0 0 12px}
 .tg-learn li{border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:0 10px 10px 0;background:var(--surface);padding:9px 14px;margin-bottom:8px}
 .tg-learn li b{color:var(--rc)}
-.r-cmd{--rc:#1f5fa8}.r-lim{--rc:#b3372f}.r-parts{--rc:#1d7a4c}.r-ctx{--rc:#7a3fa0}.r-dia{--rc:#b25a00}
+.r-cmd{--rc:#1f5fa8}.r-con{--rc:#7a3fa0}.r-mrk{--rc:#5b6470}.r-lim{--rc:#b3372f}.r-stk{--rc:#0f7b7b}.r-foc{--rc:#b25a00}.r-ctx{--rc:#1d7a4c}
 .tg-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .tg-tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .tg-tools button{font:700 .82rem var(--sans);padding:6px 11px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -698,10 +698,8 @@ SAMPLER_CSS = r'''
 
 SAMPLER_JS = r'''
 (function () {
-  const R = { cmd: "Command word", lim: "Limit word", parts: "Parts to cover", ctx: "Topic and context", dia: "Diagram demand" };
-  const D = { cmd: "the verb that sets the job (evaluate, assess, consider, discuss).", lim: "a word that sets how far the claim goes (always, only, likely, the extent to which). Test it.",
-    parts: "each group, policy or effect named. Every one needs analysis and a verdict.", ctx: "the economics and the situation the question sets. Use it in every paragraph.",
-    dia: "wording that requires a diagram, such as \"with the help of a diagram\". Many questions have none." };
+  const R = { cmd: "Command term", con: "Concept", mrk: "Marks", lim: "Limit word", stk: "Stakeholders", foc: "Focus of analysis", ctx: "Context" };
+  const D = { cmd: "the verb that sets the job, with any instruction attached such as \"with the help of a diagram\".", con: "the economics being examined: a policy, a market, a concept.", mrk: "the number in brackets. It sets how deep the answer goes and which levels table is used.", lim: "a word that makes the claim absolute or comparative: always, only, all, most, best, equally, automatically, alone. Test it.", stk: "who is affected: consumers, producers, workers, firms, the government, society.", foc: "what to analyse about the concept: the likely impact of, the consequences of, whether or not, the effectiveness of, the extent to which.", ctx: "the setting: market structure, type of economy, time period, economic conditions." };
   const q = window.SAMPLE_Q, el = document.getElementById("tgQ");
   let tool = "cmd", tags = {};
   const draw = () => {
@@ -757,7 +755,7 @@ def sampler(c):
 </nav>
 
 <section id="read" role="tabpanel" hidden>
-  <h2>The five things to find in every question</h2>
+  <h2>The seven things to find in every question</h2>
   <p>{c["learn_intro"]}</p>
   <ul class="tg-learn">{learn}</ul>
   <h2>Try it: tag a real question</h2>
@@ -789,12 +787,14 @@ A_LEVEL = dict(
     lead="A free taste of the exam section: one question to decode, and one 20-mark essay marked against the Cambridge levels, with an improved version that shows exactly what earns the extra marks. The full section has much more of each.",
     note="The question and essay title are from past 9708 papers. The student answer is fictional, and its mark is an estimate against the level descriptors, not an official mark.",
     essay_tab="A marked essay",
-    learn_intro="Most lost marks start before the first sentence is written. Every Paper 4 question contains some of these five things, and each one changes what the essay has to do.",
-    learn=[("cmd", "Command word", "The verb that sets the job: evaluate, assess, consider, discuss. Each one ends in a judgement."),
-           ("lim", "Limit word", "A word that sets how far the claim goes: always, only, equally, likely, the extent to which. Plan how you will test it."),
-           ("parts", "Parts to cover", "Every group, policy or effect the question names. Each needs analysis and a verdict."),
-           ("ctx", "Topic and context", "The economics the question is about and the situation it sets. Use it in every paragraph."),
-           ("dia", "Diagram demand", "Wording such as \"with the help of a diagram\". A marked requirement: without it the 14-mark scale is capped.")],
+    learn_intro="Most lost marks start before the first sentence is written. Every Paper 4 question contains some of these seven things, and each one changes what the essay has to do.",
+    learn=[("cmd", "Command term", "The verb that sets the job (evaluate, assess, discuss), with any instruction attached, such as \"with the help of a diagram\", which is a marked requirement."),
+           ("con", "Concept", "The economics being examined: a policy, a market, an idea from the syllabus."),
+           ("mrk", "Marks", "The number in brackets. [20] means 14 marks for knowledge, application and analysis and 6 for evaluation."),
+           ("lim", "Limit word", "A word that makes the claim absolute or comparative: always, only, all, most, best, equally. Plan how you will test it."),
+           ("stk", "Stakeholders", "Who is affected: consumers, producers, workers, firms, the government. Each needs its own analysis."),
+           ("foc", "Focus of analysis", "What to analyse about the concept: the likely impact of, the consequences of, whether or not, the effectiveness of."),
+           ("ctx", "Context", "The setting: market structure, type of economy, time period, economic conditions. Use it in every paragraph.")],
     more_tagging="The full 20-mark essay guide has fifteen questions to tag, grouped into five question types, each with its own trap.",
     q=SAMPLE_Q, essay=next(e for e in ESSAYS if e["id"] == "e6"),
     full_intro="Everything below is part of the Full plan for A-Level Economics. Each page uses real 9708 questions, and the marking follows the published level descriptors.",
@@ -873,17 +873,19 @@ IGCSE = dict(
     lead="A free taste of the exam section: one question to decode, and one 8-mark Discuss answer marked against the Cambridge levels, with an improved version that shows exactly what earns the extra marks. The full section has much more of each.",
     note="Both questions are from past 0455 papers. The student answer is fictional, and its mark is an estimate against the level descriptors, not an official mark.",
     essay_tab="A marked answer",
-    learn_intro="Most lost marks start before the first sentence is written. Every Paper 2 question contains some of these five things, and each one changes what the answer has to do.",
-    learn=[("cmd", "Command word", "The verb that sets the job: define, explain, analyse, discuss. Discuss means both sides, developed."),
-           ("lim", "Limit word", "A word that sets how far the claim goes: always, most, likely, for a long time. Plan how you will test it."),
-           ("parts", "Parts to cover", "What the answer must cover, such as both sides in \"whether or not\", or two named groups or policies."),
-           ("ctx", "Topic and context", "The economics the question is about and the situation it sets. Use it in every point."),
-           ("dia", "Diagram demand", "Wording such as \"with the help of a diagram\". When it appears, the diagram is part of the marks.")],
+    learn_intro="Most lost marks start before the first sentence is written. Every Paper 2 question contains some of these seven things, and each one changes what the answer has to do.",
+    learn=[("cmd", "Command term", "The verb that sets the job: define, explain, analyse, discuss. Discuss means both sides, developed."),
+           ("con", "Concept", "The economics being examined: a policy, a market, an idea from the syllabus."),
+           ("mrk", "Marks", "The number in brackets. [8] on a Discuss question means it is marked by levels, so both sides must be developed."),
+           ("lim", "Limit word", "A word that makes the claim absolute or comparative: always, only, all, most, best. Plan how you will test it."),
+           ("stk", "Stakeholders", "Who is affected: consumers, producers, workers, firms, the government."),
+           ("foc", "Focus of analysis", "What to analyse: the effect of, the consequences of, whether or not, how far."),
+           ("ctx", "Context", "The setting: type of economy, market, time period, economic conditions. Use it in every point.")],
     more_tagging="The full exam section has the levels table decoded, five Discuss question stems and 144 past questions sorted by type.",
     q={"src": "0455/22 October/November 2024", "text": None,
-       "trap": "'Whether or not' asks for both sides: reasons workers may stay unemployed (skills that no longer match, a recession, being unable to move, age) and reasons they may not (retraining, a growing economy, other jobs nearby). 'Likely' and 'for a long time' set the test: a short frictional spell between jobs is not long-term unemployment. No diagram is demanded.",
-       "c": [["Discuss", "cmd"], [" ", None], ["whether or not", "parts"], [" ", None], ["workers who lose their jobs", "ctx"], [" are ", None],
-             ["likely", "lim"], [" to stay unemployed ", None], ["for a long time.", "lim"]]},
+       "trap": "There is no limit word. 'Whether or not' is the focus, so both sides earn marks: reasons workers may stay unemployed (skills that no longer match, a recession, being unable to move, age) and reasons they may not (retraining, a growing economy, other jobs nearby). The stakeholders are workers who lose their jobs. 'For a long time' is the context: a short frictional spell between jobs is not long-term unemployment. No diagram is demanded.",
+       "c": [["Discuss", "cmd"], [" ", None], ["whether or not", "foc"], [" ", None], ["workers who lose their jobs", "stk"], [" are likely to ", None],
+             ["stay unemployed", "con"], [" ", None], ["for a long time.", "ctx"], [" ", None], ["[8]", "mrk"]]},
     essay=IG_ESSAY,
     full_intro="Everything below is part of the Full plan for IGCSE Economics. Each page uses real 0455 questions, and the marking follows the published mark schemes.",
     locked=IG_LOCKED)
