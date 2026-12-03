@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REPEAT ... UNTIL Loops</title>
+
+<style>:root{
+  --bg:#f5f3ee; --surface:#fff; --ink:#17212b; --muted:#566573; --line:#d9d4c7; --soft:#eef2f5;
+  --accent:#2b5d7c; --accent-ink:#fff; --accent-soft:#e0ecf3;
+  --good:#1d7a4c; --good-soft:#dff2e7; --bad:#b3372f; --bad-soft:#f9e2df; --warn:#a85d00; --warn-soft:#fbead2;
+  --k:#1f5fa8; --a:#1d7a4c; --n:#7a3fa0; --e:#b25a00;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171c; --surface:#1b232b; --ink:#e8edf0; --muted:#9aa8b2; --line:#2e3a44; --soft:#202b34;
+  --accent:#7fb6d6; --accent-ink:#0d1a23; --accent-soft:#1f3140;
+  --good:#6ccb9b; --good-soft:#173a2a; --bad:#f0857d; --bad-soft:#3d1f1c; --warn:#f0b36a; --warn-soft:#3a2b14;
+  --k:#7fb2ee; --a:#6ccb9b; --n:#c79be6; --e:#f0a95a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171c; --surface:#1b232b; --ink:#e8edf0; --muted:#9aa8b2; --line:#2e3a44; --soft:#202b34;
+  --accent:#7fb6d6; --accent-ink:#0d1a23; --accent-soft:#1f3140;
+  --good:#6ccb9b; --good-soft:#173a2a; --bad:#f0857d; --bad-soft:#3d1f1c; --warn:#f0b36a; --warn-soft:#3a2b14;
+  --k:#7fb2ee; --a:#6ccb9b; --n:#c79be6; --e:#f0a95a; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 90px}
+h1,h2,h3{font-family:var(--serif);line-height:1.18;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);letter-spacing:-.015em}
+h2{font-size:1.45rem;margin:26px 0 10px}
+h3{font-size:1.12rem;margin:18px 0 6px}
+p{margin:0 0 .8em}
+.eyebrow{font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cbook{margin:6px 0 0;font:600 .86rem var(--sans);color:var(--muted)}
+.lead{color:var(--muted);font-size:1.08rem;max-width:68ch;margin-top:8px}
+header.top{padding:6px 0 14px}
+.tablist{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;padding-top:8px}
+.tablist button{font:600 .9rem var(--sans);padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.tablist button:hover{color:var(--ink)}
+.tablist button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tablist button:focus-visible,.b:focus-visible,summary:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[role=tabpanel][hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.card.big{background:var(--accent-soft);border-color:var(--accent)}
+.card h3:first-child{margin-top:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid2>.card{margin:0}
+.formula{font:600 1.05rem var(--mono);background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;overflow-x:auto}
+.kw{font-weight:700;color:var(--accent)}
+table.t{border-collapse:collapse;width:auto;max-width:100%;font-size:.93rem;margin:8px 0}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:700 .72rem var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.tw{overflow-x:auto}table.t.mono th,table.t.mono td{padding:3px 14px;line-height:1.3}table.t.mono{font-size:.9rem}
+.b{font:700 .9rem var(--sans);padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.b:hover{background:var(--soft)}
+.b.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.b:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:.88rem;color:var(--muted)}
+.pill{display:inline-block;font:700 .72rem var(--sans);padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:middle}
+.tip{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.tip b.h{display:block;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--warn)}
+.warn{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.warn b.h{display:block;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--bad)}
+/* stepper */
+.stp{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0 14px}
+.stp svg{display:block;width:100%;height:auto;background:var(--surface)}
+.stp-cap{padding:12px 16px;background:var(--ink);color:var(--bg);font-size:1.02rem;min-height:3.6em}
+.stp-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px}
+.stp-dots{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.stp-dots button{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:700 .72rem var(--sans);cursor:pointer;padding:0}
+.stp-dots button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stp-dots button.done{border-color:var(--accent);color:var(--accent)}
+/* svg theme classes */
+svg text{font-family:var(--sans);fill:var(--ink)}
+svg .ax{stroke:var(--ink);stroke-width:2;fill:none}
+svg .gr{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4;fill:none}
+svg .lbl{font-size:13px}
+svg .sm{font-size:11.5px;fill:var(--muted)}
+svg .bd{font-weight:700}
+svg .c1{stroke:var(--accent);stroke-width:3.5;fill:none}
+svg .c2{stroke:var(--bad);stroke-width:3.5;fill:none}
+svg .c3{stroke:var(--good);stroke-width:3.5;fill:none}
+svg .c4{stroke:var(--warn);stroke-width:3.5;fill:none}
+svg .f1{fill:var(--accent);opacity:.18} svg .f2{fill:var(--bad);opacity:.18} svg .f3{fill:var(--good);opacity:.2} svg .f4{fill:var(--warn);opacity:.22}
+svg .dash{stroke-dasharray:6 5}
+svg .t1{fill:var(--accent)} svg .t2{fill:var(--bad)} svg .t3{fill:var(--good)} svg .t4{fill:var(--warn)}
+svg .dot1{fill:var(--accent)} svg .dot2{fill:var(--bad)} svg .dot3{fill:var(--good)} svg .dot4{fill:var(--warn)}
+/* sliders */
+.sl{margin:10px 0}
+.sl label{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem}
+.sl output{font:600 .9rem var(--mono);color:var(--accent)}
+.sl input{width:100%;accent-color:var(--accent);margin:6px 0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.readout div{border-top:3px solid var(--accent);background:var(--surface);padding:8px 10px;border-radius:0 0 8px 8px;border:1px solid var(--line);border-top:3px solid var(--accent)}
+.readout small{display:block;font:700 .66rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.readout strong{font:700 1.25rem var(--mono);font-variant-numeric:tabular-nums}
+.verdict{padding:10px 14px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);font-weight:600;margin:8px 0}
+/* classify / match */
+.cls .pool{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:10px;min-height:54px;background:var(--soft)}
+.cls .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.cls .bk{border:2px solid var(--line);border-radius:10px;padding:8px;min-height:84px;background:var(--surface)}
+.cls .bk h4{margin:0 0 6px;font:700 .82rem var(--sans);color:var(--accent)}
+.cls .bk .slot{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.cls .bk.over,.cls .pool.over{border-color:var(--accent);background:var(--accent-soft)}
+.chip{font:600 .88rem var(--sans);padding:6px 11px;border-radius:8px;border:1.5px solid var(--accent);background:var(--surface);color:var(--ink);cursor:grab;user-select:none;text-align:left}
+.chip.sel{background:var(--accent);color:var(--accent-ink)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.cls .msg,.ord .msg,.calc .msg{font-weight:700;margin:8px 0}
+.match .bk h4{font-size:.9rem;color:var(--ink)}
+/* order */
+.ord ol{list-style:none;margin:10px 0;padding:0;counter-reset:o}
+.ord li{counter-increment:o;display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:6px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);cursor:grab}
+.ord li::before{content:counter(o);font:700 .8rem var(--mono);width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.ord li.ok{border-color:var(--good);background:var(--good-soft)} .ord li.no{border-color:var(--bad);background:var(--bad-soft)}
+.ord li.drag{opacity:.4}
+.ord li span{flex:1}
+.ord li button{padding:2px 8px}
+/* quiz */
+.qz .q{margin:0 0 16px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.qz .q p.qt{font-weight:700;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:500 .95rem var(--sans);padding:9px 12px;margin:5px 0;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:var(--good-soft)} .opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.why{display:none;margin-top:8px;font-size:.92rem;padding:8px 12px;background:var(--soft);border-radius:8px}
+.q.done .why{display:block}
+.score{font:700 1.05rem var(--sans);margin:10px 0}
+/* calc */
+.calc .q{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:12px}
+.calc input[type=number],.calc input[type=text]{width:130px;padding:7px 10px;font:600 1rem var(--mono);border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.calc .sol{display:none;margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:8px;font-size:.93rem}
+.calc .sol.show{display:block}
+.calc .fb{font-weight:700;margin-left:8px}
+.calc .fb.ok{color:var(--good)} .calc .fb.no{color:var(--bad)}
+/* cards */
+.fc{perspective:900px;max-width:520px}
+.fc .face{min-height:170px;display:grid;place-items:center;text-align:center;padding:20px;border-radius:14px;border:2px solid var(--accent);background:var(--surface);cursor:pointer;font-size:1.1rem}
+.fc .face.back{background:var(--accent-soft)}
+.fc .face small{display:block;font:700 .66rem var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+/* exam Qs */
+details.eq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.eq>summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.eq>summary::-webkit-details-marker{display:none}
+details.eq>summary::before{content:"▸";color:var(--accent)}
+details.eq[open]>summary::before{content:"▾"}
+details.eq .body{padding:4px 18px 16px}
+.mark{font:700 .72rem var(--mono);background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:99px}
+.cmd{font:700 .72rem var(--sans);background:var(--warn-soft);color:var(--warn);padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.ans{border-left:4px solid var(--accent);padding:6px 14px;margin:10px 0;background:var(--soft);border-radius:0 8px 8px 0}
+.mk{border-bottom:2px solid currentColor;padding-bottom:1px}
+.mk[data-t]::after{content:" [" attr(data-t) "]";font:700 .64rem var(--sans);vertical-align:super;opacity:.85}
+.mk.k{color:var(--k)} .mk.a{color:var(--a)} .mk.n{color:var(--n)} .mk.e{color:var(--e)}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;margin:6px 0}
+.key span{display:inline-flex;gap:5px;align-items:center}
+.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.key .k i{background:var(--k)} .key .a i{background:var(--a)} .key .n i{background:var(--n)} .key .e i{background:var(--e)}
+.rw{border:1px solid var(--line);border-left:5px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:12px}
+.rw h3{margin:0 0 4px}
+.rw .use{margin-top:8px;padding:8px 12px;background:var(--accent-soft);border-radius:8px;font-size:.93rem}
+.rw .use b{color:var(--accent)}
+ul.tips{list-style:none;padding:0;margin:0}
+ul.tips li{padding:10px 14px;margin-bottom:8px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;background:var(--surface)}
+ul.tips li b{color:var(--warn)}
+.algo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:14px;align-items:start;margin:10px 0 14px}
+.algo .stp{margin:0}
+@media (max-width:820px){.algo{grid-template-columns:minmax(0,1fr)}}
+.code{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ctabs{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line);background:var(--soft)}
+.ctabs button{font:700 .78rem var(--sans);padding:6px 12px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--bg);color:var(--muted);cursor:pointer}
+.ctabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);border-color:var(--accent)}
+pre.cp{margin:0;padding:8px 0;font:500 .82rem/1.55 var(--mono);overflow-x:auto;counter-reset:l}
+pre.cp[hidden]{display:none}
+pre.cp .ln{display:block;padding:0 12px 0 8px;white-space:pre;border-left:4px solid transparent;counter-increment:l}
+pre.cp .ln::before{content:counter(l);display:inline-block;width:1.7em;margin-right:.8em;text-align:right;color:var(--muted);opacity:.6}
+pre.cp .ln.on{background:var(--warn-soft);border-left-color:var(--warn);font-weight:700}
+svg .cell{fill:var(--soft);stroke:var(--line);stroke-width:2}
+svg .cell-cur{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+svg .cell-ok{fill:var(--good-soft);stroke:var(--good);stroke-width:3}
+svg .cell-no{fill:var(--bad-soft);stroke:var(--bad);stroke-width:3}
+svg .cell-warn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3}
+svg .cell-sorted{fill:var(--good-soft);stroke:var(--good);stroke-width:2}
+svg .cell-dimg{opacity:.28}
+svg .nd{fill:var(--soft);stroke:var(--muted);stroke-width:2}
+svg .nd-cur{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3.5}
+svg .nd-ok{fill:var(--good-soft);stroke:var(--good);stroke-width:3.5}
+svg .nd-no{fill:var(--bad-soft);stroke:var(--bad);stroke-width:3}
+svg .nd-seen{fill:var(--good-soft);stroke:var(--good);stroke-width:2}
+svg .edge{stroke:var(--muted);stroke-width:2.5;fill:none}
+svg .arr{fill:var(--muted)}
+svg .edge-on{stroke:var(--accent);stroke-width:4;fill:none}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.vars span{font:600 .85rem var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.bar{height:14px;border-radius:7px;background:var(--accent);min-width:2px}
+.bar.b2{background:var(--bad)} .bar.b3{background:var(--good)} .bar.b4{background:var(--warn)}
+table.mx td,table.mx th{text-align:center;font:600 .95rem var(--mono);padding:6px 10px}
+table.mx td.z{color:var(--muted);opacity:.6} table.mx td.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+table.mx td.hl{outline:3px solid var(--warn);outline-offset:-3px}
+table.mx td.ls{text-align:left}
+@media (max-width:640px){.tablist{position:static}}
+@media print{.tablist{display:none}[role=tabpanel][hidden]{display:block}.stp-ctl{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stp{scroll-margin-top:70px}
+
+.src{display:inline-block;font:700 .7rem var(--sans);letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+pre.plain{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:500 .82rem/1.5 var(--mono);overflow-x:auto;margin:8px 0;white-space:pre}
+
+.ob{display:inline-block;border-top:1.5px solid currentColor;line-height:1.05;padding-top:0}
+.bx{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+svg .w{stroke:var(--muted);stroke-width:2;fill:none}
+svg .w.on{stroke:var(--good);stroke-width:3.2}
+svg .w.off{stroke:var(--muted);stroke-width:2;opacity:.75}
+svg .dot{fill:var(--ink)}
+.circ{margin:8px 0}
+table.km{border-collapse:collapse;margin:8px 0;font-family:var(--mono)}
+table.km th{padding:6px 12px;font:700 .8rem var(--mono);color:var(--muted);text-align:center}
+table.km td{width:62px;height:46px;border:1px solid var(--line);text-align:center;position:relative;background:var(--surface)}
+table.km td .v{font-size:1.15rem;font-weight:700}
+table.km td .n{position:absolute;right:4px;bottom:1px;font-size:.62rem;color:var(--muted)}
+.kleg{font-size:.9rem}.kg{display:inline-block;border:2.5px solid var(--c);border-radius:6px;padding:1px 8px;margin-right:6px;font-family:var(--mono)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.grid3>.card{margin:0}
+table.km td.clk{cursor:pointer}table.km td.clk:hover{background:var(--accent-soft)}
+table.km td .num{font-size:1rem;font-weight:700;color:var(--muted)}
+
+table.stk td,table.stk th{min-width:34px;text-align:center;padding:2px 8px}
+.synd{margin:8px 0;overflow-x:auto}
+.gantt{display:flex;margin:6px 0 0;font-family:var(--mono)}.gantt .gb{border:1.5px solid var(--ink);margin-left:-1.5px;text-align:center;padding:6px 0;font-weight:700;font-size:.85rem;background:var(--surface);min-width:0}
+.gantt .gb.c0{background:var(--accent-soft)}.gantt .gb.c1{background:var(--bad-soft)}.gantt .gb.c2{background:var(--good-soft)}.gantt .gb.c3{background:var(--warn-soft)}.gantt .gb.c4{background:var(--soft)}
+.gticks{display:flex;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:2px 0 10px}.gticks span{text-align:right;min-width:0}
+
+
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin:12px 0}
+@media (max-width:700px){.anat{grid-template-columns:1fr}}
+.anat pre{margin:0;padding:14px 16px;font:600 1.05rem/1.9 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:12px;white-space:pre;overflow-x:auto}
+.anat ol{margin:0;padding-left:0;list-style:none}
+.anat li{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.anat li b.n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 .78rem var(--sans);color:#fff}
+.a1{color:#2b6cb0}.a2{color:#b7791f}.a3{color:#2f855a}.a4{color:#c53030}.a5{color:#6b46c1}
+b.n.a1{background:#2b6cb0}b.n.a2{background:#b7791f}b.n.a3{background:#2f855a}b.n.a4{background:#c53030}b.n.a5{background:#6b46c1}
+@media (prefers-color-scheme:dark){.a1{color:#90cdf4}.a2{color:#f6e05e}.a3{color:#9ae6b4}.a4{color:#feb2b2}.a5{color:#d6bcfa}}
+.gp,.tt,.rc{margin-bottom:14px}
+.gp pre.cp{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 0}
+.gp pre.cp .ln{line-height:2.1}
+.gp input,.tt input{font:600 .85rem var(--mono);padding:2px 5px;border:1.5px dashed var(--accent);border-radius:5px;background:var(--bg);color:var(--ink)}
+.gp input.ok,.tt input.ok{border:1.5px solid var(--good);color:var(--good)}
+.gp input.no,.tt input.no{border:1.5px solid var(--bad);color:var(--bad)}
+.gp .msg,.tt .msg{font-weight:600;margin-top:6px;min-height:1.4em}
+.tt table{border-collapse:collapse;margin:8px 0}
+.tt th,.tt td{border:1px solid var(--line);padding:4px 6px;text-align:center;font:600 .85rem var(--mono)}
+.tt th{background:var(--soft);font-family:var(--sans)}
+.tt td.given{color:var(--muted)}
+.tt input{width:4.6em;text-align:center}
+.rc .lv{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.rc .lv button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rc textarea{width:100%;min-height:150px;font:600 .95rem/1.6 var(--mono);padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-sizing:border-box}
+.cq{display:block;white-space:pre;font:600 .85rem/1.5 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto}
+.why2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.why2 .card h4{margin:0 0 6px}
+.log{font:600 .9rem/1.6 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:60px;max-height:260px;overflow:auto}
+.log .bad{color:var(--bad)}.log .good{color:var(--good)}.log .dim{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:34px}
+.chips span{font:700 .95rem var(--mono);padding:4px 10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent)}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.inrow input,.inrow select{font:600 .95rem var(--mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+</style></head>
+<body>
+<style>
+.txin{font:600 1.05rem var(--mono);padding:9px 12px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:var(--ink);width:min(100%,420px)}
+.drill select,.sel{font:600 .95rem var(--sans);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.drill .qline{font-size:1.1rem;font-weight:600;margin:8px 0}
+.drill input{font:700 1.1rem var(--mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);width:min(100%,220px);text-transform:uppercase}
+.drill .fb{font-weight:700;margin-left:8px}.drill .fb.ok{color:var(--good)}.drill .fb.no{color:var(--bad)}
+.flag{display:inline-block;font:700 .7rem var(--sans);padding:1px 7px;border-radius:99px;background:var(--bad-soft);color:var(--bad)}
+.okf{display:inline-block;font:700 .7rem var(--sans);padding:1px 7px;border-radius:99px;background:var(--good-soft);color:var(--good)}
+.lab{font:700 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+.out{font:700 1.15rem var(--mono);letter-spacing:.12em;padding:10px 14px;border-radius:9px;background:var(--soft);border:1px solid var(--line);word-break:break-all;min-height:46px}
+.out.bad{color:var(--bad)}.out.good{color:var(--good)}
+.cip{font-family:var(--mono);font-size:.82rem;text-align:center}
+.cip td,.cip th{padding:4px 6px;text-align:center}
+.ch{display:grid;gap:8px;margin:10px 0}
+.ch button{text-align:left;font:600 .95rem var(--sans);padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ch button:hover{border-color:var(--accent)}
+.ch button.ok{border-color:var(--good);background:var(--good-soft)}.ch button.no{border-color:var(--bad);background:var(--bad-soft)}
+.kpub{color:var(--good);font-weight:700}.kpri{color:var(--bad);font-weight:700}
+</style>
+<style>
+.ipin{font:600 1.05rem var(--mono);padding:9px 12px;border-radius:9px;border:2px solid var(--line);background:var(--surface);color:var(--ink);width:min(100%,420px)}
+.mac{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.mac span{font:700 1.1rem var(--mono);padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.mac .m1{border-color:var(--accent);color:var(--accent)}.mac .m2{border-color:var(--good);color:var(--good)}
+.scn{display:grid;gap:8px;margin:10px 0}.scn .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.scn .r.ok{border-color:var(--good);background:var(--good-soft)}.scn .r.no{border-color:var(--bad);background:var(--bad-soft)}.scn .r span.q{flex:1 1 240px;font-weight:600}
+.mem{display:flex;gap:4px;margin:6px 0}.mem i{flex:1;height:26px;border-radius:5px;background:var(--soft);border:1px solid var(--line)}.mem i.u{background:var(--accent);border-color:var(--accent)}.mem i.v{background:var(--bad);border-color:var(--bad)}
+</style>
+<style>
+.mono td,.mono th{font-family:var(--mono)}
+.ln2{font-family:var(--mono);font-size:.9rem}
+.fcw{overflow-x:auto}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chk label{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-weight:600}
+.chk label.ok{border-color:var(--good);background:var(--good-soft)}.chk label.no{border-color:var(--bad);background:var(--bad-soft)}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">IGCSE Computer Science · 0478 · Chapter 7 · Pseudocode loops</div>
+  <h1>REPEAT ... UNTIL Loops</h1>
+  <p class="lead">Post-condition loops in pseudocode: run first, test last, stop when TRUE, and lots of practice.</p>
+</header>
+
+<nav class="tablist" role="tablist" aria-label="Sections">
+  <button role="tab" data-p="learn">Learn</button>
+  <button role="tab" data-p="memorise">Memorise</button>
+  <button role="tab" data-p="watch">Watch</button>
+  <button role="tab" data-p="explore">Explore</button>
+  <button role="tab" data-p="practise">Practise</button>
+  <button role="tab" data-p="real">Why use it?</button>
+  <button role="tab" data-p="exam">Exam questions</button>
+  <button role="tab" data-p="tips">Tips &amp; keywords</button>
+</nav>
+
+<section id="learn" role="tabpanel">
+  <div class="card big">
+    <h3>The big idea</h3>
+    <p>A <b>REPEAT ... UNTIL</b> loop runs its body <b>first</b> and tests the condition at the <b>end</b>. It repeats until the condition becomes TRUE, so it always runs <b>at least once</b>.</p>
+  </div>
+  <div class="anat"><pre><span class="a1">REPEAT</span>
+    <span class="a4">INPUT Password</span>
+<span class="a1">UNTIL</span> <span class="a2">Password = "open"</span></pre><ol><li><b class="n a1">1</b><div><b class="a1">REPEAT ... UNTIL</b> are the only keywords. There is no DO, no ENDREPEAT: the UNTIL line ends the loop.</div></li><li><b class="n a4">2</b><div><b class="a4">The body</b> runs first, before any test. So it always runs <b>at least once</b>.</div></li><li><b class="n a2">3</b><div><b class="a2">The condition</b> is tested at the <b>end</b> of each pass. It is the <b>stop</b> condition: the loop ends when it is TRUE.</div></li></ol></div>
+
+  <h2>What a REPEAT loop is</h2>
+  <p>REPEAT ... UNTIL is a <span class="kw">condition-controlled</span>, <span class="kw">post-condition</span> loop. The program walks straight into the body, runs it, then asks "has the stop condition happened yet?". FALSE sends it back to REPEAT. TRUE lets it carry on below UNTIL.</p>
+  <div id="cdA" class="code"></div>
+
+  <h2>WHILE and REPEAT side by side</h2>
+  <div class="tw"><table class="t">
+    <tr><th></th><th>WHILE ... DO ... ENDWHILE</th><th>REPEAT ... UNTIL</th></tr>
+    <tr><td>Condition tested</td><td>at the <b>start</b></td><td>at the <b>end</b></td></tr>
+    <tr><td>Fewest passes</td><td>0</td><td><b>1</b></td></tr>
+    <tr><td>Keeps going when the condition is</td><td>TRUE</td><td><b>FALSE</b></td></tr>
+    <tr><td>Stops when the condition is</td><td>FALSE</td><td><b>TRUE</b></td></tr>
+    <tr><td>INPUTs for validation</td><td>two (before and inside)</td><td>one (inside)</td></tr>
+  </table></div>
+
+  <h2>Validation with REPEAT</h2>
+  <p>Validation is the classic REPEAT job. You must ask at least once, and you can only check after you have asked. The UNTIL condition describes a <b>valid</b> value.</p>
+  <div id="cdB" class="code"></div>
+  <p>Add an IF inside the loop to give an error message only when the value is wrong:</p>
+  <div id="cdC" class="code"></div>
+
+  <h2>Reversing a condition</h2>
+  <p>To swap a WHILE loop for a REPEAT loop (or back), the body stays the same but the condition is <b>reversed</b>, because WHILE says when to keep going and UNTIL says when to stop.</p>
+  <div class="tw"><table class="t">
+    <tr><th>WHILE (keep going)</th><th>UNTIL (stop)</th></tr>
+    <tr><td><code>WHILE N &lt; 10</code></td><td><code>UNTIL N &gt;= 10</code></td></tr>
+    <tr><td><code>WHILE N &gt; 0</code></td><td><code>UNTIL N &lt;= 0</code></td></tr>
+    <tr><td><code>WHILE Guess &lt;&gt; Secret</code></td><td><code>UNTIL Guess = Secret</code></td></tr>
+    <tr><td><code>WHILE Age &lt; 0 OR Age &gt; 120</code></td><td><code>UNTIL Age &gt;= 0 AND Age &lt;= 120</code></td></tr>
+  </table></div>
+  <div class="tip"><b class="h">OR becomes AND</b>When you reverse a condition with two parts, reverse each part <b>and</b> swap OR for AND (or AND for OR).</div>
+
+  <h2>Python has no REPEAT</h2>
+  <p>Python only has a pre-condition <code>while</code>. To run the body first, write <code>while True:</code> and <code>break</code> out when the stop condition is met. In the exam, write REPEAT ... UNTIL.</p>
+  <div class="warn"><b class="h">Infinite REPEAT loops</b>The loop only ends when the UNTIL condition becomes TRUE. <code>UNTIL N = 10</code> with N going 1, 3, 5, 7, 9, 11 never stops. Use <code>UNTIL N &gt;= 10</code>.</div>
+</section>
+
+<section id="memorise" role="tabpanel" hidden>
+  <h2>Learn the shape</h2>
+  <p>Say it: <b>"REPEAT, body, UNTIL stop condition."</b> Two keywords. No DO. No END.</p>
+  <h2>1 · Password</h2>
+  <p>Keep asking for the password until it is "open".</p>
+  <div id="rc1" class="card"></div>
+  <h2>2 · Validation</h2>
+  <p>Keep asking until the mark is from 0 to 100.</p>
+  <div id="rc2" class="card"></div>
+  <h2>3 · Count the attempts</h2>
+  <p>A guessing game that counts the guesses until the secret number (7) is found.</p>
+  <div id="rc3" class="card"></div>
+  <h2>4 · Build it in order</h2>
+  <div id="o1" class="card"></div>
+  <div id="o2" class="card"></div>
+</section>
+
+<section id="watch" role="tabpanel" hidden>
+  <h2>1 · A REPEAT loop as a flowchart</h2>
+  <p>The diamond (the test) is at the <b>bottom</b>, after the body. Compare that with the WHILE flowchart, where it is at the top.</p>
+  <div id="aR1"></div>
+  <h2>2 · Right first time still means one pass</h2>
+  <div id="aR2"></div>
+  <h2>3 · Roll until a six</h2>
+  <div id="aR3"></div>
+  <h2>4 · Validation with an error message</h2>
+  <div id="aR4"></div>
+</section>
+
+<section id="explore" role="tabpanel" hidden>
+  <h2>Lab 1 · Roll until a six</h2>
+  <p>Each run is one REPEAT loop. Run it a few times, then run it 1000 times to see the average number of passes.</p>
+  <div class="card"><div class="row"><button class="b pri" id="d1">Run the loop once</button><button class="b" id="d1000">Run it 1000 times</button></div>
+    <div class="chips" id="dchips"></div><div class="verdict" id="dvd" aria-live="polite">Press Run.</div></div>
+
+  <h2>Lab 2 · Guess the number</h2>
+  <p>The computer has picked a secret number from 1 to 50. The loop is waiting for your guess.</p>
+  <div class="card"><div id="gcode"></div>
+    <div class="inrow"><label for="gin"><b>INPUT Guess</b></label><input id="gin" type="number" style="width:7em"><button class="b pri" id="ggo">Enter</button><button class="b" id="gnew">New game</button></div>
+    <div class="log" id="glog" aria-live="polite"></div></div>
+
+  <h2>Lab 3 · A menu</h2>
+  <p>A menu is always shown at least once. Click options; 4 is Quit.</p>
+  <div class="card"><div id="ncode"></div>
+    <div class="row"><button class="b" data-c="1">1 Play</button><button class="b" data-c="2">2 Scores</button><button class="b" data-c="3">3 Help</button><button class="b pri" data-c="4">4 Quit</button><button class="b" id="nre">Restart</button></div>
+    <div class="log" id="nlog" aria-live="polite"></div></div>
+
+  <h2>Lab 4 · WHILE or REPEAT?</h2>
+  <p>Both loops output Number then add 1, and both should stop at 3. Change the starting value. Try 3 or more.</p>
+  <div class="card"><div id="w1"></div><div class="tw"><table class="t"><tr><th></th><th>WHILE Number &lt; 3 DO</th><th>REPEAT ... UNTIL Number &gt;= 3</th></tr><tr><td>Passes</td><td id="wn"></td><td id="rn"></td></tr><tr><td>Output</td><td id="wo"></td><td id="ro"></td></tr></table></div><div class="verdict" id="wvd" aria-live="polite"></div></div>
+</section>
+
+<section id="practise" role="tabpanel" hidden>
+  <h2>1 · Fill the gaps</h2>
+  <div id="g1" class="card"></div><div id="g2" class="card"></div><div id="g3" class="card"></div>
+  <div id="g4" class="card"></div><div id="g5" class="card"></div><div id="g6" class="card"></div>
+  <h2>2 · How many passes?</h2>
+  <div id="c1"></div>
+  <h2>3 · Predict the output</h2>
+  <p>Type the output with spaces between values.</p>
+  <div id="c2"></div>
+  <h2>4 · Complete the trace tables</h2>
+  <div id="tt1" class="card"></div>
+  <div id="tt2" class="card"></div>
+  <h2>5 · Spot the error</h2>
+  <div id="qz1"></div>
+  <h2>6 · Reverse the condition</h2>
+  <div id="mt1" class="card"></div>
+  <h2>7 · WHILE or REPEAT?</h2>
+  <div id="cl1" class="card"></div>
+</section>
+
+<section id="real" role="tabpanel" hidden>
+  <h2>Why choose REPEAT?</h2>
+  <p>Use REPEAT ... UNTIL when you <b>do not know how many times</b> to repeat, <b>but the body must run at least once</b>. Usually that is because the thing you test does not exist until the body has made it: the input, the dice roll, the user's choice.</p>
+  <div class="why2">
+    <div class="card"><h4>Asking for input</h4><p>You cannot check a password, PIN or mark until it has been typed. Ask, then test.</p></div>
+    <div class="card"><h4>Menus</h4><p>The menu must appear once so the user can choose. It repeats until they pick Quit.</p></div>
+    <div class="card"><h4>Games of chance</h4><p>Roll, deal or spin first, then check if you have won.</p></div>
+    <div class="card"><h4>Play again?</h4><p>A game is played once, then repeats until the answer is No.</p></div>
+  </div>
+  <h2>A menu</h2>
+  <div id="cdM" class="code"></div>
+  <h2>Play again?</h2>
+  <div id="cdP" class="code"></div>
+  <div class="rw"><h3>A cash machine PIN</h3><p>The machine asks for your PIN, checks it, and asks again if it is wrong.</p><div class="use"><b>Exam use:</b> REPEAT INPUT PIN UNTIL PIN = Stored. It must ask at least once.</div></div>
+  <div class="rw"><h3>A phone lock screen</h3><p>Each unlock attempt reads a code and checks it, until the code is right.</p><div class="use"><b>Exam use:</b> the code only exists after the input, so the test goes at the end.</div></div>
+  <div class="rw"><h3>A game menu</h3><p>The main menu is drawn, the player picks, and it is shown again until they choose Exit.</p><div class="use"><b>Exam use:</b> REPEAT ... UNTIL Choice = "Exit".</div></div>
+  <div class="rw"><h3>A board game</h3><p>On some squares you roll until you throw a six before you can move.</p><div class="use"><b>Exam use:</b> a dice roll must happen before you can test it.</div></div>
+  <div class="rw"><h3>An online form</h3><p>If the email address is not in the right format, the form asks for it again until it is.</p><div class="use"><b>Exam use:</b> validation: input inside the loop, valid condition after UNTIL.</div></div>
+</section>
+
+<section id="exam" role="tabpanel" hidden>
+  <h2>Exam-style questions</h2>
+  <p>Written for this page in the style of Paper 2. Open each one for a reminder, a model answer and the common mistake. Each underlined phrase earns one mark; the number shows which mark point it is.</p>
+  <details class="eq"><summary>Q1 <span class="cmd">State</span> <span class="mark">2 marks</span> State two differences between a WHILE loop and a REPEAT ... UNTIL loop.</summary><div class="body">
+    
+    <div class="tip"><b class="h">Reminder</b>Think about where the test is and how many times the body must run.</div>
+    <div class="ans"><span class="mk k" data-t="1">WHILE tests the condition at the start; REPEAT tests it at the end</span> <span class="mk k" data-t="2">a REPEAT loop always runs at least once; a WHILE loop may not run at all / WHILE repeats while TRUE, REPEAT repeats until TRUE.</span></div>
+    <div class="warn"><b class="h">Common mistake</b>Describing only one of the loops. A difference names both.</div>
+  </div></details>
+  <details class="eq"><summary>Q2 <span class="cmd">Write</span> <span class="mark">4 marks</span> Write pseudocode to keep asking for a 4-digit PIN until 1234 is entered. Count the attempts and output the number of attempts.</summary><div class="body">
+    
+    <div class="tip"><b class="h">Reminder</b>Set the counter before REPEAT.</div>
+    <div class="ans"><span class="mk k" data-t="1">Attempts ← 0 before the loop</span> <span class="mk k" data-t="2">REPEAT ... INPUT PIN inside the loop</span> <span class="mk k" data-t="3">Attempts ← Attempts + 1 inside the loop</span> <span class="mk k" data-t="4">UNTIL PIN = 1234, then OUTPUT Attempts</span><pre class="cp" style="margin:6px 0"><span class="ln">Attempts ← 0</span><span class="ln">REPEAT</span><span class="ln">    INPUT PIN</span><span class="ln">    Attempts ← Attempts + 1</span><span class="ln">UNTIL PIN = 1234</span><span class="ln">OUTPUT Attempts</span></pre></div>
+    <div class="warn"><b class="h">Common mistake</b>Writing UNTIL PIN <> 1234, which stops on the first wrong PIN.</div>
+  </div></details>
+  <details class="eq"><summary>Q3 <span class="cmd">Complete</span> <span class="mark">4 marks</span> Complete a trace table for this algorithm. The inputs are 8, 5, 4, 9, 3.</summary><div class="body">
+    <pre class="cp" style="margin:8px 0"><span class="ln">Total ← 0</span><span class="ln">Count ← 0</span><span class="ln">REPEAT</span><span class="ln">    INPUT Num</span><span class="ln">    Total ← Total + Num</span><span class="ln">    Count ← Count + 1</span><span class="ln">UNTIL Total &gt; 20</span><span class="ln">OUTPUT Count</span></pre>
+    <div class="tip"><b class="h">Reminder</b>The test is after each total is updated.</div>
+    <div class="ans"><span class="mk k" data-t="1">Num: 8, 5, 4, 9</span> <span class="mk k" data-t="2">Total: 0, 8, 13, 17, 26</span> <span class="mk k" data-t="3">Count: 0, 1, 2, 3, 4</span> <span class="mk k" data-t="4">Output 4 (3 is never input)</span></div>
+    <div class="warn"><b class="h">Common mistake</b>Reading all five inputs. The loop stops as soon as Total > 20.</div>
+  </div></details>
+  <details class="eq"><summary>Q4 <span class="cmd">Write</span> <span class="mark">5 marks</span> Write pseudocode for a menu. Output the options 1 Play, 2 Help, 3 Quit. Input a choice. Output "Playing" for 1 and "Help" for 2. Keep showing the menu until 3 is chosen.</summary><div class="body">
+    
+    <div class="tip"><b class="h">Reminder</b>The menu must appear at least once.</div>
+    <div class="ans"><span class="mk k" data-t="1">REPEAT</span> <span class="mk k" data-t="2">OUTPUT the menu options</span> <span class="mk k" data-t="3">INPUT Choice</span> <span class="mk k" data-t="4">IF statements for 1 and 2 with the correct outputs</span> <span class="mk k" data-t="5">UNTIL Choice = 3</span><pre class="cp" style="margin:6px 0"><span class="ln">REPEAT</span><span class="ln">    OUTPUT &quot;1 Play  2 Help  3 Quit&quot;</span><span class="ln">    INPUT Choice</span><span class="ln">    IF Choice = 1</span><span class="ln">      THEN</span><span class="ln">        OUTPUT &quot;Playing&quot;</span><span class="ln">    ENDIF</span><span class="ln">    IF Choice = 2</span><span class="ln">      THEN</span><span class="ln">        OUTPUT &quot;Help&quot;</span><span class="ln">    ENDIF</span><span class="ln">UNTIL Choice = 3</span></pre></div>
+    <div class="warn"><b class="h">Common mistake</b>Putting OUTPUT of the menu before REPEAT, so it is only shown once.</div>
+  </div></details>
+  <details class="eq"><summary>Q5 <span class="cmd">Rewrite</span> <span class="mark">3 marks</span> Rewrite this algorithm using a REPEAT ... UNTIL loop so it does the same job.</summary><div class="body">
+    <pre class="cp" style="margin:8px 0"><span class="ln">INPUT Height</span><span class="ln">WHILE Height &lt; 50 OR Height &gt; 250 DO</span><span class="ln">    INPUT Height</span><span class="ln">ENDWHILE</span></pre>
+    <div class="tip"><b class="h">Reminder</b>One INPUT inside; reverse the condition.</div>
+    <div class="ans"><span class="mk k" data-t="1">REPEAT ... UNTIL structure with INPUT Height inside</span> <span class="mk k" data-t="2">UNTIL Height >= 50 AND Height <= 250</span> <span class="mk k" data-t="3">only one INPUT statement</span><pre class="cp" style="margin:6px 0"><span class="ln">REPEAT</span><span class="ln">    INPUT Height</span><span class="ln">UNTIL Height &gt;= 50 AND Height &lt;= 250</span></pre></div>
+    <div class="warn"><b class="h">Common mistake</b>Keeping OR in the reversed condition. OR becomes AND.</div>
+  </div></details>
+  <details class="eq"><summary>Q6 <span class="cmd">Explain</span> <span class="mark">2 marks</span> Explain why a REPEAT ... UNTIL loop is suitable for validating input.</summary><div class="body">
+    
+    <div class="tip"><b class="h">Reminder</b>What must happen before the value can be checked?</div>
+    <div class="ans"><span class="mk k" data-t="1">The value must be input at least once / before it can be checked</span> <span class="mk k" data-t="2">REPEAT runs the body (the INPUT) first and tests the condition at the end.</span></div>
+    <div class="warn"><b class="h">Common mistake</b>Saying "it repeats until the input is right" without saying why it must run at least once.</div>
+  </div></details>
+  <details class="eq"><summary>Q7 <span class="cmd">Identify</span> <span class="mark">3 marks</span> Identify the three errors in this guessing game and correct them.</summary><div class="body">
+    <pre class="cp" style="margin:8px 0"><span class="ln">Secret ← 37</span><span class="ln">REPEAT</span><span class="ln">    INPUT Guess</span><span class="ln">    Count ← Count + 1</span><span class="ln">UNTIL Guess &lt;&gt; Secret</span><span class="ln">ENDREPEAT</span><span class="ln">OUTPUT Count</span></pre>
+    <div class="tip"><b class="h">Reminder</b>Check initialisation, the stop condition and how REPEAT ends.</div>
+    <div class="ans"><span class="mk k" data-t="1">Count is never given a start value: add Count ← 0 before REPEAT</span> <span class="mk k" data-t="2">UNTIL Guess <> Secret should be UNTIL Guess = Secret</span> <span class="mk k" data-t="3">ENDREPEAT must be removed: UNTIL ends the loop</span></div>
+    <div class="warn"><b class="h">Common mistake</b>Changing Guess ← 0, which is not an error: it is just not needed.</div>
+  </div></details>
+  <details class="eq"><summary>Q8 <span class="cmd">Write</span> <span class="mark">5 marks</span> Write pseudocode for a game where Secret ← 37. The user guesses until they are right. After each wrong guess output "Too high" or "Too low". At the end output the number of guesses.</summary><div class="body">
+    
+    <div class="tip"><b class="h">Reminder</b>Count before, IFs inside, UNTIL at the bottom.</div>
+    <div class="ans"><span class="mk k" data-t="1">Guesses ← 0 before the loop</span> <span class="mk k" data-t="2">REPEAT, INPUT Guess, Guesses ← Guesses + 1</span> <span class="mk k" data-t="3">IF Guess > Secret THEN OUTPUT "Too high"</span> <span class="mk k" data-t="4">IF Guess < Secret THEN OUTPUT "Too low"</span> <span class="mk k" data-t="5">UNTIL Guess = Secret, then OUTPUT Guesses</span><pre class="cp" style="margin:6px 0"><span class="ln">Secret ← 37</span><span class="ln">Guesses ← 0</span><span class="ln">REPEAT</span><span class="ln">    INPUT Guess</span><span class="ln">    Guesses ← Guesses + 1</span><span class="ln">    IF Guess &gt; Secret</span><span class="ln">      THEN</span><span class="ln">        OUTPUT &quot;Too high&quot;</span><span class="ln">    ENDIF</span><span class="ln">    IF Guess &lt; Secret</span><span class="ln">      THEN</span><span class="ln">        OUTPUT &quot;Too low&quot;</span><span class="ln">    ENDIF</span><span class="ln">UNTIL Guess = Secret</span><span class="ln">OUTPUT Guesses</span></pre></div>
+    <div class="warn"><b class="h">Common mistake</b>Using ELSE for "Too low", which also prints it when the guess is right.</div>
+  </div></details>
+</section>
+
+<section id="tips" role="tabpanel" hidden>
+  <h2>Top tips</h2>
+  <ul class="tips">
+    <li><b>REPEAT ... UNTIL condition.</b> No DO and no ENDREPEAT.</li>
+    <li><b>Tested last, so it always runs at least once.</b></li>
+    <li><b>UNTIL is the stop condition.</b> It stops when TRUE.</li>
+    <li><b>For validation, UNTIL describes a valid value</b>: UNTIL Mark &gt;= 0 AND Mark &lt;= 100.</li>
+    <li><b>WHILE to REPEAT: reverse the condition.</b> &lt; becomes &gt;=, = becomes &lt;&gt;, OR becomes AND.</li>
+    <li><b>Use REPEAT when the thing you test does not exist until the body runs</b>: an input, a roll, a choice.</li>
+  </ul>
+  <h2>Command words</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Command word</th><th>What it asks for</th></tr>
+    <tr><td>State / Name / Identify</td><td>A short fact. No explanation.</td></tr>
+    <tr><td>Describe</td><td>What happens, step by step, or the main features.</td></tr>
+    <tr><td>Explain</td><td>What happens and why. Use because or so.</td></tr>
+    <tr><td>Complete</td><td>Fill in the gaps, trace table or code you are given.</td></tr>
+    <tr><td>Write / Give</td><td>Produce an algorithm, code or an example. Be precise.</td></tr>
+  </table></div>
+  <h2>Keyword flashcards</h2>
+  <div id="fc1"></div>
+</section>
+
+</div>
+
+<script>
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmtN = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toString();
+
+/* ---------- tabs ---------- */
+function initTabs() {
+  const list = $(".tablist"), tabs = $$("[role=tab]", list), panels = tabs.map((t) => $("#" + t.dataset.p));
+  const show = (i, focus) => {
+    tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i; });
+    if (focus) tabs[i].focus();
+    try { history.replaceState(null, "", "#" + tabs[i].dataset.p); } catch (e) {}
+    window.dispatchEvent(new Event("resize"));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => { show(i); window.scrollTo(0, 0); });
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); show((i + 1) % tabs.length, true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); show((i + tabs.length - 1) % tabs.length, true); }
+    });
+  });
+  const start = tabs.findIndex((t) => "#" + t.dataset.p === location.hash);
+  show(start < 0 ? 0 : start);
+}
+
+/* ---------- svg string helpers ---------- */
+const at = (o) => Object.entries(o || {}).map(([k, v]) => ` ${k}="${v}"`).join("");
+const SV = {
+  line: (x1, y1, x2, y2, c = "ax", o) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"${at(o)}/>`,
+  text: (x, y, t, c = "lbl", o) => `<text x="${x}" y="${y}" class="${c}"${at(o)}>${t}</text>`,
+  circle: (x, y, r, c = "dot1", o) => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"${at(o)}/>`,
+  rect: (x, y, w, h, c = "f1", o) => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" class="${c}"${at(o)}/>`,
+  path: (d, c = "c1", o) => `<path d="${d}" class="${c}"${at(o)}/>`,
+  poly: (pts, c = "f1", o) => `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" class="${c}"${at(o)}/>`,
+  arrowHead: (x, y, dir, c = "dot1") => { const s = 7; const p = { r: [[x, y], [x - s * 1.6, y - s], [x - s * 1.6, y + s]], l: [[x, y], [x + s * 1.6, y - s], [x + s * 1.6, y + s]], u: [[x, y], [x - s, y + s * 1.6], [x + s, y + s * 1.6]], d: [[x, y], [x - s, y - s * 1.6], [x + s, y - s * 1.6]] }[dir]; return `<polygon points="${p.map((q) => q.join(",")).join(" ")}" class="${c}"/>`; },
+};
+const ptsPath = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+
+/* ---------- animated stepper ---------- */
+function stepper(el, cfg) {
+  const W = cfg.w || 760, H = cfg.h || 400, steps = cfg.steps;
+  el.innerHTML = `<div class="stp"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.label || "Animated diagram")}"></svg>
+    <div class="stp-cap" aria-live="polite"></div>
+    <div class="stp-ctl"><button class="b" data-a="back">◀ Back</button><button class="b pri" data-a="play">▶ Play</button><button class="b" data-a="next">Next ▶</button><button class="b" data-a="restart" aria-label="Restart">↻</button><span class="stp-dots"></span></div></div>`;
+  const svg = $("svg", el), cap = $(".stp-cap", el), dots = $(".stp-dots", el), playBtn = $("[data-a=play]", el);
+  let lastW = 0, cur = 0, drawn = { ...cfg.base, ...steps[0].s }, raf = 0, timer = 0, playing = false;
+  steps.forEach((_, i) => { const d = document.createElement("button"); d.textContent = i + 1; d.setAttribute("aria-label", "Step " + (i + 1)); d.onclick = () => { stop(); go(i); }; dots.appendChild(d); });
+  const interp = (a, b, t) => { const o = {}; for (const k in b) o[k] = typeof b[k] === "number" && typeof a[k] === "number" ? a[k] + (b[k] - a[k]) * t : t > 0.5 ? b[k] : a[k] !== undefined ? a[k] : b[k]; return o; };
+  const paint = (s) => { drawn = s; svg.innerHTML = cfg.draw(s); };
+  function go(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    if (!lastW && el.clientWidth && fit()) lastW = el.clientWidth;
+    cap.innerHTML = steps[cur].cap;
+    cfg.onStep && cfg.onStep(cur);
+    $$("button", dots).forEach((d, k) => { d.classList.toggle("on", k === cur); d.classList.toggle("done", k < cur); });
+    const from = drawn, to = { ...cfg.base, ...steps[cur].s }, t0 = performance.now(), dur = reduced ? 0 : cfg.tween || 900;
+    cancelAnimationFrame(raf);
+    const tick = (now) => { const t = dur ? Math.max(0, Math.min(1, (now - t0) / dur)) : 1, e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; paint(interp(from, to, e)); if (t < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  }
+  function stop() { playing = false; clearTimeout(timer); playBtn.textContent = "▶ Play"; }
+  function advance() { if (!playing) return; if (cur >= steps.length - 1) return stop(); go(cur + 1); timer = setTimeout(advance, cfg.dwell || 4800); }
+  playBtn.onclick = () => { if (playing) return stop(); if (cur >= steps.length - 1) go(0); playing = true; playBtn.textContent = "❚❚ Pause"; timer = setTimeout(advance, cfg.dwell ? Math.min(cfg.dwell, 3000) : 2500); };
+  $("[data-a=back]", el).onclick = () => { stop(); go(cur - 1); };
+  $("[data-a=next]", el).onclick = () => { stop(); go(cur + 1); };
+  $("[data-a=restart]", el).onclick = () => { stop(); go(0); };
+  // Lock caption height to the tallest step so the buttons never move.
+  const fit = () => { const cs = getComputedStyle(cap), pad = cs.boxSizing === "border-box" ? 0 : parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); cap.style.minHeight = "0"; let m = 0; steps.forEach((s) => { cap.innerHTML = s.cap; m = Math.max(m, cap.offsetHeight); }); cap.innerHTML = steps[cur].cap; if (m) cap.style.minHeight = Math.ceil(m - pad) + "px"; return m; };
+  if (window.ResizeObserver) new ResizeObserver(() => { const w = el.clientWidth; if (w && w !== lastW && fit()) lastW = w; }).observe(el);
+  paint(drawn); go(0); fit();
+}
+
+/* ---------- slider ---------- */
+function slider(el, o) {
+  const id = o.id;
+  el.innerHTML = `<div class="sl"><label for="${id}">${o.label}<output id="${id}o"></output></label><input type="range" id="${id}" min="${o.min}" max="${o.max}" step="${o.step || 1}" value="${o.value}"></div>`;
+  const i = $("#" + id, el), out = $("#" + id + "o", el);
+  const upd = () => { out.textContent = (o.fmt || ((v) => v))(+i.value); o.onInput && o.onInput(+i.value); };
+  i.addEventListener("input", upd); upd();
+  return { get: () => +i.value, set: (v) => { i.value = v; upd(); } };
+}
+
+/* ---------- classify (also powers match) ---------- */
+function classify(el, o) {
+  const items = o.items.map((x, i) => ({ ...x, id: i })), cap = o.cap || 99;
+  el.classList.add("cls"); if (o.match) el.classList.add("match");
+  el.innerHTML = `${o.prompt ? `<p>${o.prompt}</p>` : ""}<div class="pool" data-b="pool" aria-label="Items to place"></div>
+    <div class="buckets">${o.buckets.map((b, i) => `<div class="bk" data-b="${i}"><h4>${b.label}</h4><div class="slot"></div></div>`).join("")}</div>
+    <div class="row"><button class="b pri" data-a="check">Check</button><button class="b" data-a="reset">Reset</button></div><div class="msg" aria-live="polite"></div>`;
+  const pool = $(".pool", el), msg = $(".msg", el);
+  let sel = null;
+  const chip = (it) => { const c = document.createElement("button"); c.className = "chip"; c.type = "button"; c.draggable = true; c.textContent = it.text; c.dataset.id = it.id;
+    c.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", it.id); sel = c; });
+    c.addEventListener("click", (e) => { e.stopPropagation(); if (sel === c) { c.classList.remove("sel"); sel = null; } else { sel && sel.classList.remove("sel"); sel = c; c.classList.add("sel"); } });
+    return c; };
+  const place = (c, zone) => {
+    const slot = zone === pool ? pool : $(".slot", zone);
+    if (zone !== pool && slot.children.length >= cap) { const old = slot.firstElementChild; pool.appendChild(old); }
+    slot.appendChild(c); c.classList.remove("sel", "ok", "no"); sel = null; msg.textContent = "";
+  };
+  const fill = () => { sel = null; pool.innerHTML = ""; $$(".slot", el).forEach((s) => (s.innerHTML = "")); (o.noShuffle ? items : shuffle(items)).forEach((it) => pool.appendChild(chip(it))); msg.textContent = ""; };
+  [pool, ...$$(".bk", el)].forEach((z) => {
+    z.addEventListener("dragover", (e) => { e.preventDefault(); z.classList.add("over"); });
+    z.addEventListener("dragleave", () => z.classList.remove("over"));
+    z.addEventListener("drop", (e) => { e.preventDefault(); z.classList.remove("over"); const c = $(`[data-id="${e.dataTransfer.getData("text/plain")}"]`, el); c && place(c, z); });
+    z.addEventListener("click", () => { if (sel) place(sel, z); });
+  });
+  // match: pairs sharing the same answer (or prompt) text are interchangeable
+  const fits = (it, j) => it.b === j || (!!o.match && (it.text === o.items[j].text || o.buckets[it.b].label === o.buckets[j].label));
+  $("[data-a=check]", el).onclick = () => {
+    let ok = 0;
+    $$(".bk", el).forEach((b) => $$(".chip", b).forEach((c) => { const good = fits(items[+c.dataset.id], +b.dataset.b); c.classList.toggle("ok", good); c.classList.toggle("no", !good); if (good) ok++; }));
+    const left = $$(".chip", pool).length;
+    msg.textContent = left ? `${left} still to place. ${ok} correct so far.` : ok === items.length ? "All correct. " + (o.done || "") : `${ok} of ${items.length} correct. Red ones are in the wrong place; move them and check again.`;
+  };
+  $("[data-a=reset]", el).onclick = fill;
+  fill();
+}
+function match(el, o) {
+  classify(el, { match: true, cap: 1, prompt: o.prompt, buckets: o.pairs.map((p) => ({ label: p[0] })), items: o.pairs.map((p, i) => ({ text: p[1], b: i })), done: o.done });
+}
+
+/* ---------- ordering ---------- */
+function order(el, o) {
+  el.classList.add("ord");
+  el.innerHTML = `${o.prompt ? `<p>${o.prompt}</p>` : ""}<ol></ol><div class="row"><button class="b pri" data-a="check">Check order</button><button class="b" data-a="reset">Shuffle again</button></div><div class="msg" aria-live="polite"></div>`;
+  const ol = $("ol", el), msg = $(".msg", el);
+  let dragEl = null;
+  const make = (t, id) => { const li = document.createElement("li"); li.draggable = true; li.dataset.id = id; li.innerHTML = `<span>${t}</span><button class="b" type="button" aria-label="Move up">↑</button><button class="b" type="button" aria-label="Move down">↓</button>`;
+    li.addEventListener("dragstart", () => { dragEl = li; li.classList.add("drag"); });
+    li.addEventListener("dragend", () => { li.classList.remove("drag"); dragEl = null; });
+    li.addEventListener("dragover", (e) => { e.preventDefault(); if (!dragEl || dragEl === li) return; const r = li.getBoundingClientRect(); ol.insertBefore(dragEl, e.clientY < r.top + r.height / 2 ? li : li.nextSibling); });
+    $$("button", li)[0].onclick = () => { li.previousElementSibling && ol.insertBefore(li, li.previousElementSibling); };
+    $$("button", li)[1].onclick = () => { li.nextElementSibling && ol.insertBefore(li.nextElementSibling, li); };
+    return li; };
+  const fill = () => { ol.innerHTML = ""; let s; do { s = shuffle(o.items.map((t, i) => [t, i])); } while (o.items.length > 1 && s.every((x, i) => x[1] === i)); s.forEach(([t, i]) => ol.appendChild(make(t, i))); msg.textContent = ""; };
+  $("[data-a=check]", el).onclick = () => { let ok = 0; $$("li", ol).forEach((li, i) => { const g = o.items[+li.dataset.id] === o.items[i]; li.classList.toggle("ok", g); li.classList.toggle("no", !g); if (g) ok++; }); msg.textContent = ok === o.items.length ? "Correct order. " + (o.done || "") : `${ok} of ${o.items.length} in the right place.`; };
+  $("[data-a=reset]", el).onclick = fill; fill();
+}
+
+/* ---------- multiple choice ---------- */
+function quiz(el, o) {
+  el.classList.add("qz");
+  let score = 0, answered = 0;
+  /* Spread the correct answer across A-D: each reorderable question gets the least-used position so far
+     (ties broken by a seed from the quiz text, so quizzes differ). Skipped when options or the explanation
+     refer to each other or to letters, since reordering would break the wording. */
+  const dep = /\b(all|none|neither|both) of (the|these|those)\b|\bthe above\b|^both\b|\b(option|answer|statement)s? [A-D]\b|\b[A-D] (and|or|&) [A-D]\b|^[A-D]\b[.)]?\s/i;
+  let h = 0; for (const ch of o.qs.map((q) => q.q).join("")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const fixed = (q) => q.opts.length < 3 || q.opts.some((t) => dep.test(t)) || dep.test(q.why || "");
+  const used = [0, 0, 0, 0, 0, 0]; o.qs.forEach((q) => { if (fixed(q)) used[q.a]++; });
+  o = { ...o, qs: o.qs.map((q, i) => {
+    if (fixed(q)) return q;
+    const n = q.opts.length; let to = q.a;
+    for (let k = 0; k < n; k++) { const p = (h + i + k) % n; if (used[p] < used[to]) to = p; }
+    used[to]++; if (to === q.a) return q;
+    const opts = q.opts.slice(); [opts[q.a], opts[to]] = [opts[to], opts[q.a]];
+    return { ...q, opts, a: to };
+  }) };
+  el.innerHTML = o.qs.map((q, i) => `<div class="q" data-i="${i}"><p class="qt">${i + 1}. ${q.q}</p>${q.opts.map((t, k) => `<button class="opt" data-k="${k}">${String.fromCharCode(65 + k)}. ${t}</button>`).join("")}<div class="why"><b>${"Answer: " + String.fromCharCode(65 + q.a)}.</b> ${q.why}</div></div>`).join("") + `<div class="score" aria-live="polite"></div><button class="b" data-a="again">Try again</button>`;
+  const sc = $(".score", el);
+  $$(".q", el).forEach((box) => { const q = o.qs[+box.dataset.i];
+    $$(".opt", box).forEach((b) => b.addEventListener("click", () => { if (box.classList.contains("done")) return; box.classList.add("done"); answered++; const k = +b.dataset.k; if (k === q.a) score++; b.classList.add(k === q.a ? "ok" : "no"); $$(".opt", box)[q.a].classList.add("ok"); sc.textContent = `Score: ${score} / ${answered} answered (of ${o.qs.length})`; })); });
+  $("[data-a=again]", el).onclick = () => { score = answered = 0; sc.textContent = ""; $$(".q", el).forEach((b) => { b.classList.remove("done"); $$(".opt", b).forEach((x) => x.classList.remove("ok", "no")); }); };
+}
+
+/* ---------- calculations ---------- */
+function calc(el, o) {
+  el.classList.add("calc");
+  el.innerHTML = o.qs.map((q, i) => `<div class="q" data-i="${i}"><p>${i + 1}. ${q.q}</p>
+    <div class="row"><input type="text" inputmode="${q.t ? "text" : "decimal"}" autocapitalize="off" autocomplete="off" aria-label="Answer ${i + 1}" placeholder="${q.ph || "answer"}">${q.unit ? `<span>${q.unit}</span>` : ""}<button class="b pri" data-a="c">Check</button><button class="b" data-a="h">Hint</button><button class="b" data-a="s">Show working</button><span class="fb" aria-live="polite"></span></div>
+    <div class="sol" data-s="h">${q.hint || "Write the formula first, then substitute."}</div><div class="sol" data-s="s">${q.sol}</div></div>`).join("");
+  $$(".q", el).forEach((box) => { const q = o.qs[+box.dataset.i], inp = $("input", box), fb = $(".fb", box);
+    const check = () => { const v = parseFloat(inp.value.replace(/[,$%\s−]/g, (m) => (m === "−" ? "-" : ""))); const good = q.t ? q.t.includes(inp.value.replace(/\s/g, "").toUpperCase()) : !isNaN(v) && Math.abs(v - q.a) <= (q.tol ?? 0.01); fb.textContent = good ? "✓ Correct" : "✗ Not quite"; fb.className = "fb " + (good ? "ok" : "no"); };
+    $("[data-a=c]", box).onclick = check; inp.addEventListener("keydown", (e) => e.key === "Enter" && check());
+    $("[data-a=h]", box).onclick = () => $("[data-s=h]", box).classList.toggle("show");
+    $("[data-a=s]", box).onclick = () => $("[data-s=s]", box).classList.toggle("show"); });
+}
+
+/* ---------- flashcards ---------- */
+function cards(el, o) {
+  let deck = o.cards.map((c) => c), i = 0, back = false, known = new Set();
+  el.classList.add("fc");
+  el.innerHTML = `<div class="face" tabindex="0" role="button" aria-label="Flip card"></div><div class="row" style="margin-top:10px"><button class="b" data-a="p">◀</button><button class="b" data-a="f">Flip</button><button class="b" data-a="n">▶</button><button class="b" data-a="s">Shuffle</button><button class="b pri" data-a="k">I know this</button><span class="note" data-c></span></div>`;
+  const face = $(".face", el), cnt = $("[data-c]", el);
+  const paint = () => { const c = deck[i]; face.className = "face" + (back ? " back" : ""); face.innerHTML = `<div><small>${back ? "Definition" : "Term"}</small>${back ? c[1] : "<b>" + c[0] + "</b>"}</div>`; cnt.textContent = `${i + 1} / ${deck.length} · known ${known.size}`; };
+  const flip = () => { back = !back; paint(); };
+  face.onclick = flip; face.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), flip());
+  $("[data-a=f]", el).onclick = flip;
+  $("[data-a=n]", el).onclick = () => { i = (i + 1) % deck.length; back = false; paint(); };
+  $("[data-a=p]", el).onclick = () => { i = (i + deck.length - 1) % deck.length; back = false; paint(); };
+  $("[data-a=s]", el).onclick = () => { deck = shuffle(deck); i = 0; back = false; paint(); };
+  $("[data-a=k]", el).onclick = () => { known.add(deck[i][0]); i = (i + 1) % deck.length; back = false; paint(); };
+  paint();
+}
+
+
+/* ---------- array cells (svg) ---------- */
+/* o: x0,y,w,h,gap, cls {i:'cur|ok|no|warn|sorted'}, dim (array of indexes), ptr {i:'L'|'L,M'}, idx (show indexes), lift {i:dy} */
+function cells(arr, o = {}) {
+  const w = o.w || 56, h = o.h || 48, gap = o.gap ?? 6, y = o.y || 90, n = arr.length, tot = n * w + (n - 1) * gap, x0 = o.x0 ?? 0;
+  const dim = new Set(o.dim || []), cls = o.cls || {}, ptr = o.ptr || {}, lift = o.lift || {};
+  let out = "";
+  arr.forEach((v, i) => {
+    const x = x0 + i * (w + gap), yy = y - (lift[i] || 0), c = cls[i] ? " cell-" + cls[i] : "";
+    out += `<g class="${dim.has(i) ? "cell-dimg" : ""}">` + SV.rect(x, yy, w, h, "cell" + c, { rx: 8 }) + SV.text(x + w / 2, yy + h / 2 + 7, v === null ? "" : v, "lbl bd", { "text-anchor": "middle", style: "font-size:20px;font-family:var(--mono)" });
+    if (o.idx !== false) out += SV.text(x + w / 2, y + h + 17, i, "sm", { "text-anchor": "middle" });
+    out += "</g>";
+    if (ptr[i]) {
+      out += SV.poly([[x + w / 2, y + h + 24], [x + w / 2 - 6, y + h + 34], [x + w / 2 + 6, y + h + 34]], "t1");
+      out += SV.text(x + w / 2, y + h + 51, ptr[i], "lbl bd t1", { "text-anchor": "middle" });
+    }
+  });
+  return out;
+}
+
+/* ---------- code panel: Pseudocode / Python tabs with a highlighted line ---------- */
+function codePanel(el, o) {
+  const langs = [["ps", "Pseudocode", o.pseudo], ["py", "Python", o.py]];
+  el.classList.add("code");
+  el.innerHTML = `<div class="ctabs" role="tablist" aria-label="Code language">${langs.map((l, i) => `<button role="tab" type="button" aria-selected="${i === 0}" data-l="${l[0]}">${l[1]}</button>`).join("")}</div>` +
+    langs.map((l, i) => `<pre class="cp" data-l="${l[0]}"${i ? " hidden" : ""}>${l[2].map((t, k) => `<span class="ln" data-k="${k}">${esc(t) || " "}</span>`).join("")}</pre>`).join("");
+  const tabs = $$("[role=tab]", el), pres = $$("pre", el);
+  tabs.forEach((t, i) => t.addEventListener("click", () => { tabs.forEach((x, k) => { x.setAttribute("aria-selected", k === i); pres[k].hidden = k !== i; }); }));
+  return { hl(ps, py) { [[ps, 0], [py, 1]].forEach(([ks, k]) => { $$(".ln", pres[k]).forEach((l) => l.classList.remove("on")); [].concat(ks ?? []).forEach((n) => { const l = $(`.ln[data-k="${n}"]`, pres[k]); l && l.classList.add("on"); }); }); } };
+}
+
+/* ---------- algorithm stepper: frames {cap, ps, py, svg} + code panel ---------- */
+function algo(el, o) {
+  el.classList.add("algo");
+  el.innerHTML = `<div class="aS"></div><div class="aC"></div>`;
+  const cp = codePanel($(".aC", el), o), fr = o.frames;
+  stepper($(".aS", el), { w: o.w || 640, h: o.h || 250, label: o.label, base: { i: 0 }, tween: 1, dwell: o.dwell || 2200, draw: (s) => fr[Math.max(0, Math.min(fr.length - 1, Math.round(s.i)))].svg, onStep: (c) => cp.hl(fr[c].ps, fr[c].py), steps: fr.map((f, i) => ({ cap: f.cap, s: { i } })) });
+}
+
+/* ---------- graphs: svg drawing, adjacency structures ---------- */
+function adjOf(g) {
+  const m = new Map(g.nodes.map((n) => [n.id, []]));
+  g.edges.forEach(([a, b, w]) => { m.get(a).push([b, w]); if (!g.directed) m.get(b).push([a, w]); });
+  m.forEach((l) => l.sort((x, y) => (x[0] < y[0] ? -1 : 1)));
+  return m;
+}
+/* o: cls {id:'cur|ok|seen|no'}, sub {id:'text under node'}, on Set of "a-b" keys (both orders for undirected), r radius */
+function graphSvg(g, o = {}) {
+  const r = o.r || 20, P = Object.fromEntries(g.nodes.map((n) => [n.id, n])), cls = o.cls || {}, on = o.on || new Set(), sub = o.sub || {};
+  let s = "";
+  g.edges.forEach(([a, b, w]) => {
+    const A = P[a], B = P[b], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, hot = on.has(a + "-" + b) || (!g.directed && on.has(b + "-" + a));
+    const rev = g.directed && g.edges.some(([x, y]) => x === b && y === a), ox = rev ? -uy * 7 : 0, oy = rev ? ux * 7 : 0;
+    const x1 = A.x + ux * (g.directed ? r : 0) + ox, y1 = A.y + uy * (g.directed ? r : 0) + oy, x2 = B.x - ux * (g.directed ? r + 2 : 0) + ox, y2 = B.y - uy * (g.directed ? r + 2 : 0) + oy;
+    s += SV.line(x1, y1, x2, y2, hot ? "edge-on" : "edge");
+    if (g.directed) { const hx = x2, hy = y2, px = -uy, py = ux, k = 11; s += `<polygon points="${hx},${hy} ${hx - ux * k + px * 6},${hy - uy * k + py * 6} ${hx - ux * k - px * 6},${hy - uy * k - py * 6}" class="${hot ? "t1" : "arr"}"/>`; }
+    if (g.weighted) { const mx = (A.x + B.x) / 2 - uy * (rev ? 18 : 11), my = (A.y + B.y) / 2 + ux * (rev ? 18 : 11); s += SV.text(mx, my + 5, w, "lbl bd" + (hot ? " t1" : ""), { "text-anchor": "middle", style: "font-size:14px;paint-order:stroke;stroke:var(--surface);stroke-width:4px" }); }
+  });
+  g.nodes.forEach((n) => {
+    s += SV.circle(n.x, n.y, r, "nd" + (cls[n.id] ? " nd-" + cls[n.id] : "")) + SV.text(n.x, n.y + 6, n.id, "lbl bd", { "text-anchor": "middle", style: "font-size:16px" });
+    if (sub[n.id] !== undefined) s += SV.text(n.x, n.y + r + 16, sub[n.id], "sm bd t4", { "text-anchor": "middle", style: "font-size:13px;font-family:var(--mono)" });
+  });
+  return s;
+}
+function matrixHtml(g, o = {}) {
+  const ids = g.nodes.map((n) => n.id), cell = (a, b) => { const e = g.edges.find(([x, y]) => (x === a && y === b) || (!g.directed && x === b && y === a)); return e ? (g.weighted ? e[2] : 1) : g.weighted ? "–" : 0; };
+  return `<div class="tw"><table class="t mx"><tr><th></th>${ids.map((i) => `<th>${i}</th>`).join("")}</tr>${ids.map((a) => `<tr><th>${a}</th>${ids.map((b) => { const v = cell(a, b), hl = o.hl && o.hl[0] === a && o.hl[1] === b; return `<td class="${v === 0 || v === "–" ? "z" : "on"}${hl ? " hl" : ""}">${v}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+}
+function listHtml(g) {
+  const A = adjOf(g);
+  return `<div class="tw"><table class="t mx"><tr><th>Vertex</th><th>${g.directed ? "Points to" : "Adjacent to"}</th></tr>${g.nodes.map((n) => `<tr><th>${n.id}</th><td class="ls">${A.get(n.id).map(([b, w]) => (g.weighted ? `${b} (${w})` : b)).join(", ") || "–"}</td></tr>`).join("")}</table></div>`;
+}
+
+window.Lib = { adjOf, graphSvg, matrixHtml, listHtml, cells, codePanel, algo,  initTabs, SV, ptsPath, stepper, slider, classify, match, order, quiz, calc, cards, fmtN, esc };
+
+const GOOD = "var(--good)", BAD = "var(--bad)", ACC = "var(--accent)", MUT = "var(--muted)", WARN = "var(--warn)";
+const fv = (v) => (v === null || v === undefined ? "?" : v === true ? "TRUE" : v === false ? "FALSE" : typeof v === "string" ? '"' + v + '"' : v);
+/* One animation frame: variable boxes, optional character cells or input queue, a condition result, and the output so far. */
+function trSvg(f, o) {
+  const W = 640; let s = SV.text(14, 24, f.title || o.title || "", "lbl bd", { "text-anchor": "start" });
+  if (f.right) s += SV.text(W - 14, 24, f.right, "lbl bd t4", { "text-anchor": "end" });
+  const vs = f.vars || [], n = vs.length;
+  if (n) {
+    const gap = 10, w = Math.min(150, Math.floor((W - 28 - (n - 1) * gap) / n)), tot = n * w + (n - 1) * gap, x0 = (W - tot) / 2;
+    vs.forEach(([k, v], i) => {
+      const x = x0 + i * (w + gap), hi = (f.hl || []).includes(k), t = String(fv(v));
+      s += SV.rect(x, 38, w, 58, "", { rx: 10, style: `fill:var(--surface);stroke:${hi ? ACC : MUT};stroke-width:${hi ? 4 : 2}` });
+      s += SV.text(x + w / 2, 56, k, "sm", { "text-anchor": "middle" });
+      s += SV.text(x + w / 2, 84, t, "lbl bd", { "text-anchor": "middle", style: `font-size:${t.length > 9 ? 13 : t.length > 6 ? 16 : 20}px;font-family:var(--mono)` });
+    });
+  }
+  if (f.cells) {
+    const a = f.cells, m = a.length, g = 5, w = Math.min(44, Math.floor((W - 28 - (m - 1) * g) / m)), tot = m * w + (m - 1) * g, x0 = (W - tot) / 2;
+    s += Lib.cells(a, { x0, y: 112, w, h: 38, gap: g, cls: f.cc || {}, idx: false });
+    a.forEach((_, i) => (s += SV.text(x0 + i * (w + g) + w / 2, 166, i + 1, "sm", { "text-anchor": "middle" })));
+  } else if (f.inp) {
+    const t = f.inp.length ? "Waiting to be typed in:   " + f.inp.map(fv).join("    ") : "Nothing left to input";
+    s += SV.rect(14, 114, W - 28, 36, "", { rx: 10, style: "fill:var(--soft);stroke:var(--line);stroke-width:2" });
+    s += SV.text(W / 2, 138, t, "lbl bd", { "text-anchor": "middle", style: "font-family:var(--mono);font-size:15px" });
+  }
+  if (f.cond) s += SV.text(W / 2, 196, `${f.cond[0]}   is   ${f.cond[1] ? "TRUE" : "FALSE"}`, "lbl bd " + (f.cond[1] ? "t3" : "t2"), { "text-anchor": "middle", style: "font-family:var(--mono)" });
+  else if (f.note) s += SV.text(W / 2, 196, f.note, "lbl bd " + (f.nc || ""), { "text-anchor": "middle" });
+  let ot = (f.out || []).join("   "); if (ot.length > 62) ot = "…" + ot.slice(-61);
+  s += SV.rect(14, 212, W - 28, 44, "", { rx: 10, style: "fill:var(--soft);stroke:var(--line);stroke-width:2" });
+  s += SV.text(26, 229, "Output", "sm", { "text-anchor": "start" });
+  s += SV.text(26, 249, ot, "lbl bd", { "text-anchor": "start", style: "font-family:var(--mono);font-size:15px" });
+  return s;
+}
+function tr(el, o) {
+  Lib.algo(el, { w: 640, h: 270, label: o.label, pseudo: o.pseudo, py: o.py, dwell: o.dwell || 2000, frames: o.frames.map((f) => ({ cap: f.cap, ps: f.ps, py: f.py, svg: trSvg(f, o) })) });
+}
+const nums = (v, k = 20) => v.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter((x) => !isNaN(x)).slice(0, k);
+
+/* ---------- flowchart animation ---------- */
+/* chart: {nodes:[{id,k:'term'|'proc'|'io'|'dec',x,y,w,h,t}], lines:[[x1,y1,x2,y2,arrowDir?]], labels:[[x,y,text]]}
+   frame: {cap, ps, py, n (active node id), vars [[k,v]], hl, out, cond [text, bool], pass} */
+function fcSvg(c, f) {
+  let s = "";
+  const arr = (x, y, d) => { const a = 7, p = { r: [[x, y], [x - a * 1.5, y - a], [x - a * 1.5, y + a]], l: [[x, y], [x + a * 1.5, y - a], [x + a * 1.5, y + a]], u: [[x, y], [x - a, y + a * 1.5], [x + a, y + a * 1.5]], d: [[x, y], [x - a, y - a * 1.5], [x + a, y - a * 1.5]] }[d]; return `<polygon points="${p.map((q) => q.join(",")).join(" ")}" style="fill:var(--muted)"/>`; };
+  c.lines.forEach((l) => { s += SV.line(l[0], l[1], l[2], l[3], "", { style: "stroke:var(--muted);stroke-width:2" }); if (l[4]) s += arr(l[2], l[3], l[4]); });
+  c.nodes.forEach((n) => {
+    const on = n.id === f.n, st = `fill:${on ? "var(--accent-soft)" : "var(--surface)"};stroke:${on ? ACC : MUT};stroke-width:${on ? 4 : 2}`;
+    const x0 = n.x - n.w / 2, y0 = n.y - n.h / 2;
+    if (n.k === "dec") s += `<polygon points="${n.x},${y0} ${x0 + n.w},${n.y} ${n.x},${y0 + n.h} ${x0},${n.y}" style="${st}"/>`;
+    else if (n.k === "io") s += `<polygon points="${x0 + 12},${y0} ${x0 + n.w},${y0} ${x0 + n.w - 12},${y0 + n.h} ${x0},${y0 + n.h}" style="${st}"/>`;
+    else s += SV.rect(x0, y0, n.w, n.h, "", { rx: n.k === "term" ? n.h / 2 : 6, style: st });
+    s += SV.text(n.x, n.y + 5, esc(n.t), "lbl bd", { "text-anchor": "middle", style: "font-size:13px;font-family:var(--mono)" });
+  });
+  (c.labels || []).forEach((l) => (s += SV.text(l[0], l[1], l[2], "sm bd", { "text-anchor": "middle" })));
+  // right-hand panel: pass, variables, condition, output
+  const X = 432, W = 272;
+  s += SV.text(X, 28, f.pass ? "Pass " + f.pass : "Before the loop", "lbl bd t1", { "text-anchor": "start" });
+  const vs = f.vars || [], m = vs.length;
+  if (m) {
+    const g = 10, w = Math.floor((W - (m - 1) * g) / m);
+    vs.forEach(([k, v], i) => {
+      const x = X + i * (w + g), hi = (f.hl || []).includes(k), t = String(fv(v));
+      s += SV.rect(x, 44, w, 64, "", { rx: 10, style: `fill:var(--surface);stroke:${hi ? ACC : MUT};stroke-width:${hi ? 4 : 2}` });
+      s += SV.text(x + w / 2, 64, k, "sm", { "text-anchor": "middle" });
+      s += SV.text(x + w / 2, 94, t, "lbl bd", { "text-anchor": "middle", style: `font-size:${t.length > 8 ? 13 : 19}px;font-family:var(--mono)` });
+    });
+  }
+  if (f.cond) {
+    s += SV.rect(X, 126, W, 58, "", { rx: 10, style: `fill:var(--soft);stroke:${f.cond[1] ? GOOD : BAD};stroke-width:2` });
+    s += SV.text(X + W / 2, 148, f.cond[0], "lbl bd", { "text-anchor": "middle", style: "font-family:var(--mono);font-size:14px" });
+    s += SV.text(X + W / 2, 172, f.cond[1] ? "TRUE" : "FALSE", "lbl bd " + (f.cond[1] ? "t3" : "t2"), { "text-anchor": "middle" });
+  } else if (f.note) s += SV.text(X + W / 2, 160, f.note, "lbl bd " + (f.nc || "t1"), { "text-anchor": "middle" });
+  let ot = (f.out || []).join("  "); if (ot.length > 26) ot = "…" + ot.slice(-25);
+  s += SV.rect(X, 204, W, 64, "", { rx: 10, style: "fill:var(--soft);stroke:var(--line);stroke-width:2" });
+  s += SV.text(X + 12, 224, "Output", "sm", { "text-anchor": "start" });
+  s += SV.text(X + 12, 252, esc(ot), "lbl bd", { "text-anchor": "start", style: "font-family:var(--mono);font-size:15px" });
+  if (f.inp) {
+    const t = f.inp.length ? "Still to type: " + f.inp.map(fv).join("  ") : "Nothing left to type";
+    s += SV.rect(X, 286, W, 40, "", { rx: 10, style: "fill:var(--surface);stroke:var(--line);stroke-width:2" });
+    s += SV.text(X + W / 2, 311, esc(t), "sm bd", { "text-anchor": "middle", style: "font-family:var(--mono)" });
+  }
+  return s;
+}
+function flow(el, o) {
+  Lib.algo(el, { w: 720, h: 400, label: o.label, pseudo: o.pseudo, py: o.py, dwell: o.dwell || 2200, frames: o.frames.map((f) => ({ cap: f.cap, ps: f.ps, py: f.py, svg: fcSvg(o.chart, f) })) });
+}
+
+/* ---------- gap fill: lines with [[answer|alternative]] gaps ---------- */
+const norm = (s) => String(s).replace(/<-/g, "←").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toUpperCase();
+function gaps(el, o) {
+  el.classList.add("gp");
+  const ans = [];
+  const body = o.lines.map((l) => l.split(/(\[\[.+?\]\])/).map((p) => {
+    const m = p.match(/^\[\[(.+)\]\]$/); if (!m) return esc(p);
+    const alts = m[1].split("|"); ans.push(alts); const w = Math.max(...alts.map((a) => a.length));
+    return `<input data-k="${ans.length - 1}" size="${Math.max(2, w + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gap ${ans.length}">`;
+  }).join("")).map((l) => `<span class="ln">${l || " "}</span>`).join("");
+  el.innerHTML = `${o.prompt ? `<p>${o.prompt}</p>` : ""}<pre class="cp">${body}</pre><div class="row"><button class="b pri" data-a="c">Check</button><button class="b" data-a="s">Show answers</button><button class="b" data-a="r">Clear</button></div><div class="msg" aria-live="polite"></div>`;
+  const ins = $$("input", el), msg = $(".msg", el);
+  $("[data-a=c]", el).onclick = () => { let ok = 0; ins.forEach((i) => { const g = ans[+i.dataset.k].some((a) => norm(a) === norm(i.value)); i.classList.toggle("ok", g); i.classList.toggle("no", !g); if (g) ok++; });
+    msg.textContent = ok === ins.length ? "All correct. " + (o.done || "") : `${ok} of ${ins.length} correct. Fix the red ones.`; };
+  $("[data-a=s]", el).onclick = () => { ins.forEach((i) => { i.value = ans[+i.dataset.k][0]; i.classList.remove("no"); i.classList.add("ok"); }); msg.textContent = o.done || ""; };
+  $("[data-a=r]", el).onclick = () => { ins.forEach((i) => { i.value = ""; i.classList.remove("ok", "no"); }); msg.textContent = ""; };
+}
+
+/* ---------- trace table: cells "=x" are given, "" stays empty, anything else is typed ---------- */
+function ttab(el, o) {
+  el.classList.add("tt");
+  const nq = (s) => norm(s).replace(/^"(.*)"$/, "$1");
+  el.innerHTML = `${o.prompt ? `<p>${o.prompt}</p>` : ""}${o.code ? `<pre class="cp" style="background:var(--surface);border:1px solid var(--line);border-radius:10px">${o.code.map((l) => `<span class="ln">${esc(l) || " "}</span>`).join("")}</pre>` : ""}
+    <div class="tw"><table><tr>${o.cols.map((c) => `<th>${c}</th>`).join("")}</tr>${o.rows.map((r) => `<tr>${r.map((c) => c === "" ? `<td></td>` : c[0] === "=" ? `<td class="given">${esc(c.slice(1))}</td>` : `<td><input data-a="${esc(c)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="cell"></td>`).join("")}</tr>`).join("")}</table></div>
+    <div class="row"><button class="b pri" data-a="c">Check</button><button class="b" data-a="s">Show answers</button><button class="b" data-a="r">Clear</button></div><div class="msg" aria-live="polite"></div>`;
+  const ins = $$("input", el), msg = $(".msg", el);
+  $("[data-a=c]", el).onclick = () => { let ok = 0; ins.forEach((i) => { const g = i.dataset.a.split("|").some((a) => nq(a) === nq(i.value)); i.classList.toggle("ok", g); i.classList.toggle("no", !g); if (g) ok++; });
+    msg.textContent = ok === ins.length ? "All correct. " + (o.done || "") : `${ok} of ${ins.length} cells correct. Leave a cell empty only when nothing changes on that row.`; };
+  $("[data-a=s]", el).onclick = () => { ins.forEach((i) => { i.value = i.dataset.a.split("|")[0]; i.classList.remove("no"); i.classList.add("ok"); }); msg.textContent = o.done || ""; };
+  $("[data-a=r]", el).onclick = () => { ins.forEach((i) => { i.value = ""; i.classList.remove("ok", "no"); }); msg.textContent = ""; };
+}
+
+/* ---------- structure recall: [[n:word]] is blanked from level n up; the last level is a blank page ---------- */
+function recall(el, o) {
+  el.classList.add("rc");
+  const names = o.levels || ["Level 1: keywords", "Level 2: more gone", "Level 3: nearly all", "Blank page"];
+  el.innerHTML = `${o.prompt ? `<p>${o.prompt}</p>` : ""}<div class="lv">${names.map((n, i) => `<button class="b" data-l="${i + 1}" aria-pressed="false">${n}</button>`).join("")}</div><div class="stage"></div>`;
+  const stage = $(".stage", el), bs = $$("[data-l]", el);
+  const show = (L) => {
+    bs.forEach((b) => b.setAttribute("aria-pressed", +b.dataset.l === L));
+    if (L === names.length) {
+      stage.innerHTML = `<p>Write the whole structure from memory, then compare.</p><textarea spellcheck="false" aria-label="Write the structure"></textarea><div class="row"><button class="b pri" data-a="m">Compare with the model</button></div><pre class="cp" hidden style="background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:8px">${o.lines.map((l) => `<span class="ln">${esc(l.replace(/\[\[\d:(.+?)\]\]/g, "$1")) || " "}</span>`).join("")}</pre>`;
+      $("[data-a=m]", stage).onclick = () => ($("pre", stage).hidden = false);
+      return;
+    }
+    gaps(stage, { lines: o.lines.map((l) => l.replace(/\[\[(\d):(.+?)\]\]/g, (m, n, w) => (+n <= L ? `[[${w}]]` : w))), done: L < names.length - 1 ? "Now try the next level." : "Now try the blank page." });
+  };
+  bs.forEach((b) => (b.onclick = () => show(+b.dataset.l))); show(1);
+}
+
+const PS1 = ["Tries ← 0", "REPEAT", "    INPUT Password", "    Tries ← Tries + 1", "UNTIL Password = \"open\"", "OUTPUT \"Welcome\""], PY1 = ["tries = 0", "while True:", "    password = input()", "    tries = tries + 1", "    if password == \"open\":", "        break", "print(\"Welcome\")"], PS2 = ["Rolls ← 0", "REPEAT", "    Roll ← ROUND(RANDOM() * 5, 0) + 1", "    Rolls ← Rolls + 1", "UNTIL Roll = 6", "OUTPUT Rolls"], PY2 = ["import random", "rolls = 0", "while True:", "    roll = random.randint(1, 6)", "    rolls = rolls + 1", "    if roll == 6:", "        break", "print(rolls)"], PS3 = ["REPEAT", "    INPUT Mark", "    IF Mark < 0 OR Mark > 100", "      THEN", "        OUTPUT \"Out of range\"", "    ENDIF", "UNTIL Mark >= 0 AND Mark <= 100", "OUTPUT \"Saved: \", Mark"], PY3 = ["while True:", "    mark = int(input())", "    if mark < 0 or mark > 100:", "        print(\"Out of range\")", "    else:", "        break", "print(\"Saved:\", mark)"];
+flow($("#aR1"), { label: "REPEAT loop flowchart", pseudo: PS1, py: PY1, chart: {"nodes": [{"id": "a", "k": "proc", "x": 190, "y": 30, "w": 180, "h": 40, "t": "Tries ← 0"}, {"id": "b", "k": "io", "x": 190, "y": 105, "w": 190, "h": 40, "t": "INPUT Password"}, {"id": "c", "k": "proc", "x": 190, "y": 175, "w": 190, "h": 40, "t": "Tries ← Tries + 1"}, {"id": "d", "k": "dec", "x": 190, "y": 262, "w": 230, "h": 74, "t": "Password = \"open\" ?"}, {"id": "e", "k": "io", "x": 190, "y": 366, "w": 180, "h": 36, "t": "OUTPUT \"Welcome\""}], "lines": [[190, 50, 190, 85, "d"], [190, 125, 190, 155, "d"], [190, 195, 190, 225, "d"], [190, 299, 190, 348, "d"], [75.0, 262, 40, 262], [40, 262, 40, 105], [40, 105, 95, 105, "r"]], "labels": [[214, 326, "Yes"], [64, 252, "No"], [64, 95, "back"]]}, frames: [{"n": "a", "cap": "<b>Tries ← 0</b>. Then the word <b>REPEAT</b>: it marks the top of the loop but tests <b>nothing</b>.", "ps": [0, 1], "py": [0, 1], "vars": [["Password", null], ["Tries", 0]], "hl": ["Tries"], "out": [], "inp": ["cat", "1234", "open"]}, {"n": "b", "cap": "Straight into the body. <b>INPUT Password</b>: the user types \"cat\".", "ps": [2], "py": [2], "vars": [["Password", "cat"], ["Tries", 0]], "hl": ["Password"], "out": [], "pass": 1, "inp": ["1234", "open"]}, {"n": "c", "cap": "<b>Tries ← Tries + 1</b>. Tries is 1.", "ps": [3], "py": [3], "vars": [["Password", "cat"], ["Tries", 1]], "hl": ["Tries"], "out": [], "pass": 1, "inp": ["1234", "open"]}, {"n": "d", "cap": "Only now, at the <b>bottom</b>, is the condition tested. Is \"cat\" = \"open\"? <b>FALSE</b>, so go back up to REPEAT.", "ps": [4], "py": [1], "vars": [["Password", "cat"], ["Tries", 1]], "hl": [], "out": [], "pass": 1, "cond": ["\"cat\" = \"open\"", false], "inp": ["1234", "open"]}, {"n": "b", "cap": "Straight into the body. <b>INPUT Password</b>: the user types \"1234\".", "ps": [2], "py": [2], "vars": [["Password", "1234"], ["Tries", 1]], "hl": ["Password"], "out": [], "pass": 2, "inp": ["open"]}, {"n": "c", "cap": "<b>Tries ← Tries + 1</b>. Tries is 2.", "ps": [3], "py": [3], "vars": [["Password", "1234"], ["Tries", 2]], "hl": ["Tries"], "out": [], "pass": 2, "inp": ["open"]}, {"n": "d", "cap": "Only now, at the <b>bottom</b>, is the condition tested. Is \"1234\" = \"open\"? <b>FALSE</b>, so go back up to REPEAT.", "ps": [4], "py": [1], "vars": [["Password", "1234"], ["Tries", 2]], "hl": [], "out": [], "pass": 2, "cond": ["\"1234\" = \"open\"", false], "inp": ["open"]}, {"n": "b", "cap": "Straight into the body. <b>INPUT Password</b>: the user types \"open\".", "ps": [2], "py": [2], "vars": [["Password", "open"], ["Tries", 2]], "hl": ["Password"], "out": [], "pass": 3, "inp": []}, {"n": "c", "cap": "<b>Tries ← Tries + 1</b>. Tries is 3.", "ps": [3], "py": [3], "vars": [["Password", "open"], ["Tries", 3]], "hl": ["Tries"], "out": [], "pass": 3, "inp": []}, {"n": "d", "cap": "Only now, at the <b>bottom</b>, is the condition tested. Is \"open\" = \"open\"? <b>TRUE</b>, so the loop stops.", "ps": [4], "py": [4, 5], "vars": [["Password", "open"], ["Tries", 3]], "hl": [], "out": [], "pass": 3, "cond": ["\"open\" = \"open\"", true], "inp": []}, {"n": "e", "cap": "<b>OUTPUT \"Welcome\"</b>. The body ran 3 times.", "ps": [5], "py": [6], "vars": [["Password", "open"], ["Tries", 3]], "hl": [], "out": ["Welcome"], "note": "3 passes", "nc": "t3", "inp": []}] });
+flow($("#aR2"), { label: "REPEAT loop, right first time", pseudo: PS1, py: PY1, chart: {"nodes": [{"id": "a", "k": "proc", "x": 190, "y": 30, "w": 180, "h": 40, "t": "Tries ← 0"}, {"id": "b", "k": "io", "x": 190, "y": 105, "w": 190, "h": 40, "t": "INPUT Password"}, {"id": "c", "k": "proc", "x": 190, "y": 175, "w": 190, "h": 40, "t": "Tries ← Tries + 1"}, {"id": "d", "k": "dec", "x": 190, "y": 262, "w": 230, "h": 74, "t": "Password = \"open\" ?"}, {"id": "e", "k": "io", "x": 190, "y": 366, "w": 180, "h": 36, "t": "OUTPUT \"Welcome\""}], "lines": [[190, 50, 190, 85, "d"], [190, 125, 190, 155, "d"], [190, 195, 190, 225, "d"], [190, 299, 190, 348, "d"], [75.0, 262, 40, 262], [40, 262, 40, 105], [40, 105, 95, 105, "r"]], "labels": [[214, 326, "Yes"], [64, 252, "No"], [64, 95, "back"]]}, frames: [{"n": "a", "cap": "<b>Tries ← 0</b>. Then the word <b>REPEAT</b>: it marks the top of the loop but tests <b>nothing</b>.", "ps": [0, 1], "py": [0, 1], "vars": [["Password", null], ["Tries", 0]], "hl": ["Tries"], "out": [], "inp": ["open"]}, {"n": "b", "cap": "Straight into the body. <b>INPUT Password</b>: the user types \"open\".", "ps": [2], "py": [2], "vars": [["Password", "open"], ["Tries", 0]], "hl": ["Password"], "out": [], "pass": 1, "inp": []}, {"n": "c", "cap": "<b>Tries ← Tries + 1</b>. Tries is 1.", "ps": [3], "py": [3], "vars": [["Password", "open"], ["Tries", 1]], "hl": ["Tries"], "out": [], "pass": 1, "inp": []}, {"n": "d", "cap": "Only now, at the <b>bottom</b>, is the condition tested. Is \"open\" = \"open\"? <b>TRUE</b>, so the loop stops.", "ps": [4], "py": [4, 5], "vars": [["Password", "open"], ["Tries", 1]], "hl": [], "out": [], "pass": 1, "cond": ["\"open\" = \"open\"", true], "inp": []}, {"n": "e", "cap": "<b>OUTPUT \"Welcome\"</b>. Right first time, and the body <b>still ran once</b>. A REPEAT loop always does.", "ps": [5], "py": [6], "vars": [["Password", "open"], ["Tries", 1]], "hl": [], "out": ["Welcome"], "note": "1 pass", "nc": "t3", "inp": []}] });
+flow($("#aR3"), { label: "Roll until a six", pseudo: PS2, py: PY2, chart: {"nodes": [{"id": "a", "k": "proc", "x": 190, "y": 30, "w": 180, "h": 40, "t": "Rolls ← 0"}, {"id": "b", "k": "proc", "x": 190, "y": 105, "w": 190, "h": 40, "t": "Roll ← random 1-6"}, {"id": "c", "k": "proc", "x": 190, "y": 175, "w": 190, "h": 40, "t": "Rolls ← Rolls + 1"}, {"id": "d", "k": "dec", "x": 190, "y": 262, "w": 200, "h": 74, "t": "Roll = 6 ?"}, {"id": "e", "k": "io", "x": 190, "y": 366, "w": 180, "h": 36, "t": "OUTPUT Rolls"}], "lines": [[190, 50, 190, 85, "d"], [190, 125, 190, 155, "d"], [190, 195, 190, 225, "d"], [190, 299, 190, 348, "d"], [90.0, 262, 40, 262], [40, 262, 40, 105], [40, 105, 95, 105, "r"]], "labels": [[214, 326, "Yes"], [64, 252, "No"], [64, 95, "back"]]}, frames: [{"n": "a", "cap": "<b>Rolls ← 0</b>. We cannot test the dice before it has been rolled, so the test must go at the end.", "ps": [0, 1], "py": [1, 2], "vars": [["Roll", null], ["Rolls", 0]], "hl": ["Rolls"], "out": []}, {"n": "b", "cap": "Roll the dice: <b>4</b>.", "ps": [2], "py": [3], "vars": [["Roll", 4], ["Rolls", 0]], "hl": ["Roll"], "out": [], "pass": 1}, {"n": "c", "cap": "<b>Rolls ← Rolls + 1</b> = 1.", "ps": [3], "py": [4], "vars": [["Roll", 4], ["Rolls", 1]], "hl": ["Rolls"], "out": [], "pass": 1}, {"n": "d", "cap": "<b>UNTIL Roll = 6</b>. Is 4 = 6? FALSE: roll again.", "ps": [4], "py": [5], "vars": [["Roll", 4], ["Rolls", 1]], "hl": [], "out": [], "pass": 1, "cond": ["4 = 6", false]}, {"n": "b", "cap": "Roll the dice: <b>2</b>.", "ps": [2], "py": [3], "vars": [["Roll", 2], ["Rolls", 1]], "hl": ["Roll"], "out": [], "pass": 2}, {"n": "c", "cap": "<b>Rolls ← Rolls + 1</b> = 2.", "ps": [3], "py": [4], "vars": [["Roll", 2], ["Rolls", 2]], "hl": ["Rolls"], "out": [], "pass": 2}, {"n": "d", "cap": "<b>UNTIL Roll = 6</b>. Is 2 = 6? FALSE: roll again.", "ps": [4], "py": [5], "vars": [["Roll", 2], ["Rolls", 2]], "hl": [], "out": [], "pass": 2, "cond": ["2 = 6", false]}, {"n": "b", "cap": "Roll the dice: <b>6</b>.", "ps": [2], "py": [3], "vars": [["Roll", 6], ["Rolls", 2]], "hl": ["Roll"], "out": [], "pass": 3}, {"n": "c", "cap": "<b>Rolls ← Rolls + 1</b> = 3.", "ps": [3], "py": [4], "vars": [["Roll", 6], ["Rolls", 3]], "hl": ["Rolls"], "out": [], "pass": 3}, {"n": "d", "cap": "<b>UNTIL Roll = 6</b>. Is 6 = 6? TRUE: stop.", "ps": [4], "py": [5, 6], "vars": [["Roll", 6], ["Rolls", 3]], "hl": [], "out": [], "pass": 3, "cond": ["6 = 6", true]}, {"n": "e", "cap": "<b>OUTPUT Rolls</b>: 3. Run it again and the number of passes will be different. That is why this cannot be a FOR loop.", "ps": [5], "py": [7], "vars": [["Roll", 6], ["Rolls", 3]], "hl": [], "out": ["3"], "note": "3 passes", "nc": "t3"}] });
+tr($("#aR4"), { label: "REPEAT validation", title: "Validation with a message", pseudo: PS3, py: PY3, frames: [{"cap": "<b>REPEAT</b>: no test yet, go straight into the body. There is only <b>one</b> INPUT, inside the loop.", "ps": [0], "py": [0], "vars": [["Mark", null]], "hl": [], "out": [], "inp": [105, -3, 72]}, {"cap": "<b>INPUT Mark</b>: 105.", "ps": [1], "py": [1], "vars": [["Mark", 105]], "hl": ["Mark"], "out": [], "inp": [-3, 72]}, {"cap": "105 is outside 0 to 100, so the IF outputs <b>Out of range</b>.", "ps": [2, 3, 4], "py": [2, 3], "vars": [["Mark", 105]], "hl": [], "out": ["Out of range"], "inp": [-3, 72]}, {"cap": "<b>UNTIL Mark &gt;= 0 AND Mark &lt;= 100</b>. FALSE: go back to REPEAT.", "ps": [6], "py": [0], "vars": [["Mark", 105]], "hl": [], "out": ["Out of range"], "cond": ["105 >= 0 AND 105 <= 100", false], "inp": [-3, 72]}, {"cap": "<b>INPUT Mark</b>: -3.", "ps": [1], "py": [1], "vars": [["Mark", -3]], "hl": ["Mark"], "out": ["Out of range"], "inp": [72]}, {"cap": "-3 is outside 0 to 100, so the IF outputs <b>Out of range</b>.", "ps": [2, 3, 4], "py": [2, 3], "vars": [["Mark", -3]], "hl": [], "out": ["Out of range", "Out of range"], "inp": [72]}, {"cap": "<b>UNTIL Mark &gt;= 0 AND Mark &lt;= 100</b>. FALSE: go back to REPEAT.", "ps": [6], "py": [0], "vars": [["Mark", -3]], "hl": [], "out": ["Out of range", "Out of range"], "cond": ["-3 >= 0 AND -3 <= 100", false], "inp": [72]}, {"cap": "<b>INPUT Mark</b>: 72.", "ps": [1], "py": [1], "vars": [["Mark", 72]], "hl": ["Mark"], "out": ["Out of range", "Out of range"], "inp": []}, {"cap": "<b>UNTIL Mark &gt;= 0 AND Mark &lt;= 100</b>. TRUE: the mark is valid, so stop.", "ps": [6], "py": [4, 5], "vars": [["Mark", 72]], "hl": [], "out": ["Out of range", "Out of range"], "cond": ["72 >= 0 AND 72 <= 100", true], "inp": []}, {"cap": "<b>OUTPUT \"Saved: \", Mark</b>. Notice the UNTIL condition is the <b>valid</b> condition: it says when to stop.", "ps": [7], "py": [6], "vars": [["Mark", 72]], "hl": [], "out": ["Out of range", "Out of range", "Saved: 72"], "note": "3 passes", "nc": "t3", "inp": []}] });
+Lib.codePanel($("#cdA"), { pseudo: PS1, py: PY1 });
+Lib.codePanel($("#cdB"), { pseudo: ["REPEAT", "    INPUT Mark", "UNTIL Mark >= 0 AND Mark <= 100"], py: ["while True:", "    mark = int(input())", "    if mark >= 0 and mark <= 100:", "        break"] });
+Lib.codePanel($("#cdC"), { pseudo: PS3, py: PY3 });
+Lib.codePanel($("#cdM"), { pseudo: ["REPEAT", '    OUTPUT "1 Play  2 Scores  3 Help  4 Quit"', "    INPUT Choice", "    IF Choice = 1", "      THEN", '        OUTPUT "Starting game"', "    ENDIF", "UNTIL Choice = 4", 'OUTPUT "Goodbye"'],
+  py: ["while True:", '    print("1 Play  2 Scores  3 Help  4 Quit")', "    choice = int(input())", "    if choice == 1:", '        print("Starting game")', "    if choice == 4:", "        break", 'print("Goodbye")'] });
+Lib.codePanel($("#cdP"), { pseudo: ["REPEAT", '    OUTPUT "Playing a round..."', '    OUTPUT "Play again? (Y/N)"', "    INPUT Answer", 'UNTIL Answer = "N"'], py: ["while True:", '    print("Playing a round...")', '    print("Play again? (Y/N)")', "    answer = input()", '    if answer == "N":', "        break"] });
+
+
+/* ---------- Memorise ---------- */
+recall($("#rc1"), { lines: ["[[1:REPEAT]]", "    [[2:INPUT]] [[3:Password]]", '[[1:UNTIL]] Password [[2:=]] [[3:"open"]]'] });
+recall($("#rc2"), { lines: ["[[1:REPEAT]]", "    [[2:INPUT]] Mark", "[[1:UNTIL]] Mark [[3:>=]] 0 [[2:AND]] Mark [[3:<=]] 100"] });
+recall($("#rc3"), { lines: ["Guesses ← [[2:0]]", "[[1:REPEAT]]", "    [[3:INPUT]] Guess", "    Guesses ← [[2:Guesses + 1]]", "[[1:UNTIL]] Guess [[2:=]] [[3:7]]", "[[3:OUTPUT]] Guesses"] });
+const N4 = "    ";
+Lib.order($("#o1"), { prompt: "Put the PIN loop in order.", items: ["Attempts ← 0", "REPEAT", N4 + "INPUT PIN", N4 + "Attempts ← Attempts + 1", "UNTIL PIN = 1234", "OUTPUT Attempts"], done: "Set up, REPEAT, body, UNTIL, then output." });
+Lib.order($("#o2"), { prompt: "Put the validation with a message in order.", items: ["REPEAT", N4 + "INPUT Mark", N4 + "IF Mark < 0 OR Mark > 100", N4 + N4 + 'THEN OUTPUT "Out of range"', N4 + "ENDIF", "UNTIL Mark >= 0 AND Mark <= 100"], done: "The IF sits inside the loop, between REPEAT and UNTIL." });
+
+/* ---------- Explore ---------- */
+(() => {
+  const once = () => { const r = []; let d; do { d = 1 + Math.floor(Math.random() * 6); r.push(d); } while (d !== 6 && r.length < 200); return r; };
+  $("#d1").onclick = () => { const r = once(); $("#dchips").innerHTML = r.map((x) => `<span${x === 6 ? ' style="border-color:var(--good)"' : ""}>${x}</span>`).join("");
+    $("#dvd").innerHTML = r.length === 1 ? "A six first time: <b>1 pass</b>. The body still had to run once to find out." : `<b>${r.length} passes</b>. The loop tested UNTIL Roll = 6 after every roll.`; };
+  $("#d1000").onclick = () => { let s = 0, mx = 0, ones = 0; for (let i = 0; i < 1000; i++) { const n = once().length; s += n; mx = Math.max(mx, n); if (n === 1) ones++; }
+    $("#dchips").innerHTML = ""; $("#dvd").innerHTML = `1000 runs: average <b>${(s / 1000).toFixed(1)}</b> passes, longest <b>${mx}</b>, and <b>${ones}</b> runs needed only 1 pass. No run had 0 passes: REPEAT always runs at least once.`; };
+})();
+(() => {
+  const cp = Lib.codePanel($("#gcode"), { pseudo: ["Guesses ← 0", "REPEAT", "    INPUT Guess", "    Guesses ← Guesses + 1", "    IF Guess > Secret THEN OUTPUT \"Too high\" ENDIF", "    IF Guess < Secret THEN OUTPUT \"Too low\" ENDIF", "UNTIL Guess = Secret", 'OUTPUT "Got it in ", Guesses'],
+    py: ["guesses = 0", "while True:", "    guess = int(input())", "    guesses = guesses + 1", '    if guess > secret: print("Too high")', '    if guess < secret: print("Too low")', "    if guess == secret: break", 'print("Got it in", guesses)'] });
+  let secret, n, done; const log = $("#glog");
+  const add = (h) => { log.innerHTML += h + "<br>"; log.scrollTop = log.scrollHeight; };
+  const fresh = () => { secret = 1 + Math.floor(Math.random() * 50); n = 0; done = false; log.innerHTML = '<span class="dim">Guesses ← 0. REPEAT: into the body. INPUT Guess is waiting.</span><br>'; cp.hl([2], [2]); $("#gin").value = ""; };
+  const go = () => { const v = $("#gin").value.trim(); if (done || v === "" || isNaN(+v)) return; const g = +v; $("#gin").value = ""; n++;
+    const msg = g > secret ? '<span class="bad">Too high</span>' : g < secret ? '<span class="bad">Too low</span>' : "";
+    add(`Pass ${n}: Guess ← <b>${g}</b>, Guesses ← ${n}${msg ? ". " + msg : ""}. UNTIL ${g} = Secret is <b class="${g === secret ? "good" : "bad"}">${g === secret ? "TRUE" : "FALSE"}</b>${g === secret ? "" : ": back to REPEAT"}.`);
+    if (g === secret) { add(`<span class="good">OUTPUT "Got it in ${n}". The loop ran ${n} time${n > 1 ? "s" : ""}.</span>`); done = true; cp.hl([7], [7]); } else cp.hl([2], [2]); };
+  $("#ggo").onclick = go; $("#gin").addEventListener("keydown", (e) => e.key === "Enter" && go()); $("#gnew").onclick = fresh; fresh();
+})();
+(() => {
+  const cp = Lib.codePanel($("#ncode"), { pseudo: ["REPEAT", '    OUTPUT "1 Play  2 Scores  3 Help  4 Quit"', "    INPUT Choice", "UNTIL Choice = 4", 'OUTPUT "Goodbye"'], py: ["while True:", '    print("1 Play  2 Scores  3 Help  4 Quit")', "    choice = int(input())", "    if choice == 4:", "        break", 'print("Goodbye")'] });
+  const N = { 1: "Play", 2: "Scores", 3: "Help", 4: "Quit" }; let p, done; const log = $("#nlog");
+  const add = (h) => { log.innerHTML += h + "<br>"; log.scrollTop = log.scrollHeight; };
+  const reset = () => { p = 1; done = false; log.innerHTML = '<span class="dim">Pass 1: OUTPUT the menu. INPUT Choice is waiting.</span><br>'; cp.hl([1, 2], [1, 2]); };
+  $$("[data-c]").forEach((b) => (b.onclick = () => { if (done) return; const c = +b.dataset.c;
+    add(`Pass ${p}: Choice ← <b>${c}</b> (${N[c]}). UNTIL ${c} = 4 is <b class="${c === 4 ? "good" : "bad"}">${c === 4 ? "TRUE" : "FALSE"}</b>.`);
+    if (c === 4) { add(`<span class="good">OUTPUT "Goodbye". The menu was shown ${p} time${p > 1 ? "s" : ""}.</span>`); done = true; cp.hl([4], [5]); }
+    else { p++; add(`<span class="dim">Pass ${p}: OUTPUT the menu again. INPUT Choice is waiting.</span>`); } }));
+  $("#nre").onclick = reset; reset();
+})();
+Lib.slider($("#w1"), { id: "ws", label: "Starting value of Number ", min: 0, max: 6, value: 4, onInput: (n0) => {
+  let w = [], r = [], n = n0; while (n < 3) { w.push(n); n++; }
+  n = n0; do { r.push(n); n++; } while (!(n >= 3));
+  $("#wn").textContent = w.length; $("#rn").textContent = r.length; $("#wo").textContent = w.join(" ") || "(nothing)"; $("#ro").textContent = r.join(" ");
+  $("#wvd").innerHTML = n0 >= 3 ? `Start ${n0}: the WHILE test fails straight away, so <b>0 passes</b>. REPEAT runs the body <b>once</b> and outputs ${n0} before it tests.` : `Start ${n0}: both give ${w.length} pass${w.length > 1 ? "es" : ""}. They only differ when the stop condition is already met at the start.`; } });
+
+/* ---------- Practise ---------- */
+gaps($("#g1"), { prompt: "a) Keep asking for the password until it is \"open\".", lines: ["[[REPEAT]]", "    INPUT Password", '[[UNTIL]] Password [[=]] "open"'] });
+gaps($("#g2"), { prompt: "b) Keep asking until the mark is from 0 to 100.", lines: ["REPEAT", "    INPUT Mark", "UNTIL Mark [[>=]] 0 [[AND]] Mark [[<=]] 100"] });
+gaps($("#g3"), { prompt: "c) Count the rolls until a six.", lines: ["Rolls ← [[0]]", "REPEAT", "    Roll ← ROUND(RANDOM() * 5, 0) + 1", "    Rolls ← [[Rolls + 1|Rolls+1]]", "[[UNTIL]] Roll = [[6]]", "OUTPUT Rolls"] });
+gaps($("#g4"), { prompt: "d) A menu that repeats until 3 (Quit) is chosen.", lines: ["REPEAT", '    OUTPUT "1 Play  2 Help  3 Quit"', "    INPUT [[Choice]]", "    IF Choice = 1", "      THEN", '        OUTPUT "Starting"', "    ENDIF", "UNTIL Choice [[=]] [[3]]"] });
+gaps($("#g5"), { prompt: "e) Add numbers until the total is over 100.", lines: ["Total ← 0", "[[REPEAT]]", "    INPUT Num", "    Total ← [[Total + Num|Total+Num|Num + Total]]", "UNTIL Total [[>]] 100", "OUTPUT Total"] });
+gaps($("#g6"), { prompt: "f) Keep asking until the answer is Y or N.", lines: ["REPEAT", '    OUTPUT "Play again? (Y/N)"', "    INPUT Answer", 'UNTIL Answer = "Y" [[OR]] Answer = [["N"|N]]'] });
+const cq = (l) => `<span class="cq">${l.map(Lib.esc).join("\n")}</span>`;
+Lib.calc($("#c1"), { qs: [
+  { q: cq(["N ← 0", "REPEAT", "    N ← N + 3", "UNTIL N >= 10"]), a: 4, hint: "Test after each add.", sol: "3, 6, 9, 12. 12 >= 10 stops it: 4 passes." },
+  { q: cq(["N ← 50", "REPEAT", "    N ← N + 1", "UNTIL N > 10"]), a: 1, hint: "The condition is already met. Does that matter?", sol: "The body runs once (N = 51), then 51 > 10 is TRUE: 1 pass." },
+  { q: cq(["X ← 1", "REPEAT", "    X ← X * 2", "UNTIL X > 30"]), a: 5, hint: "2, 4, 8 ...", sol: "2, 4, 8, 16, 32: 5 passes." },
+  { q: "REPEAT INPUT Num UNTIL Num > 4. The inputs are 3, 8, 5. How many passes?", a: 2, hint: "Stop at the first input above 4.", sol: "3 (FALSE), 8 (TRUE): 2 passes. 5 is never read." },
+  { q: "The password loop gets \"open\" as the first input. How many passes?", a: 1, hint: "Where is the test?", sol: "1. The body runs, then the test is TRUE." },
+  { q: cq(["N ← 100", "REPEAT", "    N ← N DIV 10", "UNTIL N = 0"]), a: 3, hint: "100 → 10 → ...", sol: "10, 1, 0: 3 passes." }] });
+Lib.calc($("#c2"), { qs: [
+  { q: cq(["N ← 1", "REPEAT", "    OUTPUT N", "    N ← N + 2", "UNTIL N > 7"]), t: ["1357", "1,3,5,7"], ph: "output", hint: "Output, add 2, test.", sol: "1 3 5 7. N becomes 9, then 9 > 7 stops it." },
+  { q: cq(["N ← 10", "REPEAT", "    OUTPUT N", "    N ← N + 1", "UNTIL N > 5"]), t: ["10"], ph: "output", hint: "The body runs before the test.", sol: "10. Once, then 11 > 5 is TRUE." },
+  { q: cq(["Total ← 0", "N ← 0", "REPEAT", "    N ← N + 1", "    Total ← Total + N", "UNTIL Total > 10", "OUTPUT N, Total"]), t: ["515", "5,15"], ph: "output", hint: "Total: 1, 3, 6, 10, ...", sol: "10 is not > 10, so one more: N 5, Total 15." },
+  { q: cq(["X ← 2", "REPEAT", "    X ← X * X", "UNTIL X > 100", "OUTPUT X"]), a: 256, hint: "Square each time.", sol: "4, 16, 256." },
+  { q: cq(["Count ← 5", "REPEAT", "    OUTPUT Count", "    Count ← Count - 2", "UNTIL Count < 0"]), t: ["531", "5,3,1"], ph: "output", hint: "Count goes 5, 3, 1, -1.", sol: "5 3 1" },
+  { q: cq(["A ← 1", "B ← 1", "REPEAT", "    C ← A + B", "    A ← B", "    B ← C", "UNTIL C > 10", "OUTPUT C"]), a: 13, hint: "C: 2, 3, 5, 8 ...", sol: "2, 3, 5, 8, 13. 13 > 10 stops it." }] });
+ttab($("#tt1"), { prompt: "a) The inputs are 4, 9, 6.", code: ["Total ← 0", "REPEAT", "    INPUT Num", "    Total ← Total + Num", "UNTIL Total >= 15", "OUTPUT Total"], cols: ["Num", "Total", "OUTPUT"],
+  rows: [["", "=0", ""], ["4", "4", ""], ["9", "13", ""], ["6", "19", ""], ["", "", "19"]], done: "19 >= 15, so the loop stops after 3 passes." });
+ttab($("#tt2"), { prompt: "b) Secret is 12. The inputs are 20, 5, 12.", code: ["Count ← 0", "REPEAT", "    INPUT Guess", "    Count ← Count + 1", "    IF Guess <> 12", "      THEN", '        OUTPUT "Wrong"', "    ENDIF", "UNTIL Guess = 12", "OUTPUT Count"], cols: ["Guess", "Count", "OUTPUT"],
+  rows: [["", "=0", ""], ["20", "1", "Wrong"], ["5", "2", "Wrong"], ["12", "3", ""], ["", "", "3"]], done: "Count is the number of passes." });
+Lib.quiz($("#qz1"), { qs: [
+  { q: "What is wrong?" + cq(["REPEAT", "    INPUT Mark", "UNTIL Mark >= 0", "ENDREPEAT"]), opts: ["There is no ENDREPEAT: UNTIL ends the loop", "UNTIL should be WHILE", "It needs DO", "Nothing"], a: 0, why: "REPEAT ... UNTIL has only two keywords." },
+  { q: "This should keep asking until the password is right. What is wrong?" + cq(["REPEAT", "    INPUT Password", 'UNTIL Password <> "open"']), opts: ["<> should be =", "It needs INPUT before REPEAT", "UNTIL should be at the top", "Nothing"], a: 0, why: "UNTIL is the stop condition: stop when it IS \"open\"." },
+  { q: "Why does this accept any mark?" + cq(["REPEAT", "    INPUT Mark", "UNTIL Mark >= 0 OR Mark <= 100"]), opts: ["OR should be AND: every number is >= 0 or <= 100", ">= should be >", "It needs an IF", "REPEAT cannot validate"], a: 0, why: "A valid mark must meet both parts, so AND." },
+  { q: "What is wrong?" + cq(["REPEAT", "    INPUT Guess", "    Count ← Count + 1", "UNTIL Guess = 7"]), opts: ["Count has no start value: add Count ← 0 before REPEAT", "Count should go after UNTIL", "Guess needs a start value", "Nothing"], a: 0, why: "A counter must be set to 0 before the loop." },
+  { q: "Why does this never reach 50 for most inputs?" + cq(["REPEAT", "    Total ← 0", "    INPUT Num", "    Total ← Total + Num", "UNTIL Total > 50"]), opts: ["Total ← 0 is inside the loop, so it resets every pass", "UNTIL should be >= 50", "INPUT should be before REPEAT", "Nothing"], a: 0, why: "Set totals before the loop." },
+  { q: "Why does this never stop?" + cq(["N ← 1", "REPEAT", "    OUTPUT N", "    N ← N + 2", "UNTIL N = 10"]), opts: ["N is always odd, so it is never equal to 10", "OUTPUT must come after N ← N + 2", "N should start at 0", "REPEAT loops cannot count"], a: 0, why: "Use UNTIL N >= 10 so jumping past still stops it." }] });
+Lib.match($("#mt1"), { prompt: "Match each WHILE condition to the UNTIL condition that does the same job.", pairs: [["WHILE Num <> -1", "UNTIL Num = -1"], ["WHILE Lives > 0", "UNTIL Lives <= 0"], ["WHILE Total < 100", "UNTIL Total >= 100"], ["WHILE Guess <> Secret", "UNTIL Guess = Secret"], ["WHILE Age < 0 OR Age > 120", "UNTIL Age >= 0 AND Age <= 120"]], done: "Reverse each part, and swap OR for AND." });
+Lib.classify($("#cl1"), { prompt: "WHILE or REPEAT?", buckets: [{ label: "REPEAT (at least once)" }, { label: "WHILE (maybe 0 times)" }], items: [
+  { text: "Show a menu, until the user picks Quit", b: 0 }, { text: "Ask for a PIN until it is correct", b: 0 }, { text: "Roll a dice until you get a 6", b: 0 }, { text: "Ask \"Play again?\" until the answer is Y or N", b: 0 }, { text: "Keep guessing until the number is found", b: 0 },
+  { text: "Serve customers while the queue is not empty", b: 1 }, { text: "Add numbers until -1, which could be the first value", b: 1 }, { text: "Heat the room while it is below 20°C", b: 1 }, { text: "Keep the game running while Lives > 0", b: 1 }, { text: "Re-ask for an age that was already input before the loop", b: 1 }],
+  done: "Must happen at least once: REPEAT. Might not be needed at all: WHILE." });
+Lib.cards($("#fc1"), { cards: [
+  ["Post-condition loop", "A loop that tests its condition after the body: REPEAT ... UNTIL. It always runs at least once."],
+  ["REPEAT", "Marks the start of the loop. No condition is tested here."],
+  ["UNTIL", "Ends the loop and holds the stop condition. The loop ends when it is TRUE."],
+  ["Stop condition", "The condition after UNTIL. FALSE means go round again; TRUE means stop."],
+  ["At least once", "The body of a REPEAT loop always runs once before any test."],
+  ["Reversing a condition", "Turning a WHILE (keep going) condition into an UNTIL (stop) condition: < becomes >=, = becomes <>, OR becomes AND."],
+  ["Validation", "Checking that input is sensible, and asking again until it is."],
+  ["while True / break", "How Python writes a loop that tests at the end, because it has no REPEAT."]] });
+
+
+Lib.initTabs();
+</script>
+</body></html>

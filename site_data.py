@@ -424,6 +424,15 @@ ARTIFACTS = [
     {"src": "ig-cs-trace-tables-errors-algorithms", "role": "review", "at": "7.6", "title": "Trace Tables, Errors and Writing Algorithms", "kind": "Interactive",
      "desc": "7.6 Completing trace tables, finding and fixing errors, and writing precise algorithms, with a trace table tool and exam questions.",
      "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-for-loops", "at": "7.2.1", "title": "FOR ... TO ... NEXT Loops", "kind": "Interactive",
+     "desc": "7.2 Pseudocode FOR loops: the structure, the counter, STEP and counting down, with flowchart animations, structure drills, labs, trace tables and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-while-loops", "at": "7.2.2", "title": "WHILE ... DO ... ENDWHILE Loops", "kind": "Interactive",
+     "desc": "7.2 Pseudocode WHILE loops: test first, validation and rogue values, infinite loops, with flowchart animations, structure drills, labs, trace tables and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-repeat-until-loops", "at": "7.2.3", "title": "REPEAT ... UNTIL Loops", "kind": "Interactive",
+     "desc": "7.2 Pseudocode REPEAT loops: run first and test last, validation, menus and reversing conditions, with flowchart animations, structure drills, labs, trace tables and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
 
     # IGCSE CS exam technique
     {"src": "ig-cs-command-words", "role": "review", "title": "Command Words and Mark Allocation: Answering What Is Asked", "kind": "Interactive",
