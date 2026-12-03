@@ -640,4 +640,142 @@ def main():
     print("wrote", os.path.normpath(OUT), len(page))
 
 
+# ---------------------------------------------------------------- free sampler
+# One worked example of each kind of exam help, open to everyone, with previews of the Full-tier exam pages.
+SAMPLER = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts_src", "exam-technique-sampler", "index.html")
+
+SAMPLE_Q = {"src": "S24/42 Q5", "text": None,
+            "trap": "Only one country type, a low-income country, and the focus is the standard of living, which has a material side (income, goods) and a non-material side (health, education, working conditions). 'Likely' asks for a qualified judgement. No diagram is demanded.",
+            "c": [["Evaluate", "cmd"], [" the ", None], ["likely", "lim"], [" impact of ", None], ["globalisation", "ctx"], [" on ", None],
+                  ["a low-income country's", "ctx"], [" ", None], ["standard of living.", "parts"]]}
+
+LOCKED = [
+    ("a-level-paper4-essay", "Paper 4: The 20-Mark Essay", "How the 14 and 6 marks are earned, fifteen real questions to tag in five types, paragraphs at each level, four full model essays and 76 past questions with planning prompts."),
+    ("a-level-marked-essays", "Marked Essays and Improvements", "Six essays on real 9708 questions (8, 12 and 20 marks), each marked, each with an improved version that fixes a different weakness."),
+    ("a-level-econ-skills-clinic", "Exam Skills Clinic: Eight Fixes", "The eight mistakes examiners report most, each with weak, secure and top answers and practice."),
+    ("a-level-ao-guide", "AO1, AO2 and AO3: What Each Mark Rewards", "What knowledge, analysis and evaluation look like in a sentence, with a tagging task."),
+    ("a-level-ao3-evaluation", "AO3 Evaluation: How the 6 Marks Are Earned", "The evaluation table explained, the levers, Condition-If-Then, and how to write a judgement."),
+    ("a-level-paper4-data-response", "Paper 4 Section A: Data Response", "How each part is marked, using the data, and three full reworded questions."),
+    ("a-level-paper3-mcq-technique", "Paper 3 Multiple Choice", "A four-step method, seven question types and twelve past questions by type."),
+    ("paper4-worked-essays-9-1", "Two Paper 4 Essays on 9.1, Marked in Depth", "A 13-mark and a 20-mark essay with plans, diagrams and where every mark comes from."),
+]
+
+SAMPLER_CSS = r'''
+.tg-learn{list-style:none;padding:0;margin:0 0 12px}
+.tg-learn li{border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:0 10px 10px 0;background:var(--surface);padding:9px 14px;margin-bottom:8px}
+.tg-learn li b{color:var(--rc)}
+.r-cmd{--rc:#1f5fa8}.r-lim{--rc:#b3372f}.r-parts{--rc:#1d7a4c}.r-ctx{--rc:#7a3fa0}.r-dia{--rc:#b25a00}
+.tg-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tg-tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tg-tools button{font:700 .82rem var(--sans);padding:6px 11px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tg-tools button.on{color:#fff;border-color:transparent;background:var(--rc)}
+.tg-def{font-size:.9rem;color:var(--muted);margin:0 0 8px} .tg-def b{color:var(--rc)}
+.tg-q{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);line-height:2.1;font-size:1.02rem}
+.tg-q .ch{cursor:pointer;border-radius:6px;padding:2px 3px;border-bottom:2px dotted var(--line)}
+.tg-q .ch[data-r]{color:#fff;border-bottom-color:transparent;background:var(--rc)}
+.tg-q .ch.no{opacity:.55;text-decoration:line-through}
+.tg-q .ch.miss{outline:2px dashed var(--bad);color:var(--ink);background:var(--bad-soft)}
+.mk-b{display:inline-block;font:800 .78rem/20px var(--sans);width:20px;height:20px;text-align:center;border-radius:50%;color:#fff;margin:0 3px;vertical-align:1px}
+.mk-b.ok{background:var(--good)} .mk-b.no{background:var(--bad)}
+.tg-q .fix{display:inline-block;font:700 .74rem/1.3 var(--sans);padding:2px 7px;margin:0 4px 0 2px;border-radius:99px;color:var(--bad);background:var(--bad-soft);border:1.5px solid var(--bad);vertical-align:1px;white-space:nowrap}
+.tg-q .fix i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--rc);margin-right:4px}
+.b{font:700 .9rem var(--sans);padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.b.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.lk a{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.lk a:hover{border-color:var(--accent)}
+.lk b{display:block;color:var(--accent);margin-bottom:4px} .lk span{font-size:.92rem;color:var(--muted)}
+.lk .lock{float:right;font:700 .7rem var(--sans);color:var(--warn);background:var(--warn-soft);padding:2px 8px;border-radius:99px}
+.cta{margin:16px 0;padding:14px 18px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent)}
+'''
+
+SAMPLER_JS = r'''
+(function () {
+  const R = { cmd: "Command word", lim: "Limit word", parts: "Parts to cover", ctx: "Topic and context", dia: "Diagram demand" };
+  const D = { cmd: "the verb that sets the job (evaluate, assess, consider, discuss).", lim: "a word that sets how far the claim goes (always, only, likely, the extent to which). Test it.",
+    parts: "each group, policy or effect named. Every one needs analysis and a verdict.", ctx: "the economics and the situation the question sets. Use it in every paragraph.",
+    dia: "wording that requires a diagram, such as \"with the help of a diagram\". Many questions have none." };
+  const q = window.SAMPLE_Q, el = document.getElementById("tgQ");
+  let tool = "cmd", tags = {};
+  const draw = () => {
+    el.innerHTML = `<p class="note" style="margin:0">${q.src}</p>
+      <div class="tg-tools">${Object.keys(R).map((k) => `<button class="r-${k}${k === tool ? " on" : ""}" data-t="${k}">${R[k]}</button>`).join("")}</div>
+      <p class="tg-def r-${tool}"><b>${R[tool]}:</b> ${D[tool]}</p>
+      <div class="tg-q">${q.c.map((c, i) => `<span class="ch${tags[i] ? " r-" + tags[i] : ""}" ${tags[i] ? `data-r="${tags[i]}"` : ""} data-i="${i}" tabindex="0" role="button">${c[0]}</span>`).join("")}</div>
+      <div class="row" style="margin-top:10px;display:flex;gap:8px"><button class="b pri" data-a="ck">Check</button><button class="b" data-a="rs">Reset</button></div><div class="tg-note" aria-live="polite" style="margin-top:8px"></div>`;
+    el.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { tool = b.dataset.t; draw(); }));
+    el.querySelectorAll(".ch").forEach((s) => { const f = () => { const i = +s.dataset.i; tags[i] === tool ? delete tags[i] : (tags[i] = tool); draw(); }; s.onclick = f; s.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), f()); });
+    el.querySelector("[data-a=rs]").onclick = () => { tags = {}; draw(); };
+    el.querySelector("[data-a=ck]").onclick = () => {
+      let ok = 0, no = 0, miss = 0;
+      el.querySelectorAll(".tg-q .mk-b, .tg-q .fix").forEach((x) => x.remove());
+      el.querySelectorAll(".ch").forEach((s) => { const i = +s.dataset.i, e = q.c[i][1], g = tags[i]; s.classList.remove("ok", "no", "miss");
+        const fix = (lead) => s.insertAdjacentHTML("afterend", `<span class="fix${e ? " r-" + e : ""}">${e ? "<i></i>" : ""}${lead} ${e ? R[e] : "no tag"}</span>`);
+        if (g && g === e) { s.classList.add("ok"); s.insertAdjacentHTML("beforebegin", '<span class="mk-b ok" aria-label="correct">✓</span>'); ok++; }
+        else if (g) { s.classList.add("no"); s.insertAdjacentHTML("beforebegin", '<span class="mk-b no" aria-label="wrong">✗</span>'); fix("should be:"); no++; }
+        else if (e) { s.classList.add("miss"); fix("missed:"); miss++; } });
+      el.querySelector(".tg-note").innerHTML = `<b>${ok} correct, ${no} wrong, ${miss} missed.</b> <span class="note"><b>The trap:</b> ${q.trap}</span>`;
+    };
+  };
+  draw();
+})();
+'''
+
+
+def sampler():
+    e6 = dict(next(e for e in ESSAYS if e["id"] == "e6"), id="essay")
+    learn = "".join(f'<li class="r-{k}"><b>{t}.</b> {d}</li>' for k, t, d in [
+        ("cmd", "Command word", "The verb that sets the job: evaluate, assess, consider, discuss. Each one ends in a judgement."),
+        ("lim", "Limit word", "A word that sets how far the claim goes: always, only, equally, likely, the extent to which. Plan how you will test it."),
+        ("parts", "Parts to cover", "Every group, policy or effect the question names. Each needs analysis and a verdict."),
+        ("ctx", "Topic and context", "The economics the question is about and the situation it sets. Use it in every paragraph."),
+        ("dia", "Diagram demand", "Wording such as \"with the help of a diagram\". A marked requirement: without it the 14-mark scale is capped.")])
+    cards = "".join(f'<a href="../{s}/"><span class="lock">Full plan</span><b>{esc(t)}</b><span>{esc(d)}</span></a>' for s, t, d in LOCKED)
+    page = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Technique Sampler: CIE A-Level Economics</title>
+<style>{CSS}{SAMPLER_CSS}</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">CIE A-Level Economics · 9708 · Free sample</div>
+  <h1>Exam Technique Sampler</h1>
+  <p class="lead">A free taste of the exam section: one question to decode, and one 20-mark essay marked against the Cambridge levels, with an improved version that shows exactly what earns the extra marks. The full section has much more of each.</p>
+</header>
+
+<nav class="tablist" role="tablist" aria-label="Sampler">
+  <button role="tab" data-p="read">1 · Read the question</button>
+  <button role="tab" data-p="essay">2 · A marked essay</button>
+  <button role="tab" data-p="full">3 · The full exam section</button>
+</nav>
+
+<section id="read" role="tabpanel" hidden>
+  <h2>The five things to find in every question</h2>
+  <p>Most lost marks start before the first sentence is written. Every Paper 4 question contains some of these five things, and each one changes what the essay has to do.</p>
+  <ul class="tg-learn">{learn}</ul>
+  <h2>Try it: tag a real question</h2>
+  <p>Choose a tag, then click the parts of the question it applies to. Press Check to see what you found and what you missed.</p>
+  <div class="tg-box"><div id="tgQ"></div></div>
+  <p class="note">The full 20-mark essay guide has fifteen questions to tag, grouped into five question types, each with its own trap.</p>
+</section>
+{essay(e6)}
+<section id="full" role="tabpanel" hidden>
+  <h2>What the full exam section contains</h2>
+  <p>Everything below is part of the Full plan for A-Level Economics. Each page uses real 9708 questions, and the marking follows the published level descriptors.</p>
+  <div class="lk">{cards}</div>
+  <div class="cta"><b>Full plan.</b> All the exam pages above, plus topic tests, assessments and the practice and exam-question tabs in every lesson. <a href="../../pricing/">See plans and prices</a>.</div>
+</section>
+</div>
+<script>window.SAMPLE_Q = {json.dumps(SAMPLE_Q)};
+{JS}
+{SAMPLER_JS}</script>
+</body></html>
+'''
+    os.makedirs(os.path.dirname(SAMPLER), exist_ok=True)
+    open(SAMPLER, "w").write(page)
+    print("wrote", os.path.normpath(SAMPLER), len(page))
+
+
+import json
 main()
+sampler()
