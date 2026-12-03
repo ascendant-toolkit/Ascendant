@@ -34,6 +34,35 @@ Lib.initTabs();
 </body></html>
 """
 out = d.parent.parent/"artifacts_src"/slug
+
+
+# Guard against wiping hand edits. assembled.json holds a fingerprint of each page as it was last assembled.
+# If the page on disk no longer matches it, someone edited the page directly, so refuse unless forced.
+# The fingerprint skips the shared kit CSS and lib.js, which change for every page when the kit grows.
+import hashlib, json, os, re
+def fingerprint(h):
+    body = h.split("<body>", 1)[-1].split("<script>", 1)[0]
+    js = h.rsplit("<script>", 1)[-1]
+    js = js.split("window.Lib =", 1)[-1].split("\n", 1)[-1] if "window.Lib =" in js else js
+    return hashlib.sha256(re.sub(r"\s+", " ", body + "\n--\n" + js).encode()).hexdigest()[:16]
+man_path = d/"assembled.json"
+man = json.loads(man_path.read_text()) if man_path.exists() else {}
+new_fp = fingerprint(html)
+if os.environ.get("ASSEMBLE_RECORD_ONLY"):   # seeding: remember what the generator makes, write nothing
+    man[slug] = new_fp
+    man_path.write_text(json.dumps(dict(sorted(man.items())), indent=0) + "\n")
+    print(slug, "recorded")
+    sys.exit(0)
+page = out/"index.html"
+if page.exists() and slug in man and not os.environ.get("ASSEMBLE_FORCE"):
+    cur = fingerprint(page.read_text())
+    if cur != man[slug] and cur != new_fp:
+        print(f"REFUSED {slug}: artifacts_src/{slug}/index.html was edited by hand after it was last assembled, "
+              f"so rebuilding would wipe those edits. Edit that page directly, or port the edits into {name}.body.html / {name}.js "
+              f"and rerun with ASSEMBLE_FORCE=1.")
+        sys.exit(1)
 out.mkdir(parents=True, exist_ok=True)
-(out/"index.html").write_text(html)
+page.write_text(html)
+man[slug] = new_fp
+man_path.write_text(json.dumps(dict(sorted(man.items())), indent=0) + "\n")
 print(slug, len(html)//1024, "KB")
