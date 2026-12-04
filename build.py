@@ -821,6 +821,16 @@ def build_dashboard():
                                           extra=_scripts("trackerkit", "roster", "teacher", "dashboard")))
 
 
+def build_join():
+    """Join a class at /join/?code=XXXX. join.js shows what the code joins, then makes a free student account
+    (join_signup) or, for a signed-in student, adds them to the class (join_class)."""
+    body = (head("Join your class", "Enter the code your teacher gave you. Your teacher sees your topic tests, assessments and homework.", "Students")
+            + '<section class="sec" style="margin-top:8px"><div class="free-card" id="join-root">'
+            '<noscript>This page needs JavaScript.</noscript><p class="hint">Loading…</p></div></section>')
+    write("join/index.html", layout("Join your class", body, "join/", "join", [("Home", ""), ("Join your class", None)],
+                                    auth=True, extra=_scripts("join")))
+
+
 def build_pricing():
     """Plans and pricing page at /pricing/. Prices are USD; Lemon Squeezy converts and handles VAT.
     Buy buttons go live as CHECKOUT_URLS (site_data.py) are filled; until then they point at the join form."""
@@ -877,7 +887,8 @@ def build_pricing():
                 buy("all", "Go All-Access"))
     teacher = plan("Teacher", price(500, 50), "One teacher, every subject and level.",
                    ["Full content for up to four subjects, at every level", "Mark schemes, model answers and answer keys for every topic test",
-                    "Lesson-delivery mode for the classroom", "Add a school licence when you want student seats"],
+                    "Students join free with a class code to take topic tests and assessments",
+                    "Set homework and track each class: who has done it, test scores, what you have taught"],
                    buy("teacher", "Choose Teacher"))
     school = plan("School", '<p class="price"><span class="amt">$50</span><span class="per">/student / subject / year</span></p>',
                   "Whole-school access, managed centrally.",
@@ -1371,6 +1382,7 @@ def main():
     build_legal()
     build_schools()
     build_dashboard()
+    build_join()
     build_pricing()
     build_plan()
     write_paddle_seed()

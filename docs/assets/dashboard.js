@@ -50,7 +50,54 @@
     return rows ? `<section class="card block attn" id="reminders"><h3>Reminders from your teacher</h3><ul class="plain">${rows}</ul></section>` : "";
   }
 
-  function render(me, done, attempts, tests, reminders = []) {
+  // Homework from a teacher. Done is worked out from the student's own progress and attempts; finished homework drops off
+  // a few days after its deadline.
+  const DAY = 864e5, RANK = { free: 0, basic: 1, full: 2, vip: 3 };
+  const dueText = (t) => {
+    const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);
+    const d = Math.round((a - b) / DAY);
+    if (d === 0) return "Due today";
+    if (d === 1) return "Due tomorrow";
+    if (d > 1) return d < 7 ? "Due " + new Date(t).toLocaleDateString("en-GB", { weekday: "long" }) : "Due " + fmt(t);
+    return d === -1 ? "Was due yesterday" : "Was due " + fmt(t);
+  };
+  function homeworkCard(me, hw, done, attempts, tests) {
+    const info = (it) => {
+      if (it.k === "test") { const t = catalog.tests?.[it.id]; return t && { t: t.title.replace(/: topic test$/, ""), w: "Topic test", u: `${S.base}tests/?t=${encodeURIComponent(it.id)}` }; }
+      const a = catalog.artifacts[it.id];
+      return a && (it.k === "assessment" ? { t: a.title, w: "Assessment", u: `${S.base}assess/?a=${encodeURIComponent(it.id)}` } : { t: a.title, w: "Lesson", u: S.base + a.url });
+    };
+    const isDone = (it) => (it.k === "lesson" ? done.has(it.id) : it.k === "test" ? tests.some((t) => t.test === it.id) : attempts.some((a) => a.slug === it.id));
+    // A lesson above the student's own plan shows as needing one (students linked to a teacher take tests free, but not every lesson).
+    const ents = me.entitlements || [];
+    const locked = (slug) => {
+      const a = catalog.artifacts[slug];
+      if (!a || !a.tier || a.tier === "free" || !ents.length) return false;
+      const k = Object.keys(catalog.courses).find((c) => catalog.courses[c].slugs.includes(slug));
+      return Math.max(-1, ...ents.filter((e) => e.product === k || e.product === "school-all").map((e) => RANK[e.tier] ?? -1)) < RANK[a.tier];
+    };
+    const rows = hw.map((h) => { const n = h.items.filter(isDone).length; return { h, n, all: n === h.items.length }; })
+      .filter((r) => !r.all || new Date(r.h.due).getTime() > Date.now() - 3 * DAY)
+      .sort((a, b) => a.all - b.all || a.h.due.localeCompare(b.h.due));
+    if (!rows.length) return "";
+    const todo = rows.filter((r) => !r.all).length;
+    return `<section class="card block hw-student" id="homework"><div class="row"><h3>Homework</h3><span class="hint">${todo ? todo + " to do" : "All done"}</span></div>
+      ${rows.map(({ h, n, all }) => `<article class="hw-s ${all ? "done" : new Date(h.due) < Date.now() ? "late" : ""}">
+        <div class="row"><span><b>${esc(h.title)}</b> <span class="hint">from ${esc(h.teacher)}</span></span><span class="hw-due">${all ? "Done ✓" : `${dueText(h.due)} · ${n}/${h.items.length}`}</span></div>
+        ${h.nudged && !all ? `<p class="hw-nudge">Reminder from your teacher, ${fmt(h.nudged)}</p>` : ""}${h.note ? `<p class="hint">${esc(h.note)}</p>` : ""}
+        <ul class="plain hw-todo">${h.items.map((it) => { const i = info(it); if (!i) return ""; const d = isDone(it);
+          return `<li class="${d ? "ok" : ""}"><span class="hw-box" aria-label="${d ? "Done" : "Not done"}">${d ? "✓" : ""}</span><span><span class="hint">${i.w}</span> <a class="lnk" href="${i.u}">${esc(i.t)}</a>${!d && it.k === "lesson" && locked(it.id) ? ' <span class="hint">(opens with a <a class="lnk" href="' + S.base + 'pricing/">student plan</a>)</span>' : ""}</span></li>`; }).join("")}</ul>
+      </article>`).join("")}</section>`;
+  }
+
+  function joinCard(me) {
+    return `<section class="card block" id="joinbox"><h3>Join a class</h3>
+      ${me.school ? `<p class="hint">You are linked to <b>${esc(me.school)}</b>.${me.teacher_link ? ' <button class="mini" id="leave">Leave</button>' : ""}</p>` : ""}
+      <form id="f-joincode" class="joinrow"><input name="code" placeholder="Class code" maxlength="12" autocomplete="off" required><button class="btn">Join</button></form>
+      <p class="msg" hidden></p><p class="hint">Your teacher gives you the code. They see your topic tests, assessments, lesson progress and homework.</p></section>`;
+  }
+
+  function render(me, done, attempts, tests, reminders = [], hw = []) {
     const mine = me.subjects.filter((k) => catalog.courses[k]);
     const all = subjectSlugs(mine), total = all.size;
     const doneN = [...all].filter((s) => done.has(s)).length;
@@ -124,12 +171,30 @@
     root.innerHTML = `
       <section class="dash-head"><p class="kicker">Dashboard</p><h1>${greet}, ${esc(first)}</h1>
         <p class="hint">${me.school ? esc(me.school) + " · " : ""}${mine.length ? mine.map((k) => esc(catalog.courses[k].title)).join(" · ") : "No subjects yet"}</p></section>
+      ${homeworkCard(me, hw, done, attempts, tests)}
       ${reminderCard(reminders)}
       ${resume}
       <div class="stat-tiles">${tiles}</div>
       ${mine.length ? `<h2 class="dash-h2">Your subjects</h2><div class="grid two">${subjectCards}</div>` : ""}
       <div class="grid two dash">${testsCard}${scoresCard}</div>
-      <div class="grid two dash">${recentCard}</div>`;
+      <div class="grid two dash">${recentCard}${joinCard(me)}</div>`;
+    const jf = root.querySelector("#f-joincode"), jm = root.querySelector("#joinbox .msg");
+    const say = (t, ok) => { jm.textContent = t; jm.className = "msg " + (ok ? "ok" : "err"); jm.hidden = !t; };
+    jf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = jf.querySelector("button"); b.disabled = true;
+      const { data, error } = await S.sb.rpc("join_class", { _code: jf.code.value });
+      b.disabled = false;
+      if (error) return say(error.message, false);
+      say(`You joined ${data.class}.`, true);
+      setTimeout(() => location.reload(), 900);
+    });
+    root.querySelector("#leave")?.addEventListener("click", async () => {
+      if (!confirm(`Leave ${me.school}? Your teacher will no longer see your work, and you stop getting their homework.`)) return;
+      const { error } = await S.sb.rpc("leave_teacher");
+      if (error) return say(error.message, false);
+      location.reload();
+    });
     $reminders = root.querySelector("#reminders");
     $reminders?.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-dismiss]");
@@ -157,11 +222,8 @@
     catch (e) { root.innerHTML = `<div class="placeholder"><h2>Could not load</h2><p>Check your connection and refresh.</p></div>`; return; }
     // Teachers, tutors, co-teachers and admins get the teacher dashboard (assets/teacher.js).
     if (me.is_admin || me.is_teacher || me.is_school_teacher) { window.TeacherDash.run(root, me, S, catalog); return; }
-    const done = await S.loadProgress();
-    const attempts = (await S.sb.rpc("my_attempts")).data || [];
-    const tests = (await S.sb.rpc("my_test_attempts")).data || [];
-    const reminders = (await S.sb.rpc("my_reminders")).data || [];
-    render(me, done, attempts, tests, reminders);
+    const [done, a, t, r, h] = await Promise.all([S.loadProgress(), S.sb.rpc("my_attempts"), S.sb.rpc("my_test_attempts"), S.sb.rpc("my_reminders"), S.sb.rpc("my_homework")]);
+    render(me, done, a.data || [], t.data || [], r.data || [], h.data || []);
   }
   boot();
 })();

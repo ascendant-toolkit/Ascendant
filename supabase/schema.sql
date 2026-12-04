@@ -42,6 +42,13 @@ alter table public.schools add constraint schools_kind_check check (kind in ('sc
 -- per_subject=true: seats is the cap for each subject (seat_limits overrides it per subject) and a student only holds the subjects their teacher picked.
 alter table public.schools add column if not exists per_subject boolean not null default false;
 alter table public.schools add column if not exists seat_limits jsonb;
+-- v13: what a licence gives its students. student_tier is the lesson tier for students (null = the licence tier); a Teacher plan
+-- sets it to 'free', so students linked to a teacher open lessons through their own plan. student_tests lets linked students take
+-- topic tests and assessments whatever their own tier.
+alter table public.schools add column if not exists student_tier text;
+alter table public.schools drop constraint if exists schools_student_tier_check;
+alter table public.schools add constraint schools_student_tier_check check (student_tier is null or student_tier in ('free', 'basic', 'full', 'vip'));
+alter table public.schools add column if not exists student_tests boolean not null default false;
 alter table public.schools enable row level security;
 create table if not exists public.school_teachers (
   email     text primary key check (email = lower(email)),
@@ -136,7 +143,7 @@ $$;
 -- Subjects and tier a student holds through their school's licence, while it is running.
 create or replace function public.school_access(_email text) returns table (product text, tier text, expires_at timestamptz)
 language sql stable security definer set search_path = public as $$
-  select u, s.tier, s.expires_at from profiles p join schools s on s.id = p.school_id,
+  select u, coalesce(s.student_tier, s.tier), s.expires_at from profiles p join schools s on s.id = p.school_id,
          unnest(school_student_subjects(s.products, p.school_subjects)) u
    where p.email = _email and (s.expires_at is null or s.expires_at > now())
 $$;
@@ -265,7 +272,7 @@ begin
     live := sc.expires_at is null or sc.expires_at > now();
     return json_build_object('email', e, 'name', st.name, 'is_admin', false, 'is_teacher', true, 'is_school_teacher', true, 'plan_view', 'licence',
                              'school', json_build_object('id', sc.id, 'name', sc.name, 'kind', sc.kind, 'products', sc.products, 'tier', sc.tier,
-                                                         'seats', sc.seats, 'per_subject', sc.per_subject, 'seat_limits', sc.seat_limits, 'expires_at', sc.expires_at, 'active', live),
+                                                         'seats', sc.seats, 'student_tier', sc.student_tier, 'per_subject', sc.per_subject, 'seat_limits', sc.seat_limits, 'expires_at', sc.expires_at, 'active', live),
                              'subjects', case when live then sc.products else '{}'::text[] end, 'requested', array[]::text[],
                              'entitlements', coalesce((select json_agg(json_build_object('product', u, 'plan', 'school', 'tier', sc.tier, 'expires_at', sc.expires_at))
                                                          from unnest(case when live then sc.products else '{}'::text[] end) u), '[]'::json));
@@ -275,10 +282,13 @@ begin
   return json_build_object('email', p.email, 'email2', p.email2, 'login', e, 'name', p.name, 'is_admin', false,
                            'subjects', effective_subjects(p.email), 'requested', p.requested, 'paywall', paywall_on(),
                            -- v12: students placed by a school or tutor who pays for them have no plan page; everyone else does
+                           -- v13: a Teacher plan's students (student_tier 'free') buy their own lessons, so they keep the plan page
                            'plan_view', case when p.school_id is not null
+                                              and coalesce((select student_tier from schools where id = p.school_id), '') <> 'free'
                                               and not exists (select 1 from entitlements where email = p.email and source = 'payment' and is_active(starts_at, expires_at))
                                              then 'managed' else 'individual' end,
                            'school', (select name from schools where id = p.school_id),
+                           'teacher_link', (select student_tier = 'free' from schools where id = p.school_id),   -- v13: joined a Teacher plan with a code; they can leave
                            'entitlements', coalesce((select json_agg(x) from (
                                select json_build_object('product', product, 'plan', plan, 'tier', tier, 'expires_at', expires_at, 'source', source) x
                                  from entitlements where email = p.email and is_active(starts_at, expires_at)
@@ -534,7 +544,7 @@ begin
   -- Assessments (with their model answers) are a Full-tier feature. Staff preview them; students need Full on the subject.
   if not (exists (select 1 from admins where email = jwt_e) or exists (select 1 from teachers where email = jwt_e)
           or exists (select 1 from school_teachers where email = jwt_e))
-     and not tier_at_least(e, (select courses from artifact_courses where slug = _slug), 'full') then
+     and not can_assess(e, (select courses from artifact_courses where slug = _slug)) then
     return json_build_object('slug', a.slug, 'title', a.title, 'locked', 'full');
   end if;
   select * into att from assessment_attempts where email = e and slug = _slug and reset_at is null;
@@ -561,7 +571,7 @@ begin
   end if;
   select * into a from assessments where slug = _slug;
   if not found then raise exception 'No assessment for this lesson'; end if;
-  if not tier_at_least(e, (select courses from artifact_courses where slug = _slug), 'full') then
+  if not can_assess(e, (select courses from artifact_courses where slug = _slug)) then
     raise exception 'Assessments are part of the Full plan. Upgrade your access to submit.';
   end if;
   if exists (select 1 from assessment_attempts where email = e and slug = _slug and reset_at is null) then
@@ -784,6 +794,16 @@ language sql stable security definer set search_path = public as $$
     union all
     select tier_rank(sa.tier) from profiles p, school_access(p.email) sa
      where (p.email = _email or p.email2 = _email) and sa.product = any (_courses)) z
+$$;
+
+-- v13: may this student take topic tests and assessments for one of _courses? Full tier on the subject, or a live licence
+-- with student_tests (a Teacher plan) that covers it.
+create or replace function public.can_assess(_email text, _courses text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select tier_at_least(_email, _courses, 'full') or exists (
+    select 1 from profiles p join schools s on s.id = p.school_id
+     where (p.email = _email or p.email2 = _email) and s.student_tests and (s.expires_at is null or s.expires_at > now())
+       and school_student_subjects(s.products, p.school_subjects) && _courses)
 $$;
 
 create or replace function public.paywall_on() returns boolean
@@ -1030,12 +1050,18 @@ begin
   update profiles set school_id = null, school_subjects = null where email = lower(_email) and school_id = sid;
 end $$;
 
--- School teacher: recreate a student's login(s) with the listed password.
-create or replace function public.school_reset_login(_email text) returns void
+-- School teacher: recreate a student's login(s) with the listed password, or with _password (v13: students who joined with a
+-- class code chose their own, which is never listed, so a reset gives them a new one).
+drop function if exists public.school_reset_login(text);
+create or replace function public.school_reset_login(_email text, _password text default null) returns void
 language plpgsql security definer set search_path = public, auth as $$
 declare sid text := my_school(); p profiles;
 begin
   if sid is null then raise exception 'Licence teachers only'; end if;
+  if _password is not null then
+    if length(_password) < 8 then raise exception 'Password too short'; end if;
+    update profiles set password = _password where email = lower(_email) and school_id = sid;
+  end if;
   select * into p from profiles where email = lower(_email) and school_id = sid;
   if not found or p.password = '' then raise exception 'No such student'; end if;
   delete from auth.users where email = p.email or email = p.email2;
@@ -1156,7 +1182,7 @@ begin
   if not is_member() then raise exception 'Sign in first'; end if;
   select * into t from topic_tests where id = _id;
   if not found then return null; end if;
-  if not _is_staff() and not tier_at_least(e, array[split_part(_id, '/', 1)], 'full') then
+  if not _is_staff() and not can_assess(e, array[split_part(_id, '/', 1)]) then
     return json_build_object('id', t.id, 'title', t.title, 'locked', 'full');
   end if;
   select * into open_att from test_attempts where email = e and test_id = _id and finalized_at is null order by id desc limit 1;
@@ -1202,7 +1228,7 @@ begin
   if _is_staff() then raise exception 'Teacher accounts preview the test but do not submit it'; end if;
   select * into t from topic_tests where id = _id;
   if not found then raise exception 'No test for this chapter'; end if;
-  if not tier_at_least(e, array[split_part(_id, '/', 1)], 'full') then
+  if not can_assess(e, array[split_part(_id, '/', 1)]) then
     raise exception 'Topic tests are part of the Full plan. Upgrade your access to submit.';
   end if;
   for q in select * from jsonb_array_elements(t.questions) loop
@@ -1311,7 +1337,7 @@ language plpgsql security definer set search_path = public as $$
 declare sid text := my_school(); e text := lower(auth.jwt() ->> 'email');
 begin
   if sid is null then raise exception 'Licence teachers only'; end if;
-  return coalesce((select json_agg(json_build_object('id', c.id, 'name', c.name, 'subject', c.subject,
+  return coalesce((select json_agg(json_build_object('id', c.id, 'name', c.name, 'subject', c.subject, 'code', c.join_code,
             'members', coalesce((select json_agg(m.email order by m.email) from teacher_class_members m where m.class_id = c.id), '[]'::json)) order by c.name)
           from teacher_classes c where c.school_id = sid and c.teacher_email = e), '[]'::json);
 end $$;
@@ -1332,7 +1358,7 @@ begin
   end if;
   delete from teacher_class_members where class_id = cid;
   insert into teacher_class_members (class_id, email)
-    select distinct p.email from profiles p where p.school_id = sid and p.email = any (select lower(x) from unnest(coalesce(_members, '{}'::text[])) x);
+    select distinct cid, p.email from profiles p where p.school_id = sid and p.email = any (select lower(x) from unnest(coalesce(_members, '{}'::text[])) x);
   return cid;
 end $$;
 
@@ -1504,3 +1530,245 @@ language sql security definer set search_path = public as $$
    from reminders o where o.id = _id and o.student_email = my_key()
     and r.student_email = o.student_email and r.kind = o.kind and r.item = o.item and r.dismissed_at is null
 $$;
+
+
+-- ========== v13: class join codes, homework ==========
+-- Join codes: a teacher shares a short code for a class. A new student signs up with it (choosing their own password, which
+-- the teacher never sees); a student who already has an account enters it on their dashboard. Either way they join the
+-- teacher's licence (seat limits apply) and the class.
+alter table public.teacher_classes add column if not exists join_code text;
+create unique index if not exists teacher_classes_join_code on public.teacher_classes (join_code) where join_code is not null;
+
+create or replace function public._join_code() returns text
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare c text; b bytea;
+begin
+  loop
+    b := gen_random_bytes(7);
+    c := (select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + get_byte(b, i) % 31, 1), '') from generate_series(0, 6) i);
+    exit when not exists (select 1 from teacher_classes where join_code = c);
+  end loop;
+  return c;
+end $$;
+
+create or replace function public._code_class(_code text) returns public.teacher_classes
+language sql stable security definer set search_path = public as $$
+  select * from teacher_classes where join_code = upper(regexp_replace(coalesce(_code, ''), '[^A-Za-z0-9]', '', 'g'))
+$$;
+
+-- Teacher: the class's code. _action 'get' makes one if there is none, 'new' replaces it (the old one stops working), 'off' removes it.
+create or replace function public.teacher_class_code(_id bigint, _action text default 'get') returns text
+language plpgsql security definer set search_path = public as $$
+declare c teacher_classes;
+begin
+  select * into c from teacher_classes where id = _id and school_id = my_school() and teacher_email = lower(auth.jwt() ->> 'email');
+  if not found then raise exception 'Class not found'; end if;
+  if _action = 'off' then update teacher_classes set join_code = null where id = _id; return null; end if;
+  if _action = 'new' or c.join_code is null then
+    c.join_code := _join_code();
+    update teacher_classes set join_code = c.join_code where id = _id;
+  end if;
+  return c.join_code;
+end $$;
+
+-- Anyone: what a code joins, so the join page can show it before signing up. Null if the code is unknown.
+create or replace function public.join_preview(_code text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare c teacher_classes; sc schools;
+begin
+  c := _code_class(_code);
+  if c.id is null then return null; end if;
+  select * into sc from schools where id = c.school_id;
+  return json_build_object('class', c.name, 'subject', c.subject, 'teacher', (select name from school_teachers where email = c.teacher_email),
+                           'open', sc.expires_at is null or sc.expires_at > now());
+end $$;
+
+-- Put a student in a code's class and on its licence. Subjects: the class subject is added to what they hold there
+-- (a class with no subject gives the licence's subjects).
+create or replace function public._join_class(_c public.teacher_classes, _email text) returns void
+language plpgsql security definer set search_path = public as $$
+declare p profiles; sc schools; subs text[];
+begin
+  select * into sc from schools where id = _c.school_id;
+  if sc.expires_at is not null and sc.expires_at <= now() then raise exception 'This class is not taking new students right now. Ask your teacher.'; end if;
+  select * into p from profiles where email = _email;
+  if p.school_id is not null and p.school_id <> _c.school_id then
+    raise exception 'You are already linked to %. Ask that teacher to remove you first.', (select name from schools where id = p.school_id);
+  end if;
+  subs := case when _c.subject is null then null
+               when p.school_id is null then array[_c.subject]
+               when p.school_subjects is null then null
+               else array(select distinct x from unnest(p.school_subjects || _c.subject) x order by x) end;
+  update profiles set school_id = _c.school_id, school_subjects = subs where email = _email;
+  insert into teacher_class_members (class_id, email) values (_c.id, _email) on conflict do nothing;
+end $$;
+
+-- Anyone: make a student account with a class code. The student's own password is never stored for the teacher to see.
+create or replace function public.join_signup(_code text, _name text, _email text, _password text) returns json
+language plpgsql security definer set search_path = public as $$
+declare c teacher_classes; e text := lower(trim(coalesce(_email, '')));
+begin
+  c := _code_class(_code);
+  if c.id is null then raise exception 'That class code was not found. Check it with your teacher.'; end if;
+  if length(trim(coalesce(_name, ''))) = 0 then raise exception 'Enter your name'; end if;
+  if e !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Enter a valid email address'; end if;
+  if length(coalesce(_password, '')) < 8 then raise exception 'Choose a password of at least 8 characters'; end if;
+  if exists (select 1 from admins where email = e) or exists (select 1 from teachers where email = e)
+     or exists (select 1 from school_teachers where email = e) or exists (select 1 from profiles where email = e or email2 = e) then
+    raise exception 'This email already has an account. Sign in, then enter the class code on your dashboard.';
+  end if;
+  insert into profiles (email, name, password) values (e, left(trim(_name), 80), _password);
+  perform _join_class(c, e);
+  perform _create_login(e, _password);
+  update profiles set password = '' where email = e;
+  return json_build_object('class', c.name);
+end $$;
+
+-- Signed-in student: join a class with its code.
+create or replace function public.join_class(_code text) returns json
+language plpgsql security definer set search_path = public as $$
+declare c teacher_classes; e text := my_key();
+begin
+  if e is null or not exists (select 1 from profiles where email = e) then raise exception 'Sign in first'; end if;
+  if _is_staff() then raise exception 'Teacher accounts cannot join a class'; end if;
+  c := _code_class(_code);
+  if c.id is null then raise exception 'That class code was not found. Check it with your teacher.'; end if;
+  perform _join_class(c, e);
+  return json_build_object('class', c.name, 'teacher', (select name from school_teachers where email = c.teacher_email));
+end $$;
+
+-- Signed-in student: leave the teacher they joined with a code (Teacher plans only; a school's students are managed by the school).
+create or replace function public.leave_teacher() returns void
+language plpgsql security definer set search_path = public as $$
+declare e text := my_key(); sid text;
+begin
+  select p.school_id into sid from profiles p join schools s on s.id = p.school_id where p.email = e and s.student_tier = 'free';
+  if sid is null then raise exception 'Nothing to leave'; end if;
+  delete from teacher_class_members m using teacher_classes c where c.id = m.class_id and c.school_id = sid and m.email = e;
+  update profiles set school_id = null, school_subjects = null where email = e;
+end $$;
+
+revoke all on function public._join_code() from public, anon, authenticated;
+revoke all on function public._code_class(text) from public, anon, authenticated;
+revoke all on function public._join_class(public.teacher_classes, text) from public, anon, authenticated;
+
+-- Homework: a teacher sets lessons, topic tests and assessments for a class, due on a date. Each student gets a row, so one
+-- student can have their own deadline or be excused (absent, joined late) without changing the class's. Completion is not
+-- stored: a lesson counts when it is complete, a test or assessment when it has been taken.
+create table if not exists public.homework (
+  id            bigint generated always as identity primary key,
+  teacher_email text not null check (teacher_email = lower(teacher_email)),
+  school_id     text references public.schools (id) on delete cascade,   -- null for the admin's own groups
+  class_key     text,                     -- teacher_classes id or an admin group; null = picked students only
+  title         text not null check (length(trim(title)) > 0),
+  note          text,
+  items         jsonb not null default '[]'::jsonb,   -- [{"k": "lesson" | "test" | "assessment", "id": slug or test id}]
+  due_at        timestamptz not null,
+  created_at    timestamptz not null default now()
+);
+create table if not exists public.homework_students (
+  homework_id bigint not null references public.homework (id) on delete cascade,
+  email       text not null references public.profiles (email) on delete cascade on update cascade,
+  due_at      timestamptz,                -- this student's own deadline; null = the homework's
+  excused     boolean not null default false,
+  nudged_at   timestamptz,                -- last reminder from the teacher
+  primary key (homework_id, email)
+);
+create index if not exists homework_students_email on public.homework_students (email);
+create index if not exists homework_teacher on public.homework (teacher_email);
+alter table public.homework enable row level security;            -- reads and writes only through the functions below
+alter table public.homework_students enable row level security;
+drop policy if exists homework_admin on public.homework;
+create policy homework_admin on public.homework for all using (is_admin()) with check (is_admin());
+drop policy if exists homework_students_admin on public.homework_students;
+create policy homework_students_admin on public.homework_students for all using (is_admin()) with check (is_admin());
+
+-- Teacher or admin: everything they have set, with each student's row.
+create or replace function public.teacher_homework() returns json
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(auth.jwt() ->> 'email');
+begin
+  if not (is_admin() or my_school() is not null) then raise exception 'Teachers only'; end if;
+  return coalesce((select json_agg(json_build_object('id', h.id, 'class', h.class_key, 'title', h.title, 'note', h.note, 'items', h.items,
+            'due', h.due_at, 'at', h.created_at,
+            'students', coalesce((select json_agg(json_build_object('email', s.email, 'due', s.due_at, 'excused', s.excused, 'nudged', s.nudged_at))
+                                    from homework_students s where s.homework_id = h.id), '[]'::json)) order by h.due_at desc)
+          from homework h where h.teacher_email = e and (h.school_id is not distinct from my_school())), '[]'::json);
+end $$;
+
+-- Create (_id null) or update homework. _students is the full list it is set for; students dropped from the list lose it,
+-- the rest keep their own deadlines and excusals.
+create or replace function public.teacher_save_homework(_id bigint, _class text, _title text, _note text, _items jsonb, _due timestamptz, _students text[]) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(auth.jwt() ->> 'email'); sid text := my_school(); hid bigint := _id; who text[];
+begin
+  if not (is_admin() or sid is not null) then raise exception 'Teachers only'; end if;
+  if length(trim(coalesce(_title, ''))) = 0 then raise exception 'Give the homework a title'; end if;
+  if _due is null then raise exception 'Choose a due date'; end if;
+  if jsonb_typeof(_items) <> 'array' or jsonb_array_length(_items) = 0 then raise exception 'Add at least one lesson, test or assessment'; end if;
+  if jsonb_array_length(_items) > 30 then raise exception 'Too many items: 30 at most'; end if;
+  if exists (select 1 from jsonb_array_elements(_items) x where not (x ->> 'k' in ('lesson', 'test', 'assessment')) or coalesce(x ->> 'id', '') = '') then
+    raise exception 'Unknown homework item';
+  end if;
+  if _class is not null and not (
+       (is_admin() and _class in ('ig1-cs', 'ig2-cs', 'ig2-econ', 'a-cs', 'a-econ'))
+    or exists (select 1 from teacher_classes where id::text = _class and school_id = sid and teacher_email = e)) then
+    raise exception 'Class not found';
+  end if;
+  who := array(select distinct p.email from profiles p where p.email = any (select lower(x) from unnest(coalesce(_students, '{}'::text[])) x)
+                 and (case when sid is null then is_admin() else p.school_id = sid end));
+  if cardinality(who) = 0 then raise exception 'Choose at least one student'; end if;
+  if hid is null then
+    insert into homework (teacher_email, school_id, class_key, title, note, items, due_at)
+      values (e, sid, _class, trim(_title), nullif(trim(coalesce(_note, '')), ''), _items, _due) returning id into hid;
+  else
+    update homework set class_key = _class, title = trim(_title), note = nullif(trim(coalesce(_note, '')), ''), items = _items, due_at = _due
+     where id = hid and teacher_email = e;
+    if not found then raise exception 'Homework not found'; end if;
+    delete from homework_students where homework_id = hid and not (email = any (who));
+  end if;
+  insert into homework_students (homework_id, email) select hid, x from unnest(who) x on conflict do nothing;
+  return hid;
+end $$;
+
+-- Teacher: one student's deadline (null = the class deadline) and whether they are excused.
+create or replace function public.teacher_homework_student(_id bigint, _email text, _due timestamptz, _excused boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update homework_students s set due_at = _due, excused = coalesce(_excused, false)
+    from homework h where h.id = s.homework_id and h.id = _id and h.teacher_email = lower(auth.jwt() ->> 'email') and s.email = lower(_email);
+  if not found then raise exception 'Not found'; end if;
+end $$;
+
+-- Teacher: flag the homework on these students' dashboards as a reminder. Returns how many were reminded.
+create or replace function public.teacher_nudge_homework(_id bigint, _emails text[]) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update homework_students s set nudged_at = now()
+    from homework h where h.id = s.homework_id and h.id = _id and h.teacher_email = lower(auth.jwt() ->> 'email')
+     and s.email = any (select lower(x) from unnest(_emails) x) and not s.excused;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+create or replace function public.teacher_delete_homework(_id bigint) returns void
+language sql security definer set search_path = public as $$
+  delete from homework where id = _id and teacher_email = lower(auth.jwt() ->> 'email')
+$$;
+
+-- Student: homework set for them (not excused) that was due in the last 60 days or is still to come, soonest first.
+create or replace function public.my_homework() returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object('id', h.id, 'title', h.title, 'note', h.note, 'items', h.items, 'due', coalesce(s.due_at, h.due_at),
+           'at', h.created_at, 'nudged', s.nudged_at,
+           'teacher', coalesce((select name from school_teachers where email = h.teacher_email), (select name from admins where email = h.teacher_email), 'Your teacher'))
+           order by coalesce(s.due_at, h.due_at)), '[]'::json)
+  from homework_students s join homework h on h.id = s.homework_id
+  where s.email = my_key() and not s.excused and coalesce(s.due_at, h.due_at) > now() - interval '60 days'
+    and (h.school_id is null or h.school_id = (select school_id from profiles where email = my_key()))
+$$;
+
+-- Teacher plans bought before v13 had no student seats. Give them the Teacher plan's student terms (only rows still on 0 seats).
+update public.schools set student_tier = 'free', student_tests = true, seats = 60
+ where kind = 'tutor' and seats = 0 and note like 'Paddle %';

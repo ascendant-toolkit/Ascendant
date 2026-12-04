@@ -97,7 +97,8 @@ async function ensureAccount(email: string, name: string | null): Promise<string
 
 const ALL_COURSES = ["ig-econ", "ig-cs", "a-econ", "a-cs"]; // the platform's four courses; Teacher covers them all, capped at four subjects
 
-// Teacher plan: a one-teacher "tutor" licence (no student seats) plus the teacher login. Renewals extend it, refunds end it.
+// Teacher plan: a one-teacher "tutor" licence plus the teacher login. Students join free with a class code: they take topic
+// tests, assessments and homework, and open lessons through their own plan (student_tier free). Renewals extend it, refunds end it.
 async function fulfilTeacher(txn: any, cust: { email: string; name: string | null }, base: any, priceId: string) {
   const email = cust.email;
   const ends = txn.billing_period?.ends_at ? new Date(txn.billing_period.ends_at).getTime() : Date.now() + 31 * 24 * 3600 * 1000;
@@ -125,7 +126,7 @@ async function fulfilTeacher(txn: any, cust: { email: string; name: string | nul
 
   const sid = `tutor-${email.split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "t"}-${txn.id.slice(-6).toLowerCase()}`;
   const name = cust.name || email.split("@")[0];
-  const { error: se } = await db.from("schools").insert({ id: sid, name, kind: "tutor", products: ALL_COURSES, tier: "full", seats: 0, expires_at: expires, note: `Paddle ${txn.id}` });
+  const { error: se } = await db.from("schools").insert({ id: sid, name, kind: "tutor", products: ALL_COURSES, tier: "full", seats: 60, student_tier: "free", student_tests: true, expires_at: expires, note: `Paddle ${txn.id}` });
   if (se) throw se;
   // Same pattern as new student buyers: gate_signup needs a roster row whose password matches the login being created.
   const tmp = crypto.randomUUID() + crypto.randomUUID();
