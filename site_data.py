@@ -31,6 +31,8 @@ PADDLE = {
         "all":     _P("all"),
         "teacher": _P("teacher"),
     },
+    # Applied automatically when a teacher buys the monthly plan: 50% off the first payment only (code TEACHERHALF).
+    "teacher_first_month": "dsc_01m90375s7kf7sjdkj9jvddcdy",
 }
 
 

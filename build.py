@@ -886,7 +886,8 @@ def build_pricing():
                  "New content and features as they are added"],
                 buy("all", "Go All-Access"))
     teacher = plan("Teacher", price(500, 50), "One teacher, every subject and level.",
-                   ["Full content for up to four subjects, at every level", "Mark schemes, model answers and answer keys for every topic test",
+                   ["Monthly: your first month is half price, $25",
+                    "Full content for up to four subjects, at every level", "Mark schemes, model answers and answer keys for every topic test",
                     "Students join free with a class code to take topic tests and assessments",
                     "Set homework and track each class: who has done it, test scores, what you have taught"],
                    buy("teacher", "Choose Teacher"))
@@ -964,7 +965,7 @@ def build_pricing():
         f'<section class="sec" aria-labelledby="rf"><h2 id="rf">Plans, billing and refunds</h2>'
         f'<div class="faq">{faq_html}</div></section>')
 
-    cfg = json.dumps({"env": PADDLE["env"], "token": PADDLE["token"], "prices": pp}, separators=(",", ":"))
+    cfg = json.dumps({"env": PADDLE["env"], "token": PADDLE["token"], "prices": pp, "teacherDiscount": PADDLE.get("teacher_first_month", "")}, separators=(",", ":"))
     paddle_js = '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>' if live else ""
     script = (paddle_js + "<script>(function(){"
               f"var CFG={cfg},cycle='y';"
@@ -997,6 +998,7 @@ def build_pricing():
               "document.querySelectorAll('.cta-buy').forEach(function(b){b.addEventListener('click',async function(){"
               "var s=document.querySelector('.subj[data-plan='+b.dataset.plan+']'),id=pid(b.dataset.plan,s&&s.value);if(!id)return;"
               "var o={items:[{priceId:id,quantity:1}]};"
+              "if(b.dataset.plan==='teacher'&&cycle==='m'&&CFG.teacherDiscount)o.discountId=CFG.teacherDiscount;"
               "try{var ses=window.Site&&await Site.session();if(ses&&ses.user.email)o.customer={email:ses.user.email};}catch(e){}"
               "Paddle.Checkout.open(o);});});sync();}"
               "})();</script>")
