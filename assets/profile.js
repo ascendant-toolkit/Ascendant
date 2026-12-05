@@ -49,6 +49,7 @@
   // A reset link lands back on the Profile page carrying a recovery token. Catch it before the normal boot
   // so the user sets a new password instead of being bounced to the dashboard.
   let recovering = location.hash.includes("type=recovery");
+  const confirming = location.hash.includes("type=signup");   // arrived from the sign-up confirmation email
   sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; viewRecovery(); } });
 
   // ---------- signed-out view ----------
@@ -63,10 +64,13 @@
           <p class="hint"><strong>Just bought a plan?</strong> First create your account using the link we emailed you.</p>
           <p class="hint">Class students: use the email and password your teacher gave you. If you cannot sign in, ask your teacher.</p>
           <p class="hint"><a href="#" id="forgot">Forgot your password?</a></p>
-          <p class="hint"><strong>No account yet?</strong> Got a class code from your teacher? <a href="${S.base}join/">Join your class</a>. Otherwise <a href="${S.base}pricing/">choose a plan</a>; your account is made when you buy.</p>
         </form>
+        <div class="auth-alt"><p><strong>New here?</strong></p>
+          <p><a class="btn ghost" href="#signup" id="tosignup">Create a free account</a></p>
+          <p class="hint">Got a class code from your teacher? <a href="${S.base}join/">Join your class</a> instead.</p></div>
       </div>`;
     $("#forgot").addEventListener("click", (e) => { e.preventDefault(); viewForgot(); });
+    $("#tosignup").addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", "#signup"); viewSignUp(); });
     $("#f-in").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target, m = $(".msg", f), btn = $("button", f);
@@ -80,6 +84,55 @@
       if (next && next.startsWith(S.base)) { sessionStorage.removeItem("site.next"); location.href = next; return; }
       if (who && !who.is_admin) { location.href = S.base + "dashboard/"; return; }
       boot();
+    });
+  }
+
+  // Free account. free_signup puts them on the roster, then Supabase sign-up emails a confirmation link.
+  function viewSignUp() {
+    root.innerHTML = `
+      <div class="auth-card"><h2>Create a free account</h2>
+        <form id="f-up">
+          <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required></label>
+          <label>Choose a password <span class="hint">(at least 8 characters)</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+          <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+          <button class="btn" type="submit">Create account</button><p class="msg" hidden></p>
+          <p class="hint">Free: open the sample lessons and exam technique samplers, save your progress, and join your teacher's class with a code. Full courses come with a <a href="${S.base}pricing/">plan</a>.</p>
+          <p class="hint">Already have an account? <a href="#" id="tosignin">Sign in</a></p>
+        </form>
+      </div>`;
+    $("#tosignin").addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname); viewSignedOut(); });
+    $("#f-up").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, m = $(".msg", f), btn = $("button", f);
+      if (f.website.value) return;   // filled only by bots
+      const email = f.email.value.trim().toLowerCase(), password = f.password.value;
+      btn.disabled = true; msg(m, "Creating your account…", true);
+      const { error: e1 } = await sb.rpc("free_signup", { _name: f.name.value, _email: email, _password: password });
+      if (e1) { btn.disabled = false; return msg(m, e1.message, false); }
+      const { data, error: e2 } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL(S.base + "profile/", location.href).href } });
+      if (e2) {
+        btn.disabled = false;
+        return msg(m, /rate|limit|too many/i.test(e2.message) ? "Too many attempts. Wait a few minutes and try again." : e2.message, false);
+      }
+      if (data.session) { location.href = S.base + "dashboard/"; return; }
+      viewCheckEmail(email);
+    });
+  }
+
+  function viewCheckEmail(email) {
+    root.innerHTML = `
+      <div class="auth-card"><h2>Check your email</h2>
+        <p>We sent a link to <b>${esc(email)}</b>. Open it to confirm your address and you are signed straight in.</p>
+        <p class="hint">Nothing after a few minutes? Check spam or junk, or send it again.</p>
+        <p><button class="btn ghost" id="resend">Send the link again</button></p><p class="msg" hidden></p>
+        <p class="hint"><a href="#" id="tosignin">Back to sign in</a></p></div>`;
+    $("#tosignin").addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname); viewSignedOut(); });
+    $("#resend").addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: new URL(S.base + "profile/", location.href).href } });
+      msg($(".msg", root), error ? (/rate|limit|too many/i.test(error.message) ? "Too many attempts. Wait a few minutes." : error.message) : "Sent again.", !error);
+      setTimeout(() => { e.target.disabled = false; }, 30000);
     });
   }
 
@@ -815,7 +868,8 @@
   async function boot() {
     if (recovering) return viewRecovery();
     const me = await S.whoami(true);
-    if (!me && !(await S.session())) return viewSignedOut();  // sign-in needs nothing else, so show it straight away
+    if (me && confirming && !me.is_admin && !me.is_teacher) { location.replace(S.base + "dashboard/"); return; }
+    if (!me && !(await S.session())) return location.hash === "#signup" ? viewSignUp() : viewSignedOut();  // sign-in needs nothing else, so show it straight away
     try { catalog = catalog || (await S.catalog()); } catch (e) {
       root.innerHTML = `<div class="placeholder"><h2>Could not load</h2><p>Check your connection and refresh the page.</p></div>`;
       return;

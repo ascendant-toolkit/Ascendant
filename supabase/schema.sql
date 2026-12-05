@@ -80,7 +80,8 @@ alter table public.profiles add column if not exists classes text[] not null def
 alter table public.profiles add column if not exists requested text[] not null default '{}';  -- subjects awaiting approval
 alter table public.profiles add column if not exists school_id text references public.schools (id) on delete set null;  -- v8: seat on a school licence
 alter table public.profiles add column if not exists reset_requested_at timestamptz;  -- a school student asked for a password reset; their teacher (or admin) clears it by resetting the login
-alter table public.profiles add column if not exists school_subjects text[];  -- v10: subjects held via the licence; null = all of the licence's subjects
+alter table public.profiles add column if not exists school_subjects text[];
+alter table public.profiles add column if not exists self_signup boolean not null default false;  -- v15: made their own free account on the sign-up form  -- v10: subjects held via the licence; null = all of the licence's subjects
 
 create table if not exists public.progress (
   email   text not null check (email = lower(email)),
@@ -228,7 +229,9 @@ begin
   end if;
   select * into p from profiles where email = lower(new.email) or email2 = lower(new.email);
   if found and p.password <> '' and new.encrypted_password = crypt(p.password, new.encrypted_password) then
-    update profiles set signed_up_at = coalesce(signed_up_at, now()) where email = p.email;
+    -- v15: a free account's own password is only needed for this check, so it is not kept on the profile.
+    update profiles set signed_up_at = coalesce(signed_up_at, now()),
+                        password = case when coalesce(p.self_signup, false) then '' else password end where email = p.email;
     return new;
   end if;
   raise exception 'Sign-up refused';
@@ -1811,4 +1814,32 @@ begin
   if not is_admin() then raise exception 'Admins only'; end if;
   update profiles set subjects = array_remove(subjects, _product) where email = e and _product = any (subjects);
   delete from entitlements where email = e and product = _product and source = 'manual';
+end $$;
+
+
+-- ========== v15: free accounts from the sign-up form ==========
+-- Anyone can make a free account: free sample lessons, saved progress, and a class code later if they get one.
+-- This puts them on the roster; the page then calls Supabase sign-up, gate_signup lets it through (and drops the
+-- password from the profile), and Supabase emails a confirmation link before they can sign in.
+-- An unconfirmed free account can be claimed again, so nobody can squat an address they do not own.
+create or replace function public.free_signup(_name text, _email text, _password text) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare e text := lower(trim(coalesce(_email, ''))); p profiles;
+begin
+  if length(trim(coalesce(_name, ''))) = 0 then raise exception 'Enter your name'; end if;
+  if e !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Enter a valid email address'; end if;
+  if length(coalesce(_password, '')) < 8 then raise exception 'Choose a password of at least 8 characters'; end if;
+  if exists (select 1 from admins where email = e) or exists (select 1 from teachers where email = e) or exists (select 1 from school_teachers where email = e) then
+    raise exception 'This email already has an account. Sign in, or use Forgot your password.';
+  end if;
+  select * into p from profiles where email = e or email2 = e;
+  if found then
+    if not p.self_signup or p.email <> e or exists (select 1 from auth.users where email = e and email_confirmed_at is not null) then
+      raise exception 'This email already has an account. Sign in, or use Forgot your password.';
+    end if;
+    delete from auth.users where email = e;   -- unconfirmed: start again with the new details
+    update profiles set name = left(trim(_name), 80), password = _password where email = e;
+    return;
+  end if;
+  insert into profiles (email, name, password, self_signup) values (e, left(trim(_name), 80), _password, true);
 end $$;

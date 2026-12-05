@@ -139,8 +139,8 @@
     const resume = mine.length
       ? `<div class="dash-resume-stack">${mine.map(resumeCard).join("")}</div>`
       : `<section class="card block dash-resume" data-accent="teal"><div><p class="kicker">Welcome</p>
-          <h3>No subjects yet</h3><p class="hint">Ask for your subjects on the Profile page.</p></div>
-          <a class="btn" href="${S.profileUrl}">Go to Profile</a></section>`;
+          <h3>You're on the free plan</h3><p class="hint">Try the free lessons, join your class with a code below, or choose a plan for full courses.</p></div>
+          <span><a class="btn ghost" href="${S.base}#samples">Free lessons</a> <a class="btn" href="${S.base}pricing/">See plans</a></span></section>`;
 
     const subjectCards = mine.map((k) => {
       const c = catalog.courses[k], t = c.slugs.length, n = c.slugs.filter((s) => done.has(s)).length;

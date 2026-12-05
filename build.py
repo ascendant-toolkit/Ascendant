@@ -629,7 +629,7 @@ def build_home():
 <h1 id="lp-title">A teaching and learning toolkit: for everyone</h1>
 <p class="lp-sub">Students &middot; Tutors &middot; Teachers &middot; Schools</p>
 <p class="lead">Your syllabus, fully resourced, chapter by chapter: with animated explainers, hands-on activities, exam questions with model answers, marked assessments and progress tracking, all in one place.</p>
-<p class="cta"><a class="btn" id="joinbtn" href="pricing/">Sign up</a><a class="btn ghost" id="sample" href="#samples">Try a free lesson</a><a class="btn ghost" id="signin" href="profile/">Sign in</a></p>
+<p class="cta"><a class="btn" id="joinbtn" href="profile/#signup">Sign up</a><a class="btn ghost" id="sample" href="#samples">Try a free lesson</a><a class="btn ghost" id="signin" href="profile/">Sign in</a></p>
 <ul class="lp-stats"><li><b>{total}</b><span>interactive activities</span></li><li><b>{chapters}</b><span>chapters</span></li><li><b>{len(SYLLABI)}</b><span>Cambridge syllabuses</span></li></ul></div>
 <div class="lp-visual" aria-hidden="false"><div class="lp-pane lp-pane-a"><span class="lp-tag">Economics &middot; Explore</span>{HERO_CHART}<p>Shift the curves and watch the market move.</p></div>
 <div class="lp-pane lp-pane-b"><span class="lp-tag">Computer Science &middot; Watch</span>{HERO_CODE}<p>Step through code and see every value change.</p></div></div></section>
@@ -872,7 +872,7 @@ def build_pricing():
     free = plan("Free", '<p class="price"><span class="amt">$0</span><span class="per">forever</span></p>',
                 "Try the lessons before you pay anything.",
                 [f"{FREE_WORD.capitalize()} full sample lessons, no account needed", "Exam technique samplers for A-Level and IGCSE Economics", "Interactive charts and code walkthroughs", "A free account saves your progress"],
-                f'<a class="btn ghost" href="{join}">Create a free account</a>')
+                f'<a class="btn ghost" href="{join}#signup">Create a free account</a>')
     basic = plan("Basic", price(100, 10), "One subject, the whole syllabus to learn from.",
                  ["Learn, Watch, Explore and Real world in every chapter", "Every animation and interactive tool",
                   "All chapters and levels in that subject", "Learn on any device"], buy("basic", "Choose Basic", True))
