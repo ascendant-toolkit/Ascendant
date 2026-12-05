@@ -763,6 +763,16 @@ create table if not exists public.entitlements (
   primary key (email, product)
 );
 alter table public.entitlements enable row level security;
+-- v14: one row per source, so a gift (manual) and a Paddle payment for the same subject sit side by side. Access takes the
+-- best active row, and a renewal rewrites only the payment row, never a gift.
+do $$ begin
+  if (select array_agg(a.attname::text order by a.attname) from pg_constraint c
+        join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
+       where c.conname = 'entitlements_pkey' and c.conrelid = 'public.entitlements'::regclass) <> array['email', 'product', 'source'] then
+    alter table public.entitlements drop constraint entitlements_pkey;
+    alter table public.entitlements add constraint entitlements_pkey primary key (email, product, source);
+  end if;
+end $$;
 alter table public.entitlements add column if not exists tier text not null default 'full';  -- for tables created before v7
 alter table public.entitlements drop constraint if exists entitlements_tier_check;
 alter table public.entitlements add constraint entitlements_tier_check check (tier in ('free', 'basic', 'full', 'vip'));
@@ -829,7 +839,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   insert into entitlements (email, product, source, plan)
     select new.email, s, 'manual', 'free' from unnest(new.subjects) s
-     where s in (select id from products) on conflict (email, product) do nothing;
+     where s in (select id from products) on conflict (email, product, source) do nothing;
   delete from entitlements
    where email = new.email and source = 'manual' and product = any (array['ig-econ','ig-cs','a-econ','a-cs'])
      and product <> all (new.subjects);
@@ -842,7 +852,7 @@ create trigger sync_subject_entitlements after insert or update of subjects on p
 -- One-off backfill for students who already have subjects.
 insert into public.entitlements (email, product, source, plan)
   select p.email, s, 'manual', 'free' from public.profiles p, unnest(p.subjects) s
-   where s in (select id from public.products) on conflict (email, product) do nothing;
+   where s in (select id from public.products) on conflict (email, product, source) do nothing;
 
 -- Admin: switch the paywall. Refuses to turn it on while any student with subjects has no active entitlement for one of them.
 create or replace function public.admin_set_paywall(on_ boolean) returns void
@@ -881,8 +891,8 @@ begin
   if not exists (select 1 from profiles where email = lower(target)) then raise exception 'No such student'; end if;
   insert into entitlements (email, product, source, plan, tier, org, expires_at, note)
     values (lower(target), _product, case when _plan = 'school' then 'school' else 'payment' end, _plan, _tier, _org, _expires, _note)
-    on conflict (email, product) do update
-      set source = excluded.source, plan = excluded.plan, tier = excluded.tier, org = excluded.org, starts_at = now(), expires_at = excluded.expires_at, note = excluded.note;
+    on conflict (email, product, source) do update
+      set plan = excluded.plan, tier = excluded.tier, org = excluded.org, starts_at = now(), expires_at = excluded.expires_at, note = excluded.note;
 end $$;
 
 create or replace function public.admin_revoke(target text, _product text) returns void
@@ -1772,3 +1782,33 @@ $$;
 -- Teacher plans bought before v13 had no student seats. Give them the Teacher plan's student terms (only rows still on 0 seats).
 update public.schools set student_tier = 'free', student_tests = true, seats = 60
  where kind = 'tutor' and seats = 0 and note like 'Paddle %';
+
+
+-- ========== v14: gifts, managed from the admin Access panel ==========
+-- A gift is a manual entitlement: any subject (or All-Access, product 'school-all') at a tier, optionally until a date.
+-- It never touches Paddle and nobody is charged. Ticked subjects on a profile are gifts too, so the two stay in step.
+create or replace function public.admin_set_gift(_email text, _product text, _tier text, _expires timestamptz default null, _note text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(_email);
+begin
+  if not is_admin() then raise exception 'Admins only'; end if;
+  if not exists (select 1 from profiles where email = e) then raise exception 'No such student'; end if;
+  if not exists (select 1 from products where id = _product) then raise exception 'Unknown product'; end if;
+  if _tier not in ('basic', 'full', 'vip') then raise exception 'Unknown tier'; end if;
+  if _product in ('ig-econ', 'ig-cs', 'a-econ', 'a-cs') then
+    update profiles set subjects = array(select distinct x from unnest(subjects || _product) x order by x) where email = e and not (_product = any (subjects));
+  end if;
+  insert into entitlements (email, product, source, plan, tier, expires_at, note)
+    values (e, _product, 'manual', 'free', _tier, _expires, nullif(trim(coalesce(_note, '')), ''))
+    on conflict (email, product, source) do update
+      set tier = excluded.tier, expires_at = excluded.expires_at, note = excluded.note, starts_at = least(entitlements.starts_at, now());
+end $$;
+
+create or replace function public.admin_remove_gift(_email text, _product text) returns void
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(_email);
+begin
+  if not is_admin() then raise exception 'Admins only'; end if;
+  update profiles set subjects = array_remove(subjects, _product) where email = e and _product = any (subjects);
+  delete from entitlements where email = e and product = _product and source = 'manual';
+end $$;

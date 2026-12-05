@@ -6,7 +6,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const GRACE_MS = 3 * 24 * 3600 * 1000; // covers renewal webhooks arriving a little after the period ends
-const RANK: Record<string, number> = { free: 0, basic: 1, full: 2, vip: 3 };
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -175,16 +174,17 @@ async function fulfil(txn: any) {
   const expires = new Date(ends + GRACE_MS).toISOString();
 
   for (const p of known) {
-    const { data: cur } = await db.from("entitlements").select("*").eq("email", email).eq("product", p.product).maybeSingle();
+    // Only the payment row is touched: a gift (manual row) for the same subject sits beside it and access takes the best.
+    // Select-then-write rather than upsert, so this works whichever primary key the entitlements table has.
+    const { data: cur } = await db.from("entitlements").select("*").eq("email", email).eq("product", p.product).eq("source", "payment").maybeSingle();
     const active = cur && (!cur.expires_at || new Date(cur.expires_at) > new Date());
-    // Never downgrade a manual or school grant of the same or higher tier.
-    if (active && cur.source !== "payment" && RANK[cur.tier] >= RANK[p.tier]) continue;
+    const row = {
+      plan: p.period === "y" ? "annual" : "monthly", tier: p.tier,
+      starts_at: active ? cur.starts_at : new Date().toISOString(), expires_at: expires, note: `Paddle ${txn.id}`,
+    };
     const [{ error }, { error: perr }] = await Promise.all([
-      db.from("entitlements").upsert({
-        email, product: p.product, source: "payment", plan: p.period === "y" ? "annual" : "monthly",
-        tier: p.tier, starts_at: cur?.source === "payment" && active ? cur.starts_at : new Date().toISOString(),
-        expires_at: expires, note: `Paddle ${txn.id}`,
-      }, { onConflict: "email,product" }),
+      cur ? db.from("entitlements").update(row).eq("email", email).eq("product", p.product).eq("source", "payment")
+          : db.from("entitlements").insert({ email, product: p.product, source: "payment", ...row }),
       db.from("payments").upsert({ ...base, email, price_id: p.price_id, product: p.product, tier: p.tier, status: "granted" },
         { onConflict: "txn_id" }),
     ]);

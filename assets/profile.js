@@ -278,7 +278,7 @@
       sb.rpc("admin_attempts"),
       sb.from("schools").select("*").order("name"),
       sb.from("school_teachers").select("*").order("name"),
-      sb.from("entitlements").select("email,product,tier"),
+      sb.from("entitlements").select("*"),
     ]);
     if (error) throw error;
     const byEmail = new Map();
@@ -347,7 +347,7 @@
       const status = p.signed_up_at ? (p.last_seen ? "Active " + fmt(p.last_seen) : "Signed up") : "Not signed up";
       return `<tr data-email="${esc(p.email)}"><td><b>${esc(p.name)}</b>${p.reset_requested_at ? ' <span class="pill soft">Reset requested</span>' : ""}<br><span class="hint">${esc(p.email)}${p.email2 ? `<br>${esc(p.email2)}` : ""}</span></td>
         <td><div class="pills">${pills(mine)}</div></td><td>${esc(status)}</td><td>${pct(n, all.size)}%<br><span class="hint">${n}/${all.size}</span></td>
-        <td class="acts"><button class="mini ok" data-act="view">Progress</button><button class="mini" data-act="edit">Edit</button><button class="mini" data-act="reset">Reset login</button><button class="mini danger" data-act="del">Delete</button></td></tr>`;
+        <td class="acts"><button class="mini ok" data-act="view">Progress</button><button class="mini" data-act="access">Access</button><button class="mini" data-act="edit">Edit</button><button class="mini" data-act="reset">Reset login</button><button class="mini danger" data-act="del">Delete</button></td></tr>`;
     }).join("");
   }
 
@@ -422,6 +422,89 @@
         <p class="hint">A licence, for a school or a private tutor, covers the ticked subjects at one tier for a number of student seats. Its teachers sign in on the Profile page and add their own students, up to the seat limit. Students lose access when the end date passes; their progress is kept.</p>
         <form id="f-school">${licenceFields()}<button class="btn" type="submit">Create licence</button><p class="msg" hidden></p></form></section>
       ${list || '<p class="hint">No schools or tutors yet.</p>'}`;
+  }
+
+  // ---------- Access panel ----------
+  // Paid rows come from Paddle (read only here; a subject swap also changes the Paddle subscription, through the
+  // paddle-admin function). Gifts are manual rows: free, never billed, any subject or All-Access, optionally until a date.
+  // What the student can open is the best active row per subject, plus their school or tutor licence.
+  const PRODUCTS = [...COURSE_KEYS, "school-all"];
+  const productName = (k) => (k === "school-all" ? "All-Access (every subject)" : catalog.courses[k]?.title || k);
+  const RANKS = { free: 0, basic: 1, full: 2, vip: 3 };
+  const activeEnt = (e) => new Date(e.starts_at) <= new Date() && (!e.expires_at || new Date(e.expires_at) > new Date());
+  function accessHtml(state, p) {
+    const ents = state.ents.filter((e) => e.email === p.email);
+    const paid = ents.filter((e) => e.source === "payment"), gifts = ents.filter((e) => e.source === "manual");
+    const sc = p.school_id && state.schools.find((x) => x.id === p.school_id);
+    const best = COURSE_KEYS.map((k) => {
+      const tiers = ents.filter((e) => activeEnt(e) && (e.product === k || e.product === "school-all")).map((e) => ({ t: e.tier, why: e.source === "payment" ? "paid" : "gift" }));
+      if (sc && isLive(sc) && schoolSubs(sc, p).includes(k)) tiers.push({ t: sc.student_tier || sc.tier, why: sc.name });
+      const top = tiers.sort((a, b) => RANKS[b.t] - RANKS[a.t])[0];
+      return top ? `<li><b>${esc(catalog.courses[k].title)}</b>: ${TIER_NAMES[top.t]} <span class="hint">(${esc(top.why)})</span></li>` : "";
+    }).join("");
+    const tierOpts = (v) => ["basic", "full", "vip"].map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${TIER_NAMES[t]}</option>`).join("");
+    const left = PRODUCTS.filter((k) => !gifts.some((g) => g.product === k));
+    return `<div class="row"><h3>Access: ${esc(p.name)}</h3><button class="btn ghost" value="close" formnovalidate>Close</button></div><p class="hint">${esc(p.email)}</p>
+      <section class="card block"><h4 style="margin-top:0">What they can open now</h4>${best ? `<ul class="plain">${best}</ul>` : '<p class="hint">Only the free samples.</p>'}</section>
+      <section class="card block"><h4 style="margin-top:0">Paid through Paddle</h4>
+        ${paid.length ? `<div class="tablewrap"><table class="tbl"><tbody>${paid.map((e) => `<tr data-p="${e.product}"><td><b>${esc(productName(e.product))}</b><br><span class="hint">${TIER_NAMES[e.tier]} · ${esc(e.plan)} · ${activeEnt(e) ? "paid until" : "ended"} ${e.expires_at ? fmt(e.expires_at) : "no end"}</span></td>
+            <td class="acts">${COURSE_KEYS.includes(e.product) && activeEnt(e) ? `<select class="swapto">${COURSE_KEYS.filter((k) => k !== e.product).map((k) => `<option value="${k}">${esc(catalog.courses[k].title)}</option>`).join("")}</select> <button type="button" class="mini" data-swap="${e.product}">Switch subject</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
+          <p class="hint">Switching changes their Paddle subscription to the new subject at the same tier and billing period. No charge and no refund, because every subject costs the same at a given tier. Paid upgrades, cancellations and refunds stay in Paddle.</p>`
+          : '<p class="hint">Not paying for anything.</p>'}</section>
+      <section class="card block"><h4 style="margin-top:0">Gifts</h4><p class="hint">Free access you give: family, a favour, a goodwill upgrade. Nobody is charged and Paddle is not touched. If they also pay for the subject, they get whichever is higher.</p>
+        ${gifts.length ? `<div class="tablewrap"><table class="tbl"><tbody>${gifts.map((e) => `<tr data-g="${e.product}"><td><b>${esc(productName(e.product))}</b>${activeEnt(e) ? "" : ' <span class="pill soft">Ended</span>'}</td>
+            <td><select class="g-tier" aria-label="Tier">${tierOpts(e.tier)}</select></td><td><input type="date" class="g-until" value="${e.expires_at ? dateValue(e.expires_at) : ""}" aria-label="Until (empty = no end)"></td>
+            <td><input class="g-note" value="${esc(e.note || "")}" placeholder="Note" aria-label="Note"></td>
+            <td class="acts"><button type="button" class="mini ok" data-gsave="1">Save</button><button type="button" class="mini danger" data-gdel="1">Remove</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="hint">No gifts.</p>'}
+        ${left.length ? `<div class="fields3" style="margin-top:12px"><label>Give<select id="ng-prod">${left.map((k) => `<option value="${k}">${esc(productName(k))}</option>`).join("")}</select></label>
+          <label>Tier<select id="ng-tier">${tierOpts("full")}</select></label><label>Until <span class="hint">(optional)</span><input type="date" id="ng-until"></label></div>
+        <label>Note <span class="hint">(optional, for you)</span><input id="ng-note" placeholder="e.g. family, or goodwill after a bug"></label>
+        <p><button type="button" class="btn" id="ng-add">Give access</button></p>` : ""}</section>
+      ${sc ? `<section class="card block"><h4 style="margin-top:0">Through ${esc(sc.name)}</h4><p class="hint">${esc(schoolSubs(sc, p).map((k) => catalog.courses[k]?.title || k).join(", "))} at ${TIER_NAMES[sc.student_tier || sc.tier]}${sc.student_tests ? ", plus topic tests and assessments" : ""}, ${isLive(sc) ? (sc.expires_at ? "until " + fmt(sc.expires_at) : "no end date") : "ended"}. Change it in Schools &amp; tutors.</p></section>` : ""}
+      <p class="msg" id="acc-msg" hidden></p>`;
+  }
+  function openAccess(state, p, host) {
+    const dlg2 = $("#dlg2"), f = $("#f-view");
+    const draw = () => { f.innerHTML = accessHtml(state, p); };
+    const say = (t, ok) => msg($("#acc-msg", f), t, ok);
+    const reload = async (note) => { Object.assign(state, await loadAdmin()); draw(); if (note) say(note, true); };
+    draw();
+    if (!dlg2.open) dlg2.showModal();
+    f.onclick = async (ev) => {
+      const b = ev.target.closest("button[type=button]");
+      if (!b) return;
+      if (b.id === "ng-add") {
+        const prod = $("#ng-prod", f).value, until = $("#ng-until", f).value;
+        b.disabled = true;
+        const { error } = await sb.rpc("admin_set_gift", { _email: p.email, _product: prod, _tier: $("#ng-tier", f).value, _expires: until ? endOfDay(until) : null, _note: $("#ng-note", f).value });
+        if (error) { b.disabled = false; return say(error.message, false); }
+        return reload(`Gave ${productName(prod)}.`);
+      }
+      const g = b.closest("[data-g]");
+      if (g && b.dataset.gsave) {
+        const until = $(".g-until", g).value;
+        const { error } = await sb.rpc("admin_set_gift", { _email: p.email, _product: g.dataset.g, _tier: $(".g-tier", g).value, _expires: until ? endOfDay(until) : null, _note: $(".g-note", g).value });
+        return error ? say(error.message, false) : reload("Saved.");
+      }
+      if (g && b.dataset.gdel) {
+        if (!confirm(`Remove the ${productName(g.dataset.g)} gift from ${p.name}? Anything they pay for is not affected.`)) return;
+        const { error } = await sb.rpc("admin_remove_gift", { _email: p.email, _product: g.dataset.g });
+        return error ? say(error.message, false) : reload("Gift removed.");
+      }
+      if (b.dataset.swap) {
+        const from = b.dataset.swap, to = $(".swapto", b.closest("tr")).value;
+        if (!confirm(`Switch ${p.name}'s paid ${productName(from)} to ${productName(to)}?\n\nTheir Paddle subscription changes to ${productName(to)} at the same tier and billing period, with no charge. Access moves straight away.`)) return;
+        b.disabled = true; say("Changing their Paddle subscription…", true);
+        const { data, error } = await sb.functions.invoke("paddle-admin", { body: { action: "swap", email: p.email, from, to } });
+        if (error) {
+          const j = await error.context?.json?.().catch(() => null);
+          b.disabled = false;
+          return say(j?.error || (error.context?.status === 404 ? "The paddle-admin function is not deployed yet." : error.message), false);
+        }
+        return reload(`Switched to ${productName(to)}: ${data.moved}.`);
+      }
+    };
+    dlg2.addEventListener("close", () => renderAdmin(host), { once: true });
   }
 
   async function renderAdmin(host) {
@@ -641,6 +724,7 @@
       const btn = e.target.closest("[data-act]");
       if (!btn) return;
       const email = btn.closest("tr").dataset.email, p = state.people.find((x) => x.email === email);
+      if (btn.dataset.act === "access") return openAccess(state, p, host);
       if (btn.dataset.act === "view") {
         const dlg2 = $("#dlg2"), fv = $("#f-view");
         const draw = () => {
@@ -683,8 +767,7 @@
           <label>Assigned password<input name="password" value="${esc(p.password)}" required minlength="8"></label>
           <p class="hint">Changing the password only affects new logins. Use Reset login to apply it to a student who already has one.</p>
           <p class="hint">Classes</p><div class="chks">${classBoxes(p.classes || [])}</div>
-          <p class="hint">Subjects (a class adds its own subject automatically)</p><div class="chks">${subjectBoxes(p.subjects)}</div>
-          ${tierSelect("tier", state.ents.find((x) => x.email === email)?.tier || "full", "Tier for these subjects")}
+          <p class="hint">Subjects and tiers are on the <b>Access</b> button. A class adds its own subject automatically.</p>
           ${state.schools.length ? `<label>School or tutor<select name="school">${schoolOptions(state, p.school_id || "")}</select></label>
           <p class="hint">A school or tutor licence gives its own subjects at its tier, on top of the ones ticked above.</p>` : ""}
           <p class="hint">To change the main email address, delete the student and add them again. A second email gets its own login with the same password.</p>
@@ -693,15 +776,12 @@
         f.onsubmit = async (ev) => {
           if (ev.submitter?.value !== "save") return;
           const classes = [...f.querySelectorAll("[name=cls]:checked")].map((c) => c.value);
-          const subjects = union([...f.querySelectorAll("[name=subj]:checked")].map((c) => c.value), classSubjects(classes));
+          const subjects = union(p.subjects, classSubjects(classes));
           const e2 = f.elements.email2.value.trim().toLowerCase();
           if (e2 && !EMAIL_RE.test(e2)) return alert("Second email is not valid.");
           const school_id = f.elements.school ? f.elements.school.value || null : p.school_id;
           const { error } = await sb.from("profiles").update({ name: f.elements.name.value.trim(), subjects, classes, school_id, password: f.elements.password.value.trim() }).eq("email", email);
           if (error) return alert(error.message);
-          // Subject changes write entitlement rows (trigger), so set the tier after the profile update.
-          const { error: et } = await sb.from("entitlements").update({ tier: f.elements.tier.value }).eq("email", email).neq("plan", "school");
-          if (et) alert("Saved, but the tier failed: " + et.message);
           if (e2 !== (p.email2 || "")) {
             const { error: e3 } = await sb.rpc("admin_set_email2", { target: email, new_email2: e2 });
             if (e3) alert("Saved, but the second email failed: " + e3.message);
