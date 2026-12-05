@@ -1,11 +1,10 @@
-// My plan: the plans the signed-in user is registered for. What it shows depends on who pays.
+// My plan, shown inside the profile page (Site.renderPlan(host, me)). What it shows depends on who pays.
 //   individual    : their own paid or free plans, payment history and ways to add or upgrade
 //   licence       : a school or tutor teacher sees the licence (subjects, tier, seats, end date); tutors can also pay by card
 //   managed       : a student placed by a school or tutor has no plan to manage (the school or tutor pays), so a short note only
 (function () {
   const S = window.Site, R = window.Roster;
-  const root = document.getElementById("plan-root");
-  if (!root) return;
+  let root;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -18,7 +17,7 @@
   const PAY_STATUS = { granted: "Paid", refunded: "Refunded", needs_setup: "Received, being set up" };
   let catalog;
 
-  if (!S || !S.configured) { root.innerHTML = `<div class="placeholder"><h2>Accounts are not switched on yet</h2></div>`; return; }
+  if (!S) return;
 
   const viewOf = (me) => me.plan_view || (me.is_admin ? "admin" : me.is_school_teacher ? "licence" : me.is_teacher ? "none" : me.school ? "managed" : "individual");
   const courseTitle = (k) => catalog.courses[k]?.title || (k === "school-all" ? "All subjects" : k);
@@ -52,8 +51,7 @@
         <td>${esc(PLAN_NAMES[e.plan] || e.plan)}</td><td>${how}</td>
         <td>${live ? (e.expires_at ? "Active until " + fmt(e.expires_at) : "Active, no end date") : '<span class="no-txt">Ended ' + fmt(e.expires_at) + "</span>"}</td></tr>`;
     };
-    root.innerHTML = `<section class="dash-head"><p class="kicker">My plan</p><h1>${ents.length ? "Your plans" : "You are on the free plan"}</h1>
-        <p class="hint">${esc(me.name)} · ${esc(me.email)}</p></section>
+    root.innerHTML = `<h2 class="plan-h">${ents.length ? "Your plan" : "Your plan: Free"}</h2>
       ${ents.length ? `<section class="card block"><div class="tablewrap"><table class="tbl"><thead><tr><th>Subject</th><th>Level</th><th>Billing</th><th>Source</th><th>Status</th></tr></thead><tbody>${ents.map(row).join("")}</tbody></table></div>
           <p class="hint">Basic opens every lesson. Full adds marked assessments, topic tests and your progress tracker.</p></section>`
         : `<section class="card block"><h3>Free access</h3><p class="hint">You can open the free sample lessons and track your progress. A paid plan unlocks the full syllabus for a subject.</p></section>`}
@@ -84,8 +82,8 @@
       return `<div class="seatrow"><div class="row"><b>${k ? esc(courseTitle(k)) : "Students"}</b><span class="hint">${used} of ${cap} seats</span></div><div class="bar2"><i style="width:${p}%"></i></div></div>`;
     }).join("");
     const left = sc.expires_at ? Math.ceil((new Date(sc.expires_at) - Date.now()) / 864e5) : null;
-    root.innerHTML = `<section class="dash-head"><p class="kicker">${sc.kind === "tutor" ? "Tutor licence" : "School licence"}</p><h1>${esc(sc.name)}</h1>
-        <p class="hint">${active ? '<span class="pill soft">Active</span>' : '<span class="pill soft">Ended</span>'} ${sc.expires_at ? (active ? "Runs until " + fmt(sc.expires_at) + (left <= 60 ? ` (${plural(left, "day")} left)` : "") : "Ended " + fmt(sc.expires_at)) : "No end date"}</p></section>
+    root.innerHTML = `<h2 class="plan-h">${sc.kind === "tutor" ? "Your plan" : "School licence"}</h2>
+        <p class="hint">${active ? '<span class="pill soft">Active</span>' : '<span class="pill soft">Ended</span>'} ${sc.expires_at ? (active ? "Runs until " + fmt(sc.expires_at) + (left <= 60 ? ` (${plural(left, "day")} left)` : "") : "Ended " + fmt(sc.expires_at)) : "No end date"}</p>
       ${active ? "" : `<section class="card block attn"><h3>This licence has ended</h3><p>Your students cannot open lessons until it is renewed. Their progress is kept.</p></section>`}
       <div class="grid two">
         <section class="card block"><h3>What is included</h3>
@@ -102,33 +100,24 @@
 
   function managed(me) {
     const subs = me.subjects.filter((k) => catalog.courses[k]);
-    root.innerHTML = `<section class="dash-head"><p class="kicker">My plan</p><h1>Your access is looked after</h1></section>
+    root.innerHTML = `<h2 class="plan-h">Your plan</h2>
       <section class="card block"><p>${me.school ? `<b>${esc(me.school)}</b> manages your account and pays for your lessons, so there is nothing for you to buy or renew.` : "Your teacher manages your account, so there is nothing for you to buy or renew."}</p>
         <div class="pills">${subs.map((k) => `<a class="pill" data-accent="${catalog.courses[k].accent}" href="${S.base}${catalog.courses[k].url}">${esc(catalog.courses[k].title)}</a>`).join("") || '<span class="hint">No subjects yet.</span>'}</div>
         <p class="hint" style="margin-top:12px">Need a different subject? Ask your teacher.</p></section>`;
   }
 
-  function plain(me, text) {
-    root.innerHTML = `<section class="dash-head"><p class="kicker">My plan</p><h1>${me.is_admin ? "Admin account" : "Teacher account"}</h1></section>
-      <section class="card block"><p>${text}</p><p><a class="btn ghost" href="${S.base}pricing/">See public plans</a></p></section>`;
-  }
-
-  async function boot() {
-    const me = await S.whoami(true);
-    if (!me) {
-      try { sessionStorage.setItem("site.next", location.href); } catch (e) {}
-      root.innerHTML = `<section class="card block"><h3>Sign in to see your plan</h3><p><a class="btn" href="${S.profileUrl}">Sign in</a> <a class="btn ghost" href="${S.base}pricing/">See plans</a></p></section>`;
-      return;
-    }
-    try { catalog = await S.catalog(); } catch (e) { root.innerHTML = `<p class="msg err">Could not load. Check your connection and refresh.</p>`; return; }
+  // host: element to fill. Admins and Ascendant co-teachers have nothing to buy, so nothing is shown.
+  S.renderPlan = async (host, me) => {
+    root = host;
+    if (!root || !me) return;
     const v = viewOf(me);
+    if (v === "admin" || v === "none") return;
     try {
+      catalog = await S.catalog();
       if (v === "licence") await licence(me);
       else if (v === "managed") managed(me);
-      else if (v === "admin") plain(me, "Admin accounts open every subject at every level. There is nothing to buy.");
-      else if (v === "none") plain(me, "Your teacher account is provided by Ascendant and opens every subject. There is nothing to buy.");
       else await individual(me);
     } catch (e) { root.innerHTML = `<p class="msg err">Could not load your plan: ${esc(e.message || String(e))}</p>`; }
-  }
-  boot();
+    if (location.hash === "#plan") root.scrollIntoView();
+  };
 })();

@@ -236,7 +236,7 @@
     const pendHtml = pend.map((k) => `<span class="pill pending" data-accent="${catalog.courses[k].accent}">${esc(catalog.courses[k].title)} · waiting for approval <button class="x" data-cancel="${k}" title="Cancel request">×</button></span>`).join("");
     const managed = me.plan_view === "managed" || (me.plan_view === undefined && me.school);
     const req = !me.is_admin && !me.is_teacher && avail.length
-      ? `<p class="hint subj-more">Need another subject? Ask your teacher${managed ? "." : `, or see <a class="lnk" href="${S.base}plan/">your plan</a>.`}</p>` : "";
+      ? `<p class="hint subj-more">Need another subject? Ask your teacher${managed ? "." : `, or see <a class="lnk" href="#plan">your plan</a> below.`}</p>` : "";
     return `<div class="pills">${pills(me.subjects.filter((k) => catalog.courses[k]))}${pendHtml}</div>${req}`;
   }
 
@@ -257,15 +257,6 @@
         <p><button class="btn ghost" id="signout">Sign out</button></p></section>`;
 
   const courseTitle = (p) => catalog.courses[p]?.title || (p === "school-all" ? "All subjects" : p);
-  function planCard(me) {
-    const seen = new Set();
-    const ents = (me.entitlements || []).filter((e) => { const k = e.product + "|" + e.tier; if (seen.has(k)) return false; seen.add(k); return true; });
-    const body = ents.length
-      ? `<ul class="plain">${ents.map((e) => `<li>${esc(courseTitle(e.product))} · <b>${TIER_NAMES[e.tier] || e.tier}</b>${e.expires_at ? ` <span class="hint">until ${fmt(e.expires_at)}</span>` : ""}</li>`).join("")}</ul>`
-      : `<p class="hint">You have full access while the site is in its launch period.</p>`;
-    return `<section class="card block"><h3>Your plan</h3>${body}<p><a class="lnk" href="${S.base}plan/">Your plans and payment options →</a></p></section>`;
-  }
-
   // ---------- student dashboard ----------
   function viewDashboard(me, done, attempts = []) {
     const mine = me.subjects.filter((k) => catalog.courses[k]);
@@ -300,7 +291,7 @@
     return `
       <section class="idcard"><h1>${esc(me.name)}</h1><p class="email">${esc(me.email)}${me.email2 ? ` · ${esc(me.email2)}` : ""}${me.school ? ` · ${esc(me.school)}` : ""}</p>${subjectPanel(me)}
         <p class="idcard-cta"><a class="btn" href="${S.base}dashboard/">Open your dashboard →</a></p></section><!--split-->
-      ${me.plan_view === "managed" || (me.plan_view === undefined && me.school) ? "" : planCard(me)}
+      <div id="plan-root" class="plan-root"></div>
       ${account}`;
   }
 
@@ -852,16 +843,17 @@
   }
 
   // ---------- school or tutor teacher ----------
-  // Account only. Students, classes and trackers are on the Dashboard (teacher.js); the licence is on My plan.
+  // Account only. Students, classes and trackers are on the Dashboard (teacher.js); the licence is in the plan section below.
   function viewTeacherProfile(me) {
     const sc = me.school, subjects = sc.products.filter((k) => catalog.courses[k]);
     root.innerHTML = `
       <section class="idcard"><h1>${esc(me.name)}</h1><p class="email">${esc(me.email)} · ${esc(sc.name)}</p>
         <div class="pills">${pills(subjects)}</div>
-        <p class="idcard-cta"><a class="btn" href="${S.base}dashboard/">Open your dashboard →</a> <a class="btn ghost" href="${S.base}plan/">Your plan and licence</a></p></section>
-      ${sc.active ? "" : `<section class="card block attn"><h3>This licence has ended</h3><p>Your students can't open lessons until it is renewed. Their progress is kept.</p></section>`}
+        <p class="idcard-cta"><a class="btn" href="${S.base}dashboard/">Open your dashboard →</a></p></section>
+      <div id="plan-root" class="plan-root"></div>
       ${accountCard()}`;
     wireAccount();
+    S.renderPlan?.($("#plan-root"), me);
   }
 
   // ---------- boot ----------
@@ -898,6 +890,7 @@
     } else {
       root.innerHTML = head + body;
       wireAccount();
+      S.renderPlan?.($("#plan-root"), me);
     }
   }
 

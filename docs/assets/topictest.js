@@ -195,7 +195,7 @@
     if (data.locked && staff) {
       root.innerHTML = `<section class="card block"><h3>This subject is not on your licence</h3>
         <p class="hint">Mark schemes are available for the subjects on your active licence at Full tier.</p>
-        <p><a class="btn" href="${S.base}plan/">See your plan</a> <a class="btn ghost" href="${chapterUrl()}">Back to the chapter</a></p></section>`;
+        <p><a class="btn" href="${S.base}profile/#plan">See your plan</a> <a class="btn ghost" href="${chapterUrl()}">Back to the chapter</a></p></section>`;
       return;
     }
     if (staff) { viewStaff(data); return; }

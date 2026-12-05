@@ -91,8 +91,8 @@
       const a = [];
       if (school) {
         const resets = st.students.filter((p) => p.reset_requested_at);
-        if (!R.isLive(sc)) a.push(`<b>Your licence has ended.</b> Students cannot open lessons until it is renewed. Their progress is kept. <a class="lnk" href="${S.base}plan/">See your plan</a>`);
-        else if (sc.student_tier !== "free" && sc.expires_at && new Date(sc.expires_at) - Date.now() < 30 * DAY) a.push(`<b>Your licence ends ${fmt(sc.expires_at)}.</b> <a class="lnk" href="${S.base}plan/">Renewal options</a>`);
+        if (!R.isLive(sc)) a.push(`<b>Your licence has ended.</b> Students cannot open lessons until it is renewed. Their progress is kept. <a class="lnk" href="${S.base}profile/#plan">See your plan</a>`);
+        else if (sc.student_tier !== "free" && sc.expires_at && new Date(sc.expires_at) - Date.now() < 30 * DAY) a.push(`<b>Your licence ends ${fmt(sc.expires_at)}.</b> <a class="lnk" href="${S.base}profile/#plan">Renewal options</a>`);
         if (resets.length) a.push(`<b>${plural(resets.length, "student")}</b> asked for a password reset: ${resets.map((p) => `<a class="lnk" href="#students">${esc(p.name)}</a>`).join(", ")}.`);
         const unsigned = st.students.filter((p) => !p.signed_up_at).length;
         if (unsigned) a.push(`${plural(unsigned, "student")} ${unsigned === 1 ? "has" : "have"} not signed in yet. Their logins are on the Students tab.`);
@@ -116,7 +116,7 @@
       return `<section class="dash-head"><p class="kicker">${admin ? "Teacher dashboard" : tutor ? "Tutor dashboard" : school ? "Teacher dashboard" : "Teaching resources"}</p><h1>${greet()}, ${esc(first)}</h1>
         <p class="hint">${school ? esc(sc.name) + " · " + esc(R.licenceLine(catalog, sc, st.students)) : courseKeys.map((k) => esc(catalog.courses[k].title)).join(" · ")}</p>
         ${admin ? `<p class="hint"><a class="lnk" href="${S.profileUrl}">Admin console: add students, passwords, schools, approvals →</a></p>` : ""}
-        ${school ? `<p class="hint"><a class="lnk" href="${S.base}plan/">Your plan and licence →</a></p>` : ""}</section>
+        ${school ? `<p class="hint"><a class="lnk" href="${S.base}profile/#plan">Your plan and licence →</a></p>` : ""}</section>
         ${alerts()}${tiles}
         ${tabs.length > 1 ? `<div class="tabs dtabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === active ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}`;
     }

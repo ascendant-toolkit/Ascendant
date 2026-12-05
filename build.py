@@ -791,10 +791,10 @@ def build_other_profile():
             + ph("Extra-curricular activities", "Clubs, competitions and projects.") + ph("Side projects", "Things built for fun.") + "</div>")
     write("other/index.html", layout("Other", body, "other/", "other", [("Home", ""), ("Other", None)]))
 
-    body = (head("Profile", "Sign in, or manage your details, subjects and progress.", "Account")
+    body = (head("Profile", "Sign in, or manage your details, subjects and plan.", "Account")
             + '<div id="profile-root"><noscript>This page needs JavaScript.</noscript></div>')
     write("profile/index.html", layout("Profile", body, "profile/", "profile", [("Home", ""), ("Profile", None)],
-                                       auth=True, extra=_scripts("roster", "profile")))
+                                       auth=True, extra=_scripts("roster", "plan", "profile")))
 
 
 def _scripts(*names):
@@ -803,11 +803,10 @@ def _scripts(*names):
 
 
 def build_plan():
-    """My plan at /plan/: the plans the signed-in user holds. plan.js decides what to show by who pays
-    (individual, school or tutor licence, or a student whose school or tutor pays)."""
-    body = ('<div id="plan-root"><noscript>This page needs JavaScript.</noscript><p class="hint">Loading your plan…</p></div>')
-    write("plan/index.html", layout("My plan", body, "plan/", "plan", [("Home", ""), ("My plan", None)],
-                                    auth=True, extra=_scripts("roster", "plan")))
+    """My plan now lives on the profile page (plan.js); /plan/ forwards there for old links and emails."""
+    write("plan/index.html", '<!doctype html><meta charset="utf-8"><title>My plan</title><meta name="robots" content="noindex">'
+          '<script>location.replace("../profile/#plan")</script><meta http-equiv="refresh" content="0; url=../profile/#plan">'
+          '<p>My plan is now on your <a href="../profile/#plan">profile page</a>.</p>')
 
 
 def build_dashboard():
@@ -947,7 +946,7 @@ def build_pricing():
         '<p class="hint">Already had an account with this email? <a href="../profile/">Sign in</a>.</p></div>'
         '<div id="paid-in" hidden><p class="big">Thank you. Your new plan is being added to your account.</p>'
         '<p class="hint">It usually appears within a minute or two. If it does not, email ' + SUPPORT_LINK + '.</p>'
-        '<p><a class="btn" href="../plan/">Go to My plan</a></p></div>'
+        '<p><a class="btn" href="../profile/#plan">Go to My plan</a></p></div>'
         '<form method="dialog"><button class="btn" id="paid-ok">OK, I will check my email</button></form></dialog>'
         f'<div class="plans-wrap">{free}{basic}{full}{allp}</div>'
         '<section class="sec" aria-labelledby="xs"><h2 id="xs">See what Full adds for the exam</h2>'
