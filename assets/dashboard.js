@@ -214,6 +214,7 @@
         return;
       }
       try { sessionStorage.setItem("site.next", location.href); } catch (e) {}
+      location.replace(S.profileUrl);
       root.innerHTML = `<section class="card block"><h3>Sign in to see your dashboard</h3>
         <p>Use the email and password your teacher gave you.</p><p><a class="btn" href="${S.profileUrl}">Sign in</a></p></section>`;
       return;

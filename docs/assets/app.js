@@ -49,7 +49,7 @@
   // Returns {email, name, subjects, requested, is_admin} or null when signed out / not on the roster.
   // Cached briefly so every page load does not wait on the database; pass force to refresh.
   Site.whoami = async (force) => {
-    if (!sb || !(await Site.session())) { sessionStorage.removeItem("site.me"); Site.me = null; return null; }
+    if (!sb || !(await Site.session())) { sessionStorage.removeItem("site.me"); try { localStorage.removeItem("site.name"); } catch (e) {} Site.me = null; return null; }
     if (!force) {
       try {
         const c = JSON.parse(sessionStorage.getItem("site.me") || "null");
@@ -59,6 +59,7 @@
     const { data } = await sb.rpc("whoami");
     Site.me = data || null;
     try { sessionStorage.setItem("site.me", JSON.stringify({ t: Date.now(), me: Site.me })); } catch (e) {}
+    try { if (Site.me && Site.me.name) localStorage.setItem("site.name", Site.me.name); } catch (e) {}
     return Site.me;
   };
 
@@ -320,8 +321,9 @@
   };
   // The "Plans" link in the navbar follows who pays: signed-in individuals and licence holders get "My plan",
   // students placed by a school or tutor, and co-teachers, have no plan to manage so the link goes away.
+  const firstName = (n) => String(n || "").trim().split(/\s+/)[0];
   Site.adaptNav = () => {
-    if (Site.me) document.querySelectorAll("nav.main a.join").forEach((j) => { j.hidden = true; });
+    if (Site.me) document.querySelectorAll("nav.main a.join").forEach((j) => { j.textContent = firstName(Site.me.name) || "Account"; });
     const a = document.querySelector('nav.main a[href$="pricing/"]:not(.join)');
     if (!a || !Site.me || a.classList.contains("on")) return;
     const m = Site.me, v = m.plan_view || (m.is_admin ? "admin" : m.is_school_teacher ? "licence" : m.is_teacher ? "none" : m.school ? "managed" : "individual");

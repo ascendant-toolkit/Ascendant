@@ -44,7 +44,6 @@ NAV = [
     ("a-cs", "A CS", "a-cs/"),
     ("pricing", "Plans", "pricing/"),
     ("dashboard", "Dashboard", "dashboard/"),
-    ("profile", "Profile", "profile/"),
 ]
 
 esc = html.escape
@@ -118,7 +117,8 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
         f'<a href="{root}{href}"{" class=on aria-current=page" if key == active else ""}{f" data-course={key}" if key in COURSES else ""}>{label}</a>'
         for key, label, href in NAV
     )
-    nav += f'<a class="join" href="{root}pricing/">Sign in / up</a>'
+    # The account button: "Sign in" until site.js finds a saved session, then the user's first name. Both go to the profile page.
+    nav += f'<a class="join{" on" if active == "profile" else ""}" href="{root}profile/"{" aria-current=page" if active == "profile" else ""}>Sign in</a>'
     crumb_html = ""
     if crumbs:
         parts = []

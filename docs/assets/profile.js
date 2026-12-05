@@ -63,6 +63,7 @@
           <p class="hint"><strong>Just bought a plan?</strong> First create your account using the link we emailed you.</p>
           <p class="hint">Class students: use the email and password your teacher gave you. If you cannot sign in, ask your teacher.</p>
           <p class="hint"><a href="#" id="forgot">Forgot your password?</a></p>
+          <p class="hint"><strong>No account yet?</strong> Got a class code from your teacher? <a href="${S.base}join/">Join your class</a>. Otherwise <a href="${S.base}pricing/">choose a plan</a>; your account is made when you buy.</p>
         </form>
       </div>`;
     $("#forgot").addEventListener("click", (e) => { e.preventDefault(); viewForgot(); });
@@ -266,7 +267,12 @@
       f.reset();
       msg(m, "Password changed.", true);
     });
-    $("#signout")?.addEventListener("click", async () => { await sb.auth.signOut(); S.me = null; boot(); });
+    $("#signout")?.addEventListener("click", async () => {
+      await sb.auth.signOut(); S.me = null;
+      try { localStorage.removeItem("site.name"); sessionStorage.removeItem("site.me"); } catch (e) {}
+      document.querySelectorAll("nav.main a.join").forEach((j) => { j.textContent = "Sign in"; });
+      boot();
+    });
   }
 
   // ---------- admin console ----------
