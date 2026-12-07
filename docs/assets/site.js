@@ -1,0 +1,46 @@
+const btn = document.querySelector(".menu");
+const nav = document.querySelector("nav.main");
+btn?.addEventListener("click", () => {
+  const open = nav.classList.toggle("open");
+  btn.setAttribute("aria-expanded", open);
+});
+
+// Light/dark toggle. The choice is stored per browser; with nothing stored the system setting applies.
+const themeBtn = document.querySelector(".theme");
+const root = document.documentElement;
+const currentTheme = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function paintTheme() {
+  if (!themeBtn) return;
+  const dark = currentTheme() === "dark";
+  themeBtn.textContent = dark ? "☀" : "☾";
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  themeBtn.title = themeBtn.getAttribute("aria-label");
+}
+themeBtn?.addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try { localStorage.setItem("site.theme", next); } catch (e) {}
+  paintTheme();
+});
+paintTheme();
+
+// Sign-in state for the navbar on every page, without loading Supabase: read the session Supabase saves in localStorage.
+// Signed in: the account button shows the first name. Signed out: Dashboard goes to the sign-in page.
+// app.js corrects the name from the database on pages that load it.
+(function () {
+  const join = document.querySelector("nav.main a.join");
+  if (!join) return;
+  let s = null;
+  try { const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); s = k && JSON.parse(localStorage.getItem(k)); } catch (e) {}
+  const signedIn = !!(s && s.user && (s.refresh_token || (s.expires_at && s.expires_at * 1000 > Date.now())));
+  if (signedIn) {
+    let name = "";
+    try { name = localStorage.getItem("site.name") || ""; } catch (e) {}
+    join.textContent = name.trim().split(/\s+/)[0] || (s.user.email || "").split("@")[0] || "Account";
+    join.title = "Your profile" + (s.user.email ? " · " + s.user.email : "");
+  } else {
+    try { localStorage.removeItem("site.name"); } catch (e) {}
+    const dash = document.querySelector('nav.main a[href$="dashboard/"]');
+    if (dash) dash.href = join.href;
+  }
+})();
