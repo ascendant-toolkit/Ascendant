@@ -9,6 +9,7 @@ learn = '''
   <h2>1 · How national income is determined</h2>
   <p><b>Aggregate expenditure</b> is the total planned spending at each level of national income: <b>AE = C + I + G + (X − M)</b>. If AE is greater than current output, stocks run down, firms produce more and hire more, so output rises. If AE is less than output, stocks build up, firms cut output and jobs, so output falls. Output stops changing where <b>AE = Y</b>, shown on the 45° line (every point on it has expenditure equal to income).</p>
   <div id="pic1" class="card"></div>
+  <p class="note"><b>Where the 80 comes from:</b> here AE = 120 + 0.6Y and full employment income is 500. At an income of 500, planned spending is only 120 + 0.6 × 500 = <b>420</b>, but output would be 500. The shortfall, 500 − 420 = <b>80</b>, is the deflationary gap. Section 5 shows the method step by step.</p>
   <ul>
     <li><b>The AE line slopes up</b> because consumption and imports depend on income. Its slope is the <b>marginal propensity to spend on domestic output</b>, MPC × (1 − mrt) − mpm in an open economy with a government.</li>
     <li><b>Where it cuts the vertical axis</b> is autonomous spending: spending that does not depend on income (autonomous consumption, most investment, government spending, exports).</li>
@@ -55,6 +56,31 @@ learn = '''
     <tr><td><b>Keynesian policy</b></td><td>Raise G, cut taxes, cut interest rates</td><td>Cut G, raise taxes, raise interest rates</td></tr>
     <tr><td><b>Size of change needed</b></td><td>(Y<sub>F</sub> − Y) ÷ k</td><td>(Y − Y<sub>F</sub>) ÷ k</td></tr>
   </table></div>
+
+  <h2>5 · How to calculate a gap</h2>
+  <p>A gap is always measured <b>at full employment income</b> and <b>vertically</b>: how far planned spending is above or below output there. There are two routes, and both give the same answer.</p>
+  <div class="grid2">
+    <div class="card"><h3>Method 1: use the AE line</h3>
+      <ol>
+        <li>Add up the parts of AE, for example C + I.</li>
+        <li>Put <b>Y<sub>F</sub></b> into it (not the equilibrium Y).</li>
+        <li>Gap = AE at Y<sub>F</sub> − Y<sub>F</sub>. Positive means inflationary, negative means deflationary.</li>
+      </ol></div>
+    <div class="card"><h3>Method 2: use the multiplier</h3>
+      <ol>
+        <li>Find equilibrium Y (where AE = Y).</li>
+        <li>Find the difference between Y and Y<sub>F</sub>.</li>
+        <li>Find k, for example 1 ÷ (1 − mpc).</li>
+        <li>Gap = difference in income ÷ k.</li>
+      </ol></div>
+  </div>
+  <h3>Deflationary gap: the diagram in section 1</h3>
+  <p><b>Method 1:</b> AE at 500 = 120 + 0.6 × 500 = 420, and 420 − 500 = −80.<br><b>Method 2:</b> equilibrium Y = 120 ÷ 0.4 = 300, which is 200 below Y<sub>F</sub>. k = 1 ÷ 0.4 = 2.5, and 200 ÷ 2.5 = 80.</p>
+  <h3>Inflationary gap: an exam-style diagram question</h3>
+  <p>A closed economy with no government has C = 100 + 0.8Y and I = 100 (both in $ million). Equilibrium income is $1000 million, but full employment income is $800 million. What is the inflationary gap?</p>
+  <div id="pic2" class="card"></div>
+  <p><b>Method 1:</b> AE = C + I = 200 + 0.8Y. At 800, AE = 200 + 0.8 × 800 = 840. Gap = 840 − 800 = <b>$40 million</b>.<br><b>Method 2:</b> income is 1000 − 800 = 200 above Y<sub>F</sub>. k = 1 ÷ (1 − 0.8) = 5. Gap = 200 ÷ 5 = <b>$40 million</b>.</p>
+  <div class="tip"><b class="h">Wrong answers that look right</b><b>200</b> is the difference in income, not the gap: divide it by k. <b>840</b> is total spending at Y<sub>F</sub>: subtract Y<sub>F</sub>. <b>160</b> is 200 × 0.8, using the mpc where you should divide by the multiplier.</div>
 '''
 
 watch = '''
@@ -95,6 +121,7 @@ rw("An overheating boom", "In a boom a central bank may raise interest rates and
 
 mc_exam = [
   ("In a closed economy with no government there is an equilibrium level of national income of $1000 billion. Households always spend 80% of the income they receive. Full employment occurs when national income is $1200 billion. By how much must aggregate demand initially change to close the deflationary gap? (Oct/Nov 2021 · 33 · Q26, reworded)", ["−$200 billion", "−$40 billion", "+$40 billion", "+$200 billion"], 2, "Multiplier = 1 ÷ (1 − 0.8) = 5. Income must rise by $200bn, so AD must rise by 200 ÷ 5 = $40bn."),
+  ("In a closed economy with no government, C = 40 + 0.75Y and I = 60 ($ million). Full employment income is $300 million. What is the value of the inflationary gap? (Practice, not a past paper question)", ["$25 million", "$100 million", "$325 million", "$400 million"], 0, "AE = 100 + 0.75Y, so AE at 300 is 325. The gap is 325 − 300 = $25 million. Equilibrium is 400, so $100 million is the difference in income before dividing by the multiplier of 4."),
   ("Which would be most likely to close an inflationary gap? (Practice, not a past paper question)", ["A rise in government spending", "A cut in income tax", "A rise in the rate of interest", "An increase in the money supply"], 2, "A higher interest rate lowers consumption and investment, so AE falls. The other options raise AE."),
   ("An economy is in equilibrium where national income is below the full employment level. Which is most likely? (Practice, not a past paper question)", ["Inflationary pressure and labour shortages", "A deflationary gap and unemployment", "A government budget surplus only", "Aggregate expenditure above output"], 1, "Equilibrium below full employment means AE at full employment is too low: a deflationary gap, with spare capacity and unemployment.")
 ]
@@ -155,6 +182,19 @@ function gapDraw(cfg, s) {
   if (s.gap > 0 && Math.abs(gap) > 0.5) { const hi = Math.max(cfg.YF, AEF); o += SV.line(gx(cfg.YF), gy(cfg.YF), gx(cfg.YF), gy(AEF), "c2", { "stroke-width": 8, ...op(s.gap) }) + tag(gx(cfg.YF) - 14, gy(hi) - 16, gap < 0 ? "deflationary gap = " + Lib.fmtN(-gap, 0) : "inflationary gap = " + Lib.fmtN(gap, 0), "t2", s.gap, "end"); }
   return o;
 }
+/* exam-style inflationary gap: C = 100 + 0.8Y, I = 100 */
+function pic2() {
+  const gx = (v) => 70 + 0.4 * v, gy = (v) => 516 - 0.4 * v, mx = 1200;
+  let o = tickSet(gx, gy, 70, 516, mx, mx, 200, true) + axes(70, 516, gx(mx) + 8, 22, "", "Planned expenditure, $m") + SV.text(gx(600), 568, "National income, $m", "sm", { "text-anchor": "middle" });
+  o += SV.line(gx(0), gy(0), gx(mx), gy(mx), "c3") + tag(gx(mx) + 6, gy(mx) + 4, "45°", "t3");
+  o += SV.line(gx(0), gy(200), gx(mx), gy(1160), "c1", { "stroke-width": 3 }) + tag(gx(mx) + 6, gy(1160) + 8, "C + I", "t1");
+  o += SV.line(gx(0), gy(100), gx(mx), gy(1060), "c4", { "stroke-width": 2 }) + tag(gx(mx) + 6, gy(1060) + 12, "C", "t4");
+  o += SV.line(gx(800), 516, gx(800), gy(840), "c3 dash") + tag(gx(800), 550, "YF = 800", "t3", 1, "middle");
+  o += SV.line(gx(1000), 516, gx(1000), gy(1000), "c1 dash") + SV.circle(gx(1000), gy(1000), 5, "dot1") + tag(gx(1000), 550, "Y = 1000", "t1", 1, "middle");
+  o += SV.line(gx(800), gy(800), gx(800), gy(840), "c2", { "stroke-width": 7 }) + tag(gx(800) - 12, gy(840) - 18, "inflationary gap = 840 − 800 = 40", "t2", 1, "end");
+  $("#pic2").innerHTML = `<svg viewBox="0 0 620 580" role="img" aria-label="Keynesian 45 degree diagram: C plus I is 840 at full employment income of 800, an inflationary gap of 40">${o}</svg>`;
+}
+pic2();
 const DCFG = { A0: 120, dA: 80, s: 0.6, YF: 500 }, ICFG = { A0: 200, dA: -40, s: 0.6, YF: 400 };
 $("#pic1").innerHTML = `<svg viewBox="0 0 620 ${GY0 + 66}" role="img" aria-label="Keynesian 45 degree diagram: aggregate expenditure line crossing the 45 degree line at equilibrium income below full employment">${gapDraw(DCFG, { sh: 0, yf: 1, eq: 1, gap: 1 })}</svg>`;
 function gapStepper(el, cfg, label, steps, base) { Lib.stepper(el, { w: 620, h: GY0 + 66, label, base, draw: (s) => gapDraw(cfg, s), tween: 1100, dwell: 5600, steps }); }
@@ -191,6 +231,7 @@ function labGap() {
   let o = tickSet(gx, gy, 70, 330, mx, mx, stp2, true) + axes(70, 330, 400, 25, "", "Expenditure") + SV.text(gx(mx / 2), 388, "National income", "sm", { "text-anchor": "middle" }) + SV.line(gx(0), gy(0), gx(mx), gy(mx), "c3") + tag(gx(mx) - 4, gy(mx) + 14, "45°", "t3", 1, "end") + SV.line(gx(0), gy(A), gx(mx), gy(A + sl * mx), "c1", { "stroke-width": 3 }) + tag(gx(mx) - 4, gy(A + sl * mx) - 6, "AE", "t1", 1, "end");
   o += SV.line(gx(YF), 330, gx(YF), gy(YF), "c3 dash") + tag(gx(YF), 366, "YF = " + YF, "t3", 1, "middle") + SV.line(gx(Y), 330, gx(Y), gy(Y), "c1 dash") + SV.circle(gx(Y), gy(Y), 6, "dot1") + tag(gx(Y), 380, "Y = " + Lib.fmtN(Y, 0), "t1", 1, "middle");
   if (kind !== "none") o += SV.line(gx(YF), gy(YF), gx(YF), gy(AEF), "c2", { "stroke-width": 6 });
+  if (kind !== "none") $("#rv").textContent += ` Working: AE at full employment = ${A} + ${Lib.fmtN(sl, 2)} × ${YF} = ${Lib.fmtN(AEF, 0)}, which is ${Lib.fmtN(Math.abs(gap), 0)} ${gap > 0 ? "above" : "below"} ${YF}.`;
   $("#labA").innerHTML = o;
 }
 Lib.slider($("#g1"), { id: "sa", label: "Autonomous spending ($bn) ", min: 50, max: 200, step: 10, value: 120, fmt: (v) => v, onInput: labGap });
@@ -223,6 +264,8 @@ btnTable("lbBtns", "lbOut", [
   {"q": "Equilibrium national income is $600bn, full employment income is $800bn and the multiplier is 4. By how much must autonomous spending change to reach full employment? Give the answer in $bn.", "a": 50, "unit": "$bn", "tol": 0.01, "hint": "Gap in income ÷ multiplier.", "sol": "(800 − 600) ÷ 4 = <b>$50bn</b> (an increase)."},
   {"q": "In a closed economy with no government, mpc = 0.75. Equilibrium income is $1,200bn and full employment income is $1,000bn. By how much must autonomous spending change? Use a minus sign for a fall.", "a": -50, "unit": "$bn", "tol": 0.01, "hint": "k = 1 ÷ (1 − 0.75) = 4. Income must fall by 200.", "sol": "k = 4. Change in AD = (1,000 − 1,200) ÷ 4 = <b>−$50bn</b> (an inflationary gap)."},
   {"q": "An open economy with a government has mps = 0.1, mrt = 0.1 and mpm = 0.2. Full employment income is $540bn and income is $465bn. By how much must government spending rise to reach full employment? Give the answer in $bn.", "a": 30, "unit": "$bn", "tol": 0.01, "hint": "k = 1 ÷ (mps + mrt + mpm). Income gap is 75.", "sol": "k = 1 ÷ 0.4 = 2.5. Change in G = 75 ÷ 2.5 = <b>$30bn</b>."},
+  {"q": "C = 50 + 0.75Y and I = 150 ($m). Full employment income is $600m. Calculate the size of the inflationary gap.", "a": 50, "unit": "$m", "tol": 0.01, "hint": "Add C and I, put in 600, then compare with 600.", "sol": "AE at 600 = 200 + 0.75 × 600 = 650. Gap = 650 − 600 = <b>$50m</b>."},
+  {"q": "C = 60 + 0.6Y and I = 100 ($m). Full employment income is $500m. Calculate the size of the deflationary gap.", "a": 40, "unit": "$m", "tol": 0.01, "hint": "AE at 500, then take it away from 500.", "sol": "AE at 500 = 160 + 0.6 × 500 = 460. Gap = 500 − 460 = <b>$40m</b>."},
   {"q": "The AE line is AE = 100 + 0.5Y. Calculate equilibrium income.", "a": 200, "unit": "$bn", "tol": 0.01, "hint": "Set Y = 100 + 0.5Y.", "sol": "0.5Y = 100, so Y = <b>200</b>."}
 ]) + MCQ([
   ("The AE line cuts the 45° line at a level of income above the full employment level. What exists?", ["A deflationary gap", "An inflationary gap", "A budget surplus", "A trade deficit only"], 1, "AE at full employment exceeds output, which is an inflationary gap."),
