@@ -1218,7 +1218,11 @@ def lesson_chrome(root, active, crumbs):
             "<script>(function(){var h=document.querySelector('site-chrome'),t=document.getElementById('site-chrome-t');"
             "if(self!==top){h.style.display='none';return}var s=h.attachShadow({mode:'open'});s.appendChild(t.content.cloneNode(true));"
             # hidden until the stylesheet arrives, to avoid a flash of unstyled links
-            "var w=s.querySelector('.wrap'),l=s.querySelector('link');w.style.visibility='hidden';l.onload=l.onerror=function(){w.style.visibility=''}})();</script>")
+            "var w=s.querySelector('.wrap'),l=s.querySelector('link');w.style.visibility='hidden';l.onload=l.onerror=function(){w.style.visibility=''};"
+            # lesson columns differ in width, so line the breadcrumbs up with wherever the title lands
+            "var c=s.querySelector('.trail');function fit(){var e=document.querySelector('h1'),r=e&&e.getBoundingClientRect();if(!r||!r.width)return;"
+            "c.style.maxWidth='none';c.style.paddingLeft=(r.left+scrollX)+'px'}"
+            "new ResizeObserver(fit).observe(document.body);addEventListener('load',fit)})();</script>")
 
 
 SVGFIX = '<script>' + (ROOT / 'tools' / 'artifact-kit' / 'svgfix.js').read_text(encoding='utf-8') + '</script>'
