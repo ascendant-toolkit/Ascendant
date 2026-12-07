@@ -44,3 +44,12 @@ paintTheme();
     if (dash) dash.href = join.href;
   }
 })();
+
+// "/" opens search from any page that has the header button.
+document.addEventListener("keydown", (e) => {
+  const find = document.querySelector("header.site a.find");
+  if (e.key !== "/" || !find || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+  e.preventDefault();
+  const box = document.querySelector(".s-input");
+  if (box) box.focus(); else location.href = find.href;
+});

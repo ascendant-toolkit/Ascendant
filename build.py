@@ -4,6 +4,7 @@ Run: python3 build.py
 GitHub Pages serves the docs/ folder.
 """
 import base64
+import fcntl
 import gzip
 import hashlib
 import hmac
@@ -47,6 +48,7 @@ NAV = [
 ]
 
 esc = html.escape
+SEARCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
 
 
 STAMP = str(int(__import__("time").time()))
@@ -139,6 +141,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 <header class="site">
 <div class="bar">
 <a class="brand" href="{root}"><img class="mark" src="{root}assets/logo.svg" alt="" width="34" height="34"><span>{esc(SITE_TITLE)}</span></a>
+<a class="find{" on" if active == "search" else ""}" href="{root}search/{"?c=" + active if active in COURSES else ""}" aria-label="Search" title="Search (/)">{SEARCH_ICON}</a>
 <button class="theme" type="button" aria-label="Toggle dark mode"></button>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">Menu</button>
 <nav class="main" id="main-nav" aria-label="Main">{nav}</nav>
@@ -1038,6 +1041,51 @@ def build_catalog():
                                                "tests": {k: {"title": v["title"], "marks": v["marks"]} for k, v in TOPIC_TESTS.items()}}, separators=(",", ":")))
 
 
+def search_text(page):
+    """Headings and highlighted key words of a lesson. No body text: search.json is public, lessons are not."""
+    clean = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", x))).strip()
+    page = re.sub(r"<(script|style)\b.*?</\1>", "", page, flags=re.S)
+    heads = [re.sub(r"^\d+\s*·\s*|^Lab \d+\s*·\s*", "", clean(x)) for x in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", page, re.S)]
+    words = [clean(x) for x in re.findall(r'<(?:span|b|strong) class="(?:kw|key)">(.*?)</(?:span|b|strong)>', page, re.S)]
+    uniq = lambda l: list({x.lower(): x for x in l if 2 < len(x) <= 80}.values())
+    return uniq(heads), uniq(words)
+
+
+def build_search():
+    page = (head("Search", "Find lessons, chapters and exam practice across all four courses.")
+            + '<div id="search-root"><form role="search"><input class="s-input" type="search" aria-label="Search the site" placeholder="Search lessons and topics" autocomplete="off" enterkeyhint="search"></form>'
+            + '<div class="s-chips" role="group" aria-label="Subject"><button type="button" data-c="">All</button>'
+            + "".join(f'<button type="button" data-c="{k}">{esc(COURSES[k]["nav"])}</button>' for k, _, _ in NAV if k in COURSES)
+            + '</div><p class="s-status" aria-live="polite"></p><ul class="s-results"></ul><button type="button" class="s-more" hidden>Show more</button>'
+            + '<noscript>Search needs JavaScript.</noscript></div>')
+    write("search/index.html", layout("Search", page, "search/", "search", [("Home", ""), ("Search", None)], extra='<script src="../assets/search.js"></script>'))
+
+    items, found = [], {}
+    for (ckey, key), info in chapter_info.items():
+        if key == "bank":
+            continue
+        ch, c = info["ch"], COURSES[ckey]
+        items.append({"y": "chapter", "t": ch["title"], "k": " · ".join([chapter_label(ch, "Exam preparation")] + [p[0] for p in info["parents"]]),
+                      "d": ch.get("cb", ""), "c": [ckey], "a": c["accent"], "u": info["path"], "w": "", "h": ""})
+    for a in ARTIFACTS:
+        found[a["slug"]] = ([], []) if a.get("gen") else search_text(lesson_page(a))
+    # Headings shared by many lessons ("Top tips") say nothing about any one of them.
+    common = {}
+    for heads, _ in found.values():
+        for x in heads:
+            common[x.lower()] = common.get(x.lower(), 0) + 1
+    for a in ARTIFACTS:
+        ckey, key = a["places"][0]
+        info, c = chapter_info[(ckey, key)], COURSES[ckey]
+        heads, words = found[a["slug"]]
+        items.append({"y": "review" if is_review(a) else "resource", "s": a["slug"], "t": a["title"], "kind": a["kind"],
+                      "k": "" if a.get("gen") else f"{chapter_label(info['ch'], 'Exam preparation')} {info['ch']['title']}",
+                      "d": a.get("desc", ""), "c": list(dict.fromkeys(p[0] for p in a["places"])), "a": c["accent"], "u": f"artifacts/{a['slug']}/",
+                      "f": 1 if a.get("tier") == "free" or a.get("public") else 0,
+                      "w": " | ".join(words), "h": " | ".join(x for x in heads if common[x.lower()] <= 8)})
+    write("assets/search.json", json.dumps({"courses": {k: c["title"] for k, c in COURSES.items()}, "items": items}, ensure_ascii=False, separators=(",", ":")))
+
+
 PILL_CSS = ("<style id=site-pill>.site-pill{position:fixed;right:12px;bottom:12px;opacity:.8;z-index:2147483000;display:flex;gap:2px;"
             "font:600 13px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:rgba(20,24,28,.88);"
             "border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.25)}.site-pill a{color:#fff;text-decoration:none;"
@@ -1181,9 +1229,10 @@ def public_cta(home_href):
 
 
 def inject_pill(text, back_href, back_label, home_href, slug, courses, review=True, crumbs=None, public=False):
+    find = home_href + "search/" + (f"?c={courses[0]}" if len(courses) == 1 else "")
     done_btn = f'<button data-done-slug="{slug}" hidden></button><button data-role-toggle="{slug}" hidden></button><button data-role-delete="{slug}" hidden></button><button data-role-restore="{slug}" hidden></button>'
     pill = (f'{PILL_CSS}<div class="site-pill"><button type="button" class="pill-more" aria-label="Menu" onclick="this.parentNode.classList.toggle(&#39;open&#39;)">☰</button><a href="{back_href}">← {esc(back_label)}</a>'
-            f'<a href="{home_href}">Home</a><button type="button" title="Light / dark" onclick="{THEME_CLICK}">◐</button>{done_btn}</div>'
+            f'<a href="{home_href}">Home</a><a href="{find}">Search</a><button type="button" title="Light / dark" onclick="{THEME_CLICK}">◐</button>{done_btn}</div>'
             f'{auth_scripts(home_href, courses)}{TAB_SCROLL}{PILL_JS}{TOP_RESET}{SVGFIX}' + (public_cta(home_href) if public else ''))
     head = favicon_links(home_href) + THEME_HEAD + GATE_HEAD
     text = text.replace("<head>", "<head>" + head, 1) if "<head>" in text else head + text
@@ -1367,6 +1416,23 @@ def write_paddle_seed():
 
 
 def main():
+    """Build into a spare folder and swap it in at the end, so docs/ is never left half-built for a commit to pick up.
+    The lock makes a second build on this machine wait for the first."""
+    global OUT
+    with open(ROOT / ".build.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        final, OUT = ROOT / "docs", ROOT / ".docs-build"
+        try:
+            build_site()
+            if final.exists():
+                shutil.rmtree(final)
+            OUT.rename(final)
+        finally:
+            shutil.rmtree(OUT, ignore_errors=True)
+            OUT = final
+
+
+def build_site():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
@@ -1388,6 +1454,7 @@ def main():
     build_plan()
     write_paddle_seed()
     build_catalog()
+    build_search()
     build_assessments()
     build_topic_tests()
     build_artifacts()
@@ -1396,7 +1463,7 @@ def main():
                                      + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
     n = sum(1 for _ in OUT.rglob("index.html"))
-    print(f"Built {n} index pages, {len(ARTIFACTS)} artifacts -> {OUT}")
+    print(f"Built {n} index pages, {len(ARTIFACTS)} artifacts")
 
 
 if __name__ == "__main__":
