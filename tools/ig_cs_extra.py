@@ -26,6 +26,8 @@ for _k, _qs in DATA.items():
 # near-repeats of questions the lessons already have
 DROP = ['Explain the difference between validation and verification.', 'Describe two characteristics of a robot.', 'Describe what is meant by artificial intelligence (AI).', 'State one difference between a procedure and a function.', 'State the four stages of the program development life cycle in the correct order.', 'Explain the difference between a variable and a constant.', 'Describe what is meant by sequence in a program.', 'Write pseudocode to input a word and output its first character and its last character.']
 DATA = {k: [q for q in v if q[1] not in DROP] for k, v in DATA.items()}
+for _k, _v in __import__("ig_cs_extra_4").DATA.items():   # gap fillers
+    DATA[_k] = DATA.get(_k, []) + _v
 
 
 def _t(s):
