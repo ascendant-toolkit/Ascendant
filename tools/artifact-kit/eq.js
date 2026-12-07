@@ -220,7 +220,7 @@ Lib.cards($("#fc1"), { cards: [
   ["Proportional tax", "The average tax rate stays the same at all incomes."],
   ["Transfer payment", "A payment such as a benefit with no good or service produced in return."],
   ["Means-tested benefit", "A benefit paid only to people with income or wealth below a set level."],
-  ["Poverty trap", "Little or no gain from earning more because benefits are withdrawn and tax is paid."],
+  ["Poverty trap", "Little or no gain from earning more because benefits are withdrawn and tax is paid."], ["Universal benefit", "A benefit available to everyone in a qualifying group, whatever their income or wealth."], ["Universal basic income", "A regular, unconditional cash payment from the government to everyone."], ["Negative income tax", "Money paid by the government to those earning below an agreed annual threshold."],
 ] });
 
 /* ---------- Past paper MCQ (text) ---------- */

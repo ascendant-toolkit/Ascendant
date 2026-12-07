@@ -77,26 +77,29 @@ Lib.match($("#m1"), { prompt: "Match each word to its meaning.", pairs: [
   ["Means-tested benefit", "A benefit paid only to people below an income or wealth level"],
   ["Universal benefit", "A benefit paid to everyone who qualifies, whatever their income"],
   ["Poverty trap", "Little gain from earning more because benefits are withdrawn and tax is paid"],
+  ["Universal basic income", "A regular, unconditional cash payment to everyone"],
+  ["Negative income tax", "A payment to those earning below an agreed threshold"],
   ["Supply-side policy", "A policy that raises the productive capacity or skills of workers"],
   ["Fiscal policy", "Use of government spending and taxation"],
   ["Equity versus efficiency", "The trade-off between a fairer distribution and incentives"],
-], done: "Seven words for redistribution." });
+], done: "Nine words for redistribution." });
 Lib.calc($("#c1"), { qs: [
   { q: "Benefits are withdrawn at 70 cents per $1 earned and income tax is 30%. What share of an extra $100 earned does the worker keep ($)?", a: 0, hint: "Effective marginal tax rate = 70% + 30%.", sol: "Effective rate 100%, so the worker keeps <b>$0</b>: a poverty trap." },
   { q: "A means-tested benefit is withdrawn at 60 cents for each $1 earned and income tax is 20%. How much of an extra $100 of earnings does the worker keep ($)?", a: 20, sol: "Tax $20 + benefit lost $60 = $80 lost. Worker keeps <b>$20</b>." },
   { q: "A worker is offered a job that adds $200 to monthly earnings. Tax is $40 and benefits fall by $120. What is the net gain ($)?", a: 40, sol: "200 − 40 − 120 = <b>$40</b>." },
   { q: "The effective marginal tax rate in that case is (tax + benefit lost) ÷ extra earnings. What is it (%)?", a: 80, sol: "(40 + 120) ÷ 200 × 100 = <b>80%</b>." },
+  { q: "A negative income tax has a threshold of $20,000 and a 30% rate. How much does a person earning $12,000 receive from the government ($)?", a: 2400, sol: "30% × (20,000 − 12,000) = <b>$2,400</b>." },
 ] });
 Lib.quiz($("#qz1"), { qs: [
   { q: "Which is most likely to reduce income inequality?", opts: ["A more regressive tax system", "A more progressive income tax with transfer payments", "Cuts in education spending", "Higher sales taxes on necessities"], a: 1, why: "Richer households pay more and poorer ones receive more." },
   { q: "A poverty trap exists when:", opts: ["a worker gains little from earning more because benefits are withdrawn", "income tax is zero", "everyone earns the same", "wealth is equally distributed"], a: 0, why: "A very high effective marginal tax rate removes the incentive to work more." },
-  { q: "Which policy is a supply-side way to reduce inequality?", opts: ["a higher top rate of income tax", "free education and training", "a cash benefit for pensioners", "a wealth tax"], a: 1, why: "It raises earning power rather than redistributing existing income." },
+  { q: "Under a negative income tax, a person earning below the threshold:", opts: ["pays a higher rate of tax", "receives a payment from the government", "loses all benefits for each extra $1 earned", "receives the same payment as everyone else"], a: 1, why: "The payment is a share of the gap between their income and the threshold." },  { q: "Which policy is a supply-side way to reduce inequality?", opts: ["a higher top rate of income tax", "free education and training", "a cash benefit for pensioners", "a wealth tax"], a: 1, why: "It raises earning power rather than redistributing existing income." },
   { q: "The poverty trap is most likely when:", opts: ["benefits are universal", "benefits are withdrawn quickly as earnings rise", "income tax is zero", "wages fall"], a: 1, why: "A high withdrawal rate leaves the worker keeping little of any extra earnings." },
 ] });
 Lib.cards($("#fc1"), { cards: [
   ["Transfer payment", "A payment such as a benefit with no good or service produced in return."],
   ["Means-tested benefit", "A benefit paid only to people with income or wealth below a set level."],
-  ["Poverty trap", "Little or no gain from earning more because benefits are withdrawn and tax is paid."],
+  ["Poverty trap", "Little or no gain from earning more because benefits are withdrawn and tax is paid."], ["Universal benefit", "A benefit available to everyone in a qualifying group, whatever their income or wealth."], ["Universal basic income", "A regular, unconditional cash payment from the government to everyone."], ["Negative income tax", "Money paid by the government to those earning below an agreed annual threshold."],
 ] });
 Lib.quiz($("#qz2"), { qs: [
   { q: "[Feb/March 2022 · 32 · Q15] When is a policy of income redistribution from rich people to poor people most appropriate?", opts: ["when control of demand-pull inflation is the priority", "when equality is valued more highly than efficiency", "when monetary reward is the best incentive to risk-taking", "when the rich have higher marginal utility curves than the poor"], a: 1, why: "Redistribution trades some efficiency for equity, so it fits best where equality is valued more. D has the marginal utility argument the wrong way round: the rich have lower marginal utility of income." },

@@ -190,14 +190,17 @@ js = HEAD + S.j_((61, 80), (116, 144)) + '''
   ["Means-tested benefit", "A benefit paid only to people below an income or wealth level"],
   ["Universal benefit", "A benefit paid to everyone who qualifies, whatever their income"],
   ["Poverty trap", "Little gain from earning more because benefits are withdrawn and tax is paid"],
+  ["Universal basic income", "A regular, unconditional cash payment to everyone"],
+  ["Negative income tax", "A payment to those earning below an agreed threshold"],
   ["Supply-side policy", "A policy that raises the productive capacity or skills of workers"],
   ["Fiscal policy", "Use of government spending and taxation"],
   ["Equity versus efficiency", "The trade-off between a fairer distribution and incentives"],
-], done: "Seven words for redistribution." });
+], done: "Nine words for redistribution." });
 ''' + calc(S, (197,), '''  { q: "A means-tested benefit is withdrawn at 60 cents for each $1 earned and income tax is 20%. How much of an extra $100 of earnings does the worker keep ($)?", a: 20, sol: "Tax $20 + benefit lost $60 = $80 lost. Worker keeps <b>$20</b>." },
   { q: "A worker is offered a job that adds $200 to monthly earnings. Tax is $40 and benefits fall by $120. What is the net gain ($)?", a: 40, sol: "200 − 40 − 120 = <b>$40</b>." },
   { q: "The effective marginal tax rate in that case is (tax + benefit lost) ÷ extra earnings. What is it (%)?", a: 80, sol: "(40 + 120) ÷ 200 × 100 = <b>80%</b>." },
-''') + qz(S, (204, 206), '''  { q: "Which policy is a supply-side way to reduce inequality?", opts: ["a higher top rate of income tax", "free education and training", "a cash benefit for pensioners", "a wealth tax"], a: 1, why: "It raises earning power rather than redistributing existing income." },
+  { q: "A negative income tax has a threshold of $20,000 and a 30% rate. How much does a person earning $12,000 receive from the government ($)?", a: 2400, sol: "30% × (20,000 − 12,000) = <b>$2,400</b>." },
+''') + qz(S, (204, 206), '''  { q: "Under a negative income tax, a person earning below the threshold:", opts: ["pays a higher rate of tax", "receives a payment from the government", "loses all benefits for each extra $1 earned", "receives the same payment as everyone else"], a: 1, why: "The payment is a share of the gap between their income and the threshold." },  { q: "Which policy is a supply-side way to reduce inequality?", opts: ["a higher top rate of income tax", "free education and training", "a cash benefit for pensioners", "a wealth tax"], a: 1, why: "It raises earning power rather than redistributing existing income." },
   { q: "The poverty trap is most likely when:", opts: ["benefits are universal", "benefits are withdrawn quickly as earnings rise", "income tax is zero", "wages fall"], a: 1, why: "A high withdrawal rate leaves the worker keeping little of any extra earnings." },
 ''') + cards(S, (221, 222, 223)) + mcq(S, (228, 229, 231, 236), '''  { q: "[Feb/March 2021 · 32 · Q20] The diagram shows Lorenz curves for a developed economy, X (before) and Y (after, closer to the line of equality). Which combination of supply-side policies would shift the Lorenz curve from X to Y? (top rate of income tax, education, national minimum wage)", opts: ["increase, free, increase", "increase, students pay, abolish", "reduce, free, abolish", "reduce, students pay, increase"], a: 0, why: "Moving the curve towards equality needs a higher top tax rate, free education that raises the skills of low earners, and a higher minimum wage." },
 ''')
