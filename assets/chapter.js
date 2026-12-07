@@ -1,4 +1,4 @@
-// Chapter page: Review / Resources tabs. Cards start where site_data.py puts them; admin overrides
+// Chapter page: Review / Resources / Printables tabs. Cards start where site_data.py puts them; admin overrides
 // from the artifact_roles table (and the admin toggle) move them between tabs.
 (function () {
   const tabs = [...document.querySelectorAll(".chtabs button")];
@@ -13,11 +13,12 @@
     try { history.replaceState(null, "", "#" + t); } catch (e) {}
   }
   tabs.forEach((b) => (b.onclick = () => show(b.dataset.t)));
-  const want = location.hash === "#res" ? "res" : location.hash === "#rev" ? "rev" : null;
+  const want = ["rev", "res", "print"].find((t) => location.hash === "#" + t);
   if (want) show(want);
 
   function place(c, role) {
-    const t = role === "review" ? "rev" : role === "hidden" ? "del" : "res", grid = el(t).querySelector(".grid");
+    const other = "print" in c.dataset ? "print" : "res";
+    const t = role === "review" ? "rev" : role === "hidden" ? "del" : other, grid = el(t).querySelector(".grid");
     c.dataset.role = role;
     const after = [...grid.children].find((x) => +x.dataset.ord > +c.dataset.ord);
     grid.insertBefore(c, after || null);
@@ -27,12 +28,14 @@
   }
 
   function refresh() {
-    ["rev", "res", "del"].forEach((t, i) => {
+    tabs.forEach((b) => {
+      const t = b.dataset.t;
       const n = el(t).querySelectorAll(".card.art").length;
-      tabs[i].querySelector("span").textContent = n;
+      b.querySelector("span").textContent = n;
       const m = el(t).querySelector(".emptymsg");
       if (m) m.hidden = n > 0;
-      if (t === "del") tabs[i].hidden = !(n > 0 && window.Site && Site.me && Site.me.is_admin);
+      if (t === "print") b.hidden = !n;
+      if (t === "del") b.hidden = !(n > 0 && window.Site && Site.me && Site.me.is_admin);
     });
     // If the open tab emptied out, switch to the other one.
     const open = panels.find((p) => !p.hidden);

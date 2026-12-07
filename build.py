@@ -337,33 +337,36 @@ def chapter_page(ckey, key):
     arts = by_chapter.get((ckey, key), [])
     label = chapter_label(ch, ch.get("kicker", "Exam preparation"))
     revs = [a for a in arts if is_review(a)]
-    ress = [a for a in arts if not is_review(a)]
+    prints = [a for a in arts if a.get("print") and not is_review(a)]
+    ress = [a for a in arts if not is_review(a) and not a.get("print")]
 
     def cardh(a):
         u = f'{rel_root(info["path"])}artifacts/{a["slug"]}/'
-        return (f'<div class="card art" data-slug="{a["slug"]}" data-role="{"review" if is_review(a) else "resource"}" data-ord="{arts.index(a)}">'
+        return (f'<div class="card art" data-slug="{a["slug"]}" data-role="{"review" if is_review(a) else "resource"}" data-ord="{arts.index(a)}"{" data-print" if a.get("print") else ""}>'
                 f'<span class="tag">{esc(a["kind"])}</span><a class="t" href="{u}">{esc(a["title"])}</a><span class="sub">{esc(a["desc"])}</span>'
                 f'<span class="foot"><a class="go" href="{u}">Open →</a><button class="done" data-done-slug="{a["slug"]}" hidden></button></span>'
                 f'<span class="adm"><button class="mini roletog" data-role-toggle="{a["slug"]}" hidden></button>'
                 f'<button class="mini danger roledel" data-role-delete="{a["slug"]}" hidden></button>'
                 f'<button class="mini restore" data-role-restore="{a["slug"]}" hidden></button></span></div>')
 
-    def panel(lst, review):
-        msg = "No chapter review yet. It is on its way." if review else "No extra resources for this chapter yet."
+    def panel(lst, msg):
         return (f'<div class="placeholder emptymsg"{" hidden" if lst else ""}><p>{msg}</p></div>'
                 f'<div class="grid arts">{"".join(cardh(a) for a in lst)}</div>')
 
-    first = "res" if ress and not revs else "rev"
+    first = "rev" if revs or not (ress or prints) else "res" if ress else "print"
     tt = TOPIC_TESTS.get(info["path"].rstrip("/"))
     ttblock = (f'<section class="card block ttest" data-test="{tt["id"]}"><div class="row"><h2>Topic test</h2><span class="hint">{tt["marks"]} marks</span></div>'
                f'<p class="hint">{tt["mcq_n"]} multiple choice questions and written questions in exam style. Take it when you finish the chapter, as often as you like.</p>'
                f'<p><a class="btn" href="{rel_root(info["path"])}tests/?t={tt["id"]}">Take the topic test</a> <span class="hint ttscore"></span></p></section>') if tt else ""
     body = (ttblock + '<div class="tabs chtabs" role="tablist">'
             f'<button role="tab" data-t="rev" class="{"on" if first == "rev" else ""}">Chapter review (<span>{len(revs)}</span>)</button>'
-            f'<button role="tab" data-t="res" class="{"on" if first == "res" else ""}">Resources (<span>{len(ress)}</span>)</button><button role="tab" data-t="del" hidden>Deleted (<span>0</span>)</button></div>'
-            f'<div class="tabpanel" data-p="rev"{" hidden" if first != "rev" else ""}>{panel(revs, True)}</div>'
+            f'<button role="tab" data-t="res" class="{"on" if first == "res" else ""}">Resources (<span>{len(ress)}</span>)</button>'
+            f'<button role="tab" data-t="print" class="{"on" if first == "print" else ""}"{"" if prints else " hidden"}>Printables (<span>{len(prints)}</span>)</button><button role="tab" data-t="del" hidden>Deleted (<span>0</span>)</button></div>'
+            f'<div class="tabpanel" data-p="rev"{" hidden" if first != "rev" else ""}>{panel(revs, "No chapter review yet. It is on its way.")}</div>'
             f'<div class="tabpanel" data-p="res"{" hidden" if first != "res" else ""}>'
-            f'<p class="hint">Extra activities that deepen understanding or give more support. Shown in {"syllabus" if ch.get("syl") else "coursebook"} order.</p>{panel(ress, False)}</div>'
+            f'<p class="hint">Extra activities that deepen understanding or give more support. Shown in {"syllabus" if ch.get("syl") else "coursebook"} order.</p>{panel(ress, "No extra resources for this chapter yet.")}</div>'
+            f'<div class="tabpanel" data-p="print"{" hidden" if first != "print" else ""}>'
+            f'<p class="hint">Pages to print or save as PDF for revision and the classroom.</p>{panel(prints, "No printables for this chapter yet.")}</div>'
             '<div class="tabpanel" data-p="del" hidden><p class="hint">Deleted: hidden from students and progress. Only you can see this tab.</p><div class="grid arts"></div></div>')
     crumbs = [("Home", ""), (c["title"], f"{ckey}/")] + [(l, h) for l, h in info["parents"]] + [(f"{label}", None)]
     write(info["path"] + "index.html",

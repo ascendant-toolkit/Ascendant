@@ -1,8 +1,6 @@
 """A3 classroom poster for A Level Economics 9.1. Run: python3 tools/posters/poster_9_1.py
-Writes a PDF and PNG preview to Media/Posters/ (git-ignored) and the site download page
+Writes a PDF and PNG preview to Media/Posters/ (git-ignored) and the site print page
 artifacts_src/poster-9-1/. Needs Google Chrome and pdftoppm."""
-import base64
-
 from poster_common import *
 
 header("The Circular Flow of Income", "A Level Economics 9708  ·  Syllabus 9.1  ·  the key ideas on one wall")
@@ -127,28 +125,6 @@ text(594, 1644, "ART = T ÷ Y    MRT = ΔT ÷ ΔY    ·    MPW = MPS + MRT + MPM
 
 pdf, art = render("9.1 Circular Flow poster A3", "Poster of the key ideas in 9.1")
 
-# the site copy: one self-contained file, because locked lessons only bundle text files
-css = (ROOT / "tools" / "artifact-kit" / "lib.css").read_text()
-data = base64.b64encode(pdf.read_bytes()).decode()
-preview = base64.b64encode(art.encode()).decode()   # as an image, so lesson CSS cannot restyle it
-site = ROOT / "artifacts_src" / "poster-9-1"
-site.mkdir(parents=True, exist_ok=True)
-(site / "index.html").write_text(f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>9.1 Classroom Poster</title>
-<style>{css}
-.dl{{display:inline-block;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}}
-.poster{{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:16px}}</style></head>
-<body>
-<div class="wrap">
-<header class="top">
-  <div class="eyebrow">A Level Economics · 9708 · Syllabus 9.1 · Poster</div>
-  <h1>9.1 Classroom Poster</h1>
-  <p class="lead">The key ideas of the circular flow of income on one A3 sheet. It stays sharp if printed at A2.</p>
-</header>
-<p><a class="dl" download="ascendant-9.1-circular-flow-poster-A3.pdf" href="data:application/pdf;base64,{data}">Download the PDF</a></p>
-<img class="poster" alt="Poster of the key ideas in 9.1" src="data:image/svg+xml;base64,{preview}">
-</div>
-</body></html>
-""")
+site_page("poster-9-1", "9.1 Classroom Poster", "A Level Economics · 9708 · Syllabus 9.1 · Poster",
+          "The key ideas of the circular flow of income on one A3 sheet. It stays sharp if printed at A2.", art)
 print(pdf)

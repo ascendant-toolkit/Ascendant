@@ -1,5 +1,5 @@
 """Shared A3 poster drawing and rendering. Needs Google Chrome and pdftoppm."""
-import pathlib, subprocess, tempfile
+import base64, pathlib, subprocess, tempfile
 from html import escape
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -82,3 +82,38 @@ def render(name, label):
         subprocess.run([CHROME, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True)
     subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", str(pdf), str(pdf.with_suffix(""))], check=True)
     return pdf, art
+
+
+def site_page(slug, title, eyebrow, lead, art):
+    """Writes artifacts_src/<slug>/: the poster with a Print button, no PDF stored."""
+    css = (ROOT / "tools" / "artifact-kit" / "lib.css").read_text()
+    # as an image, so lesson CSS cannot restyle the drawing; it still prints as vectors
+    preview = base64.b64encode(art.encode()).decode()
+    site = ROOT / "artifacts_src" / slug
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "index.html").write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<style>{css}
+.poster{{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:16px}}
+@page{{size:A3;margin:0}}
+@media print{{
+  html,body{{margin:0;padding:0;background:#fff}}
+  body>:not(.wrap),.wrap>:not(.poster){{display:none!important}}
+  .wrap{{max-width:none;margin:0;padding:0}}
+  /* fits whatever paper is chosen, always on one sheet */
+  .poster{{width:100%;height:99.5vh;object-fit:contain;border:0;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+}}</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">{eyebrow}</div>
+  <h1>{title}</h1>
+  <p class="lead">{lead}</p>
+</header>
+<p><button type="button" class="b pri" onclick="window.print()">Print or save as PDF</button></p>
+<p class="note">In the print window choose A3 paper, or "Save as PDF" to keep a copy. A computer works best.</p>
+<img class="poster" alt="{title}" src="data:image/svg+xml;base64,{preview}">
+</div>
+</body></html>
+""")
