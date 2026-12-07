@@ -40,7 +40,28 @@ Lib.stepper($("#stS"), { w: 780, h: 370, label: "A per unit subsidy shifting sup
   { cap: "<b>The cost to the government</b> is $20 × 50 = <b>$1000</b>, paid by taxpayers. For a good with a positive externality, the extra output moves the market towards the social optimum.", s: { d: 1, s: 1, eq: 0.6, sub: 1, res: 1 } },
 ] });
 
-/* permits (Watch 3) */
+/* market for permits (Watch 3): vertical supply at the cap */
+const PX = (q) => 70 + q * 6.6, PY = (p) => 330 - p * 2.6;
+function mktDraw(s) {
+  const txt = (x, y, v, c, o, a = "middle") => SV.text(x, y, v, c, { "text-anchor": a, ...halo, ...op(o) });
+  const dem = (a, cls, name, o, dash) => { const lo = Math.min(a - 10, 95); return SV.line(PX(a - 100), PY(100), PX(lo), PY(a - lo), cls, { ...op(o), ...(dash ? { "stroke-dasharray": "6 5" } : {}) }) + txt(PX(lo) + 6, PY(a - lo) + 4, name, "lbl bd t1", o, "start"); };
+  const sup = (q, name, o, dash) => SV.line(PX(q), 330, PX(q), PY(110), "c2", { ...op(o), ...(dash ? { "stroke-dasharray": "6 5" } : {}) }) + txt(PX(q), PY(110) - 8, name, "lbl bd t2", o);
+  const eq = (q, p, o) => SV.line(70, PY(p), PX(q), PY(p), "gr", op(o)) + SV.circle(PX(q), PY(p), 6, "dot3", op(o)) + txt(62, PY(p) + 4, "$" + p, "sm bd", o, "end");
+  let o = SV.line(70, 330, 750, 330) + SV.line(70, 330, 70, 20) + SV.text(750, 366, "Quantity of permits (million tonnes)", "sm", { "text-anchor": "end" }) + SV.text(76, 24, "Price of a permit ($)", "sm");
+  if (s.s > 0) o += sup(60, "S1", s.s) + txt(PX(60), 348, "60", "lbl bd", s.s);
+  if (s.d > 0) o += dem(100, "c1", "D1", s.d) + eq(60, 40, s.e1);
+  if (s.d2 > 0) o += dem(120, "c1", "D2", s.d2, true) + eq(60, 60, s.d2);
+  if (s.cap > 0) o += sup(40, "S2", s.cap, true) + txt(PX(40), 348, "40", "lbl bd", s.cap) + eq(40, 80, s.cap);
+  return o;
+}
+Lib.stepper($("#stM"), { w: 780, h: 375, label: "The market for tradable permits with perfectly inelastic supply, a rise in demand and a lower cap", base: { s: 0, d: 0, e1: 0, d2: 0, cap: 0 }, draw: mktDraw, tween: 800, dwell: 5600, steps: [
+  { cap: "<b>Supply is fixed by the cap.</b> The government issues permits for 60 million tonnes. A higher price cannot create more, so supply is <b>perfectly inelastic</b> (vertical).", s: { s: 1 } },
+  { cap: "<b>Demand from firms</b> slopes down: when permits are dear, more firms cut pollution instead of buying. The price settles at <b>$40</b>.", s: { s: 1, d: 1, e1: 1 } },
+  { cap: "<b>Demand rises</b>, for example in a boom. The price rises to <b>$60</b>, but pollution stays at 60 million tonnes because the cap has not changed.", s: { s: 1, d: 1, e1: 0.4, d2: 1 } },
+  { cap: "<b>A tighter cap.</b> Supply shifts left to 40 million tonnes. Pollution falls and the price rises to <b>$80</b>, giving a stronger incentive to invest in cleaner methods.", s: { s: 1, d: 1, e1: 0.4, d2: 1, cap: 1 } },
+] });
+
+/* permits (Watch 4) */
 function permDraw(s) {
   const base = 250, H = (v) => v * 4;
   let o = SV.line(60, base, 740, base) + SV.text(62, 24, "Cost ($)", "sm");

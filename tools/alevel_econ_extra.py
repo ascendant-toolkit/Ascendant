@@ -22,11 +22,11 @@ def _short(entry):
     return (cmd, marks, q, plan, [[(seg[0], seg[2:]) for seg in para.split(" || ")] for para in paras])
 
 
-for _n in range(1, 6):
+for _n in range(1, 7):
     try:
         for _k, _v in __import__(f"alevel_econ_s{_n}").DATA.items():
-            if _k in DATA:
-                DATA[_k] = DATA[_k] + [_short(e) for e in _v]
+            if _k in DATA or _n == 6:   # batch 6 also covers pages with no earlier extras
+                DATA[_k] = DATA.get(_k, []) + [_short(e) for e in _v]
     except ModuleNotFoundError:
         pass
 
