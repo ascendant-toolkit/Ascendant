@@ -1703,7 +1703,7 @@ ARTIFACTS += [
 ]
 
 # Classroom posters made with the poster template (tools/posters/unit_*.py). 9.1's two are entered by hand above.
-AE_POSTERS = ("1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "2.4", "2.5", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "5.1", "5.2", "5.3", "5.4", "6.1", "6.2", "6.3", "6.4", "6.5", "7.1", "7.2", "7.3", "7.4")
+AE_POSTERS = ("1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "2.4", "2.5", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "5.1", "5.2", "5.3", "5.4", "6.1", "6.2", "6.3", "6.4", "6.5", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8")
 ARTIFACTS += [
     {"src": f"ae-poster-{c['label'].replace('.', '-')}", "title": f"{c['label']} Classroom Poster", "kind": "Printable", "print": True,
      "at": f"{c['label']}.0", "desc": f"{c['label']} · The key ideas of {c['title'][0].lower() + c['title'][1:]} on one poster, to print at A4 or A3 or save as PDF.",
@@ -1711,6 +1711,14 @@ ARTIFACTS += [
     for level, chapters in (("as", A_ECON_AS), ("a-level", A_ECON_A2))
     for c in chapters if c.get("syl") and c["label"] in AE_POSTERS
 ]
+
+# 7.6 is too big for one sheet: name the generated poster as the first half and add the second.
+_p76 = next(a for a in ARTIFACTS if a["src"] == "ae-poster-7-6")
+_p76.update(title="7.6 Classroom Poster 1: Perfect Competition and Monopoly",
+            desc="7.6 · Market structures, barriers to entry, perfect competition and monopoly on one poster, to print at A4 or A3 or save as PDF.")
+ARTIFACTS.insert(ARTIFACTS.index(_p76) + 1, dict(
+    _p76, src="ae-poster-7-6b", title="7.6 Classroom Poster 2: Monopolistic Competition and Oligopoly",
+    desc="7.6 · Monopolistic competition, oligopoly, natural monopoly and contestable markets on one poster, to print at A4 or A3 or save as PDF."))
 
 # Old textbook-numbered chapter paths for A-Level Economics -> syllabus-numbered paths. build.py writes a redirect page at each old path.
 A_ECON_MOVED = {

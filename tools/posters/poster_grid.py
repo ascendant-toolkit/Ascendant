@@ -135,8 +135,9 @@ def table(head, rows, colour, first=0.24, size=18):
     return block
 
 
-def poster(slug, num, title, lead, rows, exam):
-    """rows: [(height weight, [panel, ...])]. exam: three short lines for the footer bar."""
+def poster(slug, num, title, lead, rows, exam, part=0):
+    """rows: [(height weight, [panel, ...])]. exam: three short lines for the footer bar.
+    part: 1 or 2 where a section needs two posters."""
     svg.clear()
     header(title, f"A Level Economics 9708  ·  Syllabus {num}  ·  the key ideas on one wall",
            min(52, int(860 / (len(title) * 0.56))))  # long titles shrink to clear the logo
@@ -176,6 +177,7 @@ def poster(slug, num, title, lead, rows, exam):
     text(594, 1608, "In the exam", 20, "#34d37a", True, "middle")
     for i, s in enumerate(exam):
         text(594, 1632 + i * 22, s, 18, "#fff", anchor="middle")
-    pdf, art = render(f"{num} poster A3", f"Poster of the key ideas in {num}")
-    site_page(slug, f"{num} Classroom Poster", f"A Level Economics · 9708 · Syllabus {num} · Poster", lead, art)
+    of = f" ({part} of 2)" if part else ""
+    pdf, art = render(f"{num} poster{of} A3", f"Poster of the key ideas in {num}{of}")
+    site_page(slug, f"{num} Classroom Poster{of}", f"A Level Economics · 9708 · Syllabus {num} · Poster", lead, art)
     return problems
