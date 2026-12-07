@@ -1310,7 +1310,7 @@ ARTIFACTS = [
      "desc": "9.1 · Every calculation in the circular flow of income chapter, grouped on one printable page with worked examples.",
      "places": [("a-econ", "a-level/s9-1")]},
     {"src": "formula-poster-9-1", "title": "9.1 Formula Poster", "kind": "Printable", "print": True, "at": "9.1.0",
-     "desc": "9.1 · The formula sheet as an A3 classroom poster, to print or save as PDF.",
+     "desc": "9.1 · The formula sheet as a classroom poster, to print at A4 or A3 or save as PDF.",
      "places": [("a-econ", "a-level/s9-1")]},
     {"src": "keynesian-45-degree-diagram", "title": "The Keynesian 45° Diagram Explained", "kind": "Interactive", "at": "9.1.0",
      "desc": "9.1 · A step-by-step explainer of the 45° diagram: the axes, the 45° line, building the AE line, equilibrium, shifts and the multiplier, saving and injections, and the gaps, with animations, a build-your-own lab and exam questions.",

@@ -81,5 +81,5 @@ text(594, 1652, "Check: marginal not average?  Every leakage included?  Working 
 pdf, art = render("9.1 Formula Sheet poster A3", "Poster of the 9.1 formulae")
 
 site_page("formula-poster-9-1", "9.1 Formula Poster", "A Level Economics · 9708 · Syllabus 9.1 · Poster",
-          "Every calculation in the circular flow of income on one A3 sheet. It stays sharp if printed at A2.", art)
+          "Every calculation in the circular flow of income on one sheet, for A4 or A3. It also stays sharp at A2.", art)
 print(pdf)
