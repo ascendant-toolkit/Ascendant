@@ -1702,6 +1702,15 @@ ARTIFACTS += [
     for c in chapters if c.get("syl") and c["label"] != "9.1"  # 9.1 has its own entry above
 ]
 
+# Classroom posters made with the poster template (tools/posters/unit_*.py). 9.1's two are entered by hand above.
+AE_POSTERS = ("1.1", "1.2", "1.3", "1.4", "1.5", "1.6")
+ARTIFACTS += [
+    {"src": f"ae-poster-{c['label'].replace('.', '-')}", "title": f"{c['label']} Classroom Poster", "kind": "Printable", "print": True,
+     "at": f"{c['label']}.0", "desc": f"{c['label']} · The key ideas of {c['title'][0].lower() + c['title'][1:]} on one poster, to print at A4 or A3 or save as PDF.",
+     "places": [("a-econ", f"as/{c['id']}")]}
+    for c in A_ECON_AS if c.get("syl") and c["label"] in AE_POSTERS
+]
+
 # Old textbook-numbered chapter paths for A-Level Economics -> syllabus-numbered paths. build.py writes a redirect page at each old path.
 A_ECON_MOVED = {
     "as/ch-01": "as/s1-1",

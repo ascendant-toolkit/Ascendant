@@ -59,9 +59,9 @@ def axes(ox, oy, w, h, xl, yl, below=0):
     text(ox + 6, oy - h - 6, yl, 14, MUTED)
 
 
-def header(title, sub):
+def header(title, sub, size=52):
     rect(0, 0, 1188, 150, INK, rx=0)
-    text(40, 74, title, 52, "#fff", True, serif=True)
+    text(40, 74, title, size, "#fff", True, serif=True)
     text(40, 116, sub, 22, "#cddceb")
     text(1148, 74, "Ascendant", 34, "#34d37a", True, "end", True)
     text(1148, 112, "ascendant.academy", 20, "#fff", anchor="end")
