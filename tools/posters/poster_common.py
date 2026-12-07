@@ -111,9 +111,16 @@ def site_page(slug, title, eyebrow, lead, art):
   <h1>{title}</h1>
   <p class="lead">{lead}</p>
 </header>
-<p><button type="button" class="b pri" onclick="window.print()">Print or save as PDF</button></p>
-<p class="note">In the print window choose A3 paper, or "Save as PDF" to keep a copy. A computer works best.</p>
+<style id="paper">@page{{size:A3}}</style>
+<p class="row"><button type="button" class="b pri" data-size="A4">Print A4</button> <button type="button" class="b pri" data-size="A3">Print A3</button></p>
+<p class="note">A4 suits a student's folder, A3 the classroom wall. Check the paper size matches in the print window, or choose "Save as PDF" to keep a copy. A computer works best.</p>
 <img class="poster" alt="{title}" src="data:image/svg+xml;base64,{preview}">
 </div>
+<script>
+document.querySelectorAll("[data-size]").forEach(b => b.onclick = () => {{
+  document.getElementById("paper").textContent = "@page{{size:" + b.dataset.size + "}}";
+  window.print();
+}});
+</script>
 </body></html>
 """)

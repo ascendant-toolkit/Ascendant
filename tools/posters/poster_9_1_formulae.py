@@ -1,5 +1,6 @@
 """A3 classroom version of the 9.1 formula sheet. Run: python3 tools/posters/poster_9_1_formulae.py
-Writes a PDF and PNG to Media/Posters/ (git-ignored). Keep in step with tools/artifact-kit/fs91.body.html."""
+Writes a PDF and PNG to Media/Posters/ (git-ignored) and the site print page
+artifacts_src/formula-poster-9-1/. Keep in step with tools/artifact-kit/fs91.body.html."""
 from poster_common import *
 
 
@@ -77,4 +78,8 @@ stack(624, 1463, 520, ("Spending change = (Yf − Ye) ÷ k", "Ye below Yf: defla
 rect(24, 1624, 1140, 42, INK, rx=8)
 text(594, 1652, "Check: marginal not average?  Every leakage included?  Working shown?  Units given?", 19, "#fff", True, "middle")
 
-print(render("9.1 Formula Sheet poster A3", "Poster of the 9.1 formulae")[0])
+pdf, art = render("9.1 Formula Sheet poster A3", "Poster of the 9.1 formulae")
+
+site_page("formula-poster-9-1", "9.1 Formula Poster", "A Level Economics · 9708 · Syllabus 9.1 · Poster",
+          "Every calculation in the circular flow of income on one A3 sheet. It stays sharp if printed at A2.", art)
+print(pdf)

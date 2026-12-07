@@ -126,5 +126,5 @@ text(594, 1644, "ART = T ÷ Y    MRT = ΔT ÷ ΔY    ·    MPW = MPS + MRT + MPM
 pdf, art = render("9.1 Circular Flow poster A3", "Poster of the key ideas in 9.1")
 
 site_page("poster-9-1", "9.1 Classroom Poster", "A Level Economics · 9708 · Syllabus 9.1 · Poster",
-          "The key ideas of the circular flow of income on one A3 sheet. It stays sharp if printed at A2.", art)
+          "The key ideas of the circular flow of income on one sheet, for A4 or A3. It also stays sharp at A2.", art)
 print(pdf)
