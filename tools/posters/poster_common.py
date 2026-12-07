@@ -43,7 +43,8 @@ def arrow(x1, y1, x2, y2, c=INK, w=4):
 def panel(x, y, w, h, title, ref, colour):
     rect(x, y, w, h, "#fff", LINE)
     rect(x, y, w, 8, colour, rx=4)
-    text(x + 20, y + 46, title, 28, INK, True, serif=True)
+    room = w - 52 - len(ref) * 8.6  # long titles shrink to clear the syllabus reference
+    text(x + 20, y + 46, title, min(28, room / (len(title) * 0.54)), INK, True, serif=True)
     text(x + w - 20, y + 44, ref, 15, colour, True, "end")
 
 
