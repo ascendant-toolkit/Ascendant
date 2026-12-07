@@ -2,29 +2,35 @@
 /* ---------- 40.2: supply of labour and wage differentials ---------- */
 const HALO = "paint-order:stroke;stroke:var(--surface);stroke-width:4px";
 const hrs = (w) => 10 + 2 * w - 0.05 * w * w;                 // hours per week at hourly wage w (illustrative)
-const HX = (w) => 70 + w * 16, HY = (h) => 300 - h * 7;
-function supAxes() { return SV.line(70, 300, 720, 300) + SV.line(70, 300, 70, 20) + SV.text(720, 330, "Hourly wage ($)", "sm", { "text-anchor": "end" }) + SV.text(76, 24, "Hours supplied per week", "sm"); }
-function curvePts(a, b) { const p = []; for (let w = a; w <= b + 0.01; w += 1) p.push([HX(w), HY(hrs(w))]); return p; }
-$("#pic1").innerHTML = `<svg viewBox="0 0 760 350" role="img" aria-label="Backward bending supply curve of labour: hours supplied rise with the wage then fall">${supAxes()}
-  ${SV.path(Lib.ptsPath(curvePts(0, 20)), "c3", { "stroke-width": 4 })}${SV.path(Lib.ptsPath(curvePts(20, 40)), "c2", { "stroke-width": 4 })}
-  ${SV.circle(HX(20), HY(hrs(20)), 6, "dot1")}${SV.line(HX(20), HY(hrs(20)), HX(20), 300, "gr")}
-  ${SV.text(HX(8), HY(hrs(8)) - 22, "substitution effect dominates", "lbl bd t3", { "text-anchor": "middle", style: HALO })}${SV.text(HX(33), HY(hrs(33)) - 26, "income effect dominates", "lbl bd t2", { "text-anchor": "middle", style: HALO })}
-  ${SV.text(HX(20), 320, "20", "lbl bd", { "text-anchor": "middle" })}</svg>`;
+/* wage on the vertical axis, hours on the horizontal: the curve bends back at X */
+const HX = (h) => 100 + h * 14, HY = (w) => 300 - w * 6.8;
+const halo = (x, y, v, cls, anchor, extra) => SV.text(x, y, v, cls, { "text-anchor": anchor || "start", style: HALO, ...(extra || {}) });
+function supAxes() {
+  return SV.line(100, 300, 740, 300) + SV.line(100, 300, 100, 20) + SV.text(420, 340, "Number of hours supplied per week", "sm", { "text-anchor": "middle" }) + SV.text(106, 22, "Wage rate ($ per hour)", "sm") +
+    [["Low", 6], ["Middle", 20], ["High", 36]].map(([l, w]) => SV.text(92, HY(w) + 4, l, "lbl bd", { "text-anchor": "end" })).join("") + SV.text(92, 314, "0", "lbl", { "text-anchor": "end" });
+}
+function curvePts(a, b) { const p = []; for (let w = a; w <= b + 0.01; w += 0.5) p.push([HX(hrs(w)), HY(w)]); return p; }
+const pointX = (o) => SV.line(100, HY(20), HX(30), HY(20), "gr", o) + SV.line(HX(30), HY(20), HX(30), 300, "gr", o) + SV.circle(HX(30), HY(20), 6, "dot1", o) + halo(HX(30) + 12, HY(20) + 5, "X", "lbl bd", "start", o) + halo(HX(30), 316, "30", "sm bd", "middle", o);
+const upperNote = (o) => ["Above X: income effect is stronger,", "so the worker takes more leisure", "and supplies fewer hours"].map((l, i) => halo(512, 62 + i * 18, l, "sm bd t2", "start", o)).join("");
+const lowerNote = (o) => ["Below X: substitution effect is stronger,", "so work is substituted for leisure", "as the wage rate rises"].map((l, i) => halo(512, 220 + i * 18, l, "sm bd t3", "start", o)).join("");
+$("#pic1").innerHTML = `<svg viewBox="0 0 760 350" role="img" aria-label="Backward bending supply curve of labour: hours supplied rise with the wage up to point X then fall">${supAxes()}
+  ${SV.path(Lib.ptsPath(curvePts(2, 20)), "c3", { "stroke-width": 4 })}${SV.path(Lib.ptsPath(curvePts(20, 38)), "c2", { "stroke-width": 4 })}${pointX()}${upperNote()}${lowerNote()}</svg>`;
 
 /* Watch 1: backward bending */
 function supDraw(s) {
   let o = supAxes();
-  if (s.c1 > 0) o += SV.path(Lib.ptsPath(curvePts(0, 20 * s.c1)), "c3", { "stroke-width": 4 });
-  if (s.c2 > 0) o += SV.path(Lib.ptsPath(curvePts(20, 20 + 20 * s.c2)), "c2", { "stroke-width": 4 });
-  if (s.r1 > 0) o += SV.text(HX(9), HY(hrs(9)) - 22, "substitution effect > income effect", "lbl bd t3", { "text-anchor": "middle", style: HALO, ...op(s.r1) });
-  if (s.r2 > 0) o += SV.text(HX(32), HY(hrs(32)) - 26, "income effect > substitution effect", "lbl bd t2", { "text-anchor": "middle", style: HALO, ...op(s.r2) }) + SV.circle(HX(20), HY(hrs(20)), 6, "dot1", op(s.r2)) + SV.text(HX(20) + 8, HY(hrs(20)) - 12, "turning point", "sm bd", { style: HALO, ...op(s.r2) });
-  if (s.o > 0) o += SV.line(HX(2), HY(4), HX(38), HY(24), "c4", { "stroke-dasharray": "6 5", ...op(s.o) }) + SV.text(HX(24), HY(16.2) + 24, "supply to an occupation", "lbl bd t4", { "text-anchor": "start", style: HALO, ...op(s.o) });
+  if (s.c1 > 0) o += SV.path(Lib.ptsPath(curvePts(2, 2 + 18 * s.c1)), "c3", { "stroke-width": 4 });
+  if (s.c2 > 0) o += SV.path(Lib.ptsPath(curvePts(20, 20 + 18 * s.c2)), "c2", { "stroke-width": 4 });
+  if (s.r1 > 0) o += lowerNote(op(s.r1));
+  if (s.x > 0) o += pointX(op(s.x));
+  if (s.r2 > 0) o += upperNote(op(s.r2));
   return o;
 }
-Lib.stepper($("#stE"), { w: 760, h: 350, label: "An individual's backward-bending supply of labour and the supply to an occupation", base: { c1: 0, c2: 0, r1: 0, r2: 0, o: 0 }, draw: supDraw, tween: 1000, dwell: 5600, steps: [
-  { cap: "<b>Low wages.</b> A higher wage makes leisure more expensive, so the worker gives up leisure for work. The <b>substitution effect</b> dominates and hours supplied <b>rise</b> with the wage.", s: { c1: 1, r1: 1 } },
-  { cap: "<b>High wages.</b> The worker is now earning enough to afford more time off. The <b>income effect</b> outweighs the substitution effect and hours supplied <b>fall</b> as the wage rises: the curve <b>bends backwards</b>.", s: { c1: 1, c2: 1, r1: 0.5, r2: 1 } },
-  { cap: "<b>But an occupation is different.</b> A higher wage in one occupation attracts workers from <b>other jobs</b>, so the supply curve for the occupation (dashed) keeps sloping <b>upwards</b>. Backward bending applies to one person's hours.", s: { c1: 1, c2: 1, r1: 0.4, r2: 0.5, o: 1 } },
+Lib.stepper($("#stE"), { w: 760, h: 350, label: "An individual's backward-bending supply of labour", base: { c1: 0, c2: 0, r1: 0, r2: 0, x: 0 }, draw: supDraw, tween: 1000, dwell: 5600, steps: [
+  { cap: "<b>Low wages.</b> A higher wage makes leisure more expensive, so the worker gives up leisure for work. The <b>substitution effect</b> is stronger and hours supplied <b>rise</b> with the wage rate.", s: { c1: 1, r1: 1 } },
+  { cap: "<b>Point X.</b> At $20 an hour the substitution and income effects balance. This worker supplies the most hours they are willing to work: <b>30 a week</b>.", s: { c1: 1, r1: 0.5, x: 1 } },
+  { cap: "<b>High wages.</b> The worker now earns enough to afford more time off. The <b>income effect</b> outweighs the substitution effect and hours supplied <b>fall</b> as the wage rate rises: the curve <b>bends backwards</b>.", s: { c1: 1, c2: 1, r1: 0.5, r2: 1, x: 1 } },
+  { cap: "<b>One person, not a whole market.</b> X differs between people. The supply of labour to an <b>occupation</b> usually still slopes upwards, because a higher wage attracts workers from other jobs.", s: { c1: 1, c2: 1, r1: 1, r2: 1, x: 1 } },
 ] });
 
 /* Watch 2: surgeon and cleaner */
@@ -57,8 +63,11 @@ function lab1() {
   $("#rv").textContent = w < 19 ? `At $${w} an hour the worker supplies ${Lib.fmtN(h, 1)} hours. A higher wage would raise hours because leisure is becoming more expensive: the substitution effect is stronger.`
     : w > 21 ? `At $${w} an hour the worker supplies ${Lib.fmtN(h, 1)} hours. Pay per hour is so high that the worker prefers to buy more leisure: the income effect is stronger and hours fall as the wage rises.`
     : "At about $20 an hour the two effects balance and hours are at their maximum (30 hours).";
-  const o = supAxes() + SV.path(Lib.ptsPath(curvePts(0, 40)), "c1", { "stroke-width": 3 }) + SV.line(HX(w), HY(h), HX(w), 300, "gr") + SV.line(70, HY(h), HX(w), HY(h), "gr") + SV.circle(HX(w), HY(h), 7, w <= 20 ? "dot3" : "dot2");
-  $("#labA").innerHTML = o.replace(/viewBox/g, "viewBox");
+  const X = (v) => 55 + v * 9, Y = (v) => 230 - v * 5, pts = [];
+  for (let i = 2; i <= 40; i += 1) pts.push([X(hrs(i)), Y(i)]);
+  $("#labA").innerHTML = SV.line(55, 230, 410, 230) + SV.line(55, 230, 55, 20) + SV.text(406, 262, "Hours supplied per week", "sm", { "text-anchor": "end" }) + SV.text(61, 18, "Wage rate ($ per hour)", "sm") +
+    SV.path(Lib.ptsPath(pts), "c1", { "stroke-width": 3 }) + SV.line(55, Y(w), X(h), Y(w), "gr") + SV.line(X(h), Y(w), X(h), 230, "gr") + SV.circle(X(h), Y(w), 7, w <= 20 ? "dot3" : "dot2") +
+    SV.text(48, Y(w) + 4, "$" + w, "sm bd", { "text-anchor": "end" }) + SV.text(X(h), 246, Lib.fmtN(h, 1), "sm bd", { "text-anchor": "middle" }) + SV.text(X(30) + 10, Y(20) + 4, "X", "lbl bd");
 }
 Lib.slider($("#g1"), { id: "sw", label: "Hourly wage ($): ", min: 2, max: 40, step: 1, value: 10, fmt: (v) => v, onInput: lab1 });
 
