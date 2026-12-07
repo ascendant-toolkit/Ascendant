@@ -139,7 +139,7 @@ def poster(slug, num, title, lead, rows, exam):
     """rows: [(height weight, [panel, ...])]. exam: three short lines for the footer bar."""
     svg.clear()
     header(title, f"A Level Economics 9708  ·  Syllabus {num}  ·  the key ideas on one wall",
-           min(52, int(900 / (len(title) * 0.56))))  # long titles shrink to clear the logo
+           min(52, int(860 / (len(title) * 0.56))))  # long titles shrink to clear the logo
     free = BOTTOM - TOP - GAP * (len(rows) - 1)
     total = sum(weight for weight, _ in rows)
     y, problems = TOP, []
