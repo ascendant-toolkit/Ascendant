@@ -1704,7 +1704,8 @@ ARTIFACTS += [
 
 # Classroom posters made with the poster template (tools/posters/unit_*.py). 9.1's two are entered by hand above.
 AE_POSTERS = ("1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "2.4", "2.5", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "5.1", "5.2", "5.3", "5.4", "6.1", "6.2", "6.3", "6.4", "6.5", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "8.1", "8.2", "8.3", "9.2", "9.3", "9.4",
-              "10.1", "10.2", "10.3")
+              "10.1", "10.2", "10.3",
+              "11.1", "11.2", "11.3", "11.4", "11.5", "11.6")
 ARTIFACTS += [
     {"src": f"ae-poster-{c['label'].replace('.', '-')}", "title": f"{c['label']} Classroom Poster", "kind": "Printable", "print": True,
      "at": f"{c['label']}.0", "desc": f"{c['label']} · The key ideas of {c['title'][0].lower() + c['title'][1:]} on one poster, to print at A4 or A3 or save as PDF.",
