@@ -1693,6 +1693,15 @@ ARTIFACTS = [
      "desc": "Every exam-style question from the lessons, grouped by syllabus topic, with mark scheme points.", "places": [("a-econ", "bank")]},
 ]
 
+# Key ideas checklists, one per syllabus section (pages from tools/checklists/build_checklists.py).
+ARTIFACTS += [
+    {"src": f"ae-checklist-{c['label'].replace('.', '-')}", "title": f"{c['label']} Key Ideas Checklist", "kind": "Printable", "print": True,
+     "at": f"{c['label']}.0", "desc": f"{c['label']} · The key ideas of {c['title'][0].lower() + c['title'][1:]} on one page, to tick off as you revise or print.",
+     "places": [("a-econ", f"{level}/{c['id']}")]}
+    for level, chapters in (("as", A_ECON_AS), ("a-level", A_ECON_A2))
+    for c in chapters if c.get("syl") and c["label"] != "9.1"  # 9.1 has its own entry above
+]
+
 # Old textbook-numbered chapter paths for A-Level Economics -> syllabus-numbered paths. build.py writes a redirect page at each old path.
 A_ECON_MOVED = {
     "as/ch-01": "as/s1-1",
