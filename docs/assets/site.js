@@ -1,12 +1,15 @@
-const btn = document.querySelector(".menu");
-const nav = document.querySelector("nav.main");
+// Wrapped so these names cannot clash with a lesson's own scripts. On lessons the header lives in a shadow root.
+(function () {
+const ui = document.querySelector("site-chrome")?.shadowRoot || document;
+const btn = ui.querySelector(".menu");
+const nav = ui.querySelector("nav.main");
 btn?.addEventListener("click", () => {
   const open = nav.classList.toggle("open");
   btn.setAttribute("aria-expanded", open);
 });
 
 // Light/dark toggle. The choice is stored per browser; with nothing stored the system setting applies.
-const themeBtn = document.querySelector(".theme");
+const themeBtn = ui.querySelector(".theme");
 const root = document.documentElement;
 const currentTheme = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 function paintTheme() {
@@ -28,7 +31,7 @@ paintTheme();
 // Signed in: the account button shows the first name. Signed out: Dashboard goes to the sign-in page.
 // app.js corrects the name from the database on pages that load it.
 (function () {
-  const join = document.querySelector("nav.main a.join");
+  const join = ui.querySelector("nav.main a.join");
   if (!join) return;
   let s = null;
   try { const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); s = k && JSON.parse(localStorage.getItem(k)); } catch (e) {}
@@ -40,16 +43,17 @@ paintTheme();
     join.title = "Your profile" + (s.user.email ? " · " + s.user.email : "");
   } else {
     try { localStorage.removeItem("site.name"); } catch (e) {}
-    const dash = document.querySelector('nav.main a[href$="dashboard/"]');
+    const dash = ui.querySelector('nav.main a[href$="dashboard/"]');
     if (dash) dash.href = join.href;
   }
 })();
 
 // "/" opens search from any page that has the header button.
 document.addEventListener("keydown", (e) => {
-  const find = document.querySelector("header.site a.find");
+  const find = ui.querySelector("header.site a.find");
   if (e.key !== "/" || !find || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
   e.preventDefault();
   const box = document.querySelector(".s-input");
   if (box) box.focus(); else location.href = find.href;
 });
+})();

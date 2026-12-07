@@ -113,20 +113,34 @@ def seo_head(title, body, path):
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}">\n')
 
 
-def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extra=""):
-    root = rel_root(path)
+def site_header(root, active):
     nav = "".join(
         f'<a href="{root}{href}"{" class=on aria-current=page" if key == active else ""}{f" data-course={key}" if key in COURSES else ""}>{label}</a>'
         for key, label, href in NAV
     )
     # The account button: "Sign in" until site.js finds a saved session, then the user's first name. Both go to the profile page.
     nav += f'<a class="join{" on" if active == "profile" else ""}" href="{root}profile/"{" aria-current=page" if active == "profile" else ""}>Sign in</a>'
-    crumb_html = ""
-    if crumbs:
-        parts = []
-        for label, href in crumbs:
-            parts.append(f'<a href="{root}{href}">{esc(label)}</a>' if href is not None else f"<span>{esc(label)}</span>")
-        crumb_html = f'<nav class="crumbs" aria-label="Breadcrumb">{"<i>/</i>".join(parts)}</nav>'
+    return f"""<header class="site">
+<div class="bar">
+<a class="brand" href="{root}"><img class="mark" src="{root}assets/logo.svg" alt="" width="34" height="34"><span>{esc(SITE_TITLE)}</span></a>
+<a class="find{" on" if active == "search" else ""}" href="{root}search/{"?c=" + active if active in COURSES else ""}" aria-label="Search" title="Search (/)">{SEARCH_ICON}</a>
+<button class="theme" type="button" aria-label="Toggle dark mode"></button>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">Menu</button>
+<nav class="main" id="main-nav" aria-label="Main">{nav}</nav>
+</div>
+</header>"""
+
+
+def breadcrumbs(crumbs, root):
+    if not crumbs:
+        return ""
+    parts = [f'<a href="{root}{h}">{esc(l)}</a>' if h is not None else f"<span>{esc(l)}</span>" for l, h in crumbs]
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{"<i>/</i>".join(parts)}</nav>'
+
+
+def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extra=""):
+    root = rel_root(path)
+    crumb_html = breadcrumbs(crumbs, root)
     acc = f' data-accent="{accent}"' if accent else ""
     gate = []  # course and chapter pages only list lesson titles; the lessons themselves are gated by their own shells
     full_title = SITE_TITLE if title == SITE_TITLE else f"{title} · {SITE_TITLE}"
@@ -138,15 +152,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 {favicon_links(root)}{THEME_HEAD}{GATE_HEAD if gate else ""}</head>
 <body{acc}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site">
-<div class="bar">
-<a class="brand" href="{root}"><img class="mark" src="{root}assets/logo.svg" alt="" width="34" height="34"><span>{esc(SITE_TITLE)}</span></a>
-<a class="find{" on" if active == "search" else ""}" href="{root}search/{"?c=" + active if active in COURSES else ""}" aria-label="Search" title="Search (/)">{SEARCH_ICON}</a>
-<button class="theme" type="button" aria-label="Toggle dark mode"></button>
-<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">Menu</button>
-<nav class="main" id="main-nav" aria-label="Main">{nav}</nav>
-</div>
-</header>
+{site_header(root, active)}
 <main id="main" tabindex="-1">
 {crumb_html}
 {body}
@@ -1098,10 +1104,6 @@ PILL_CSS = ("<style id=site-pill>.site-pill{position:fixed;right:12px;bottom:12p
             ".site-pill .pill-more{display:block;border:0;border-radius:999px;width:36px;height:36px;padding:0;text-align:center;font-size:18px}.site-pill.open .pill-more{border-left:0}}</style>")
 
 
-THEME_CLICK = ("var r=document.documentElement,d=(r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'light':'dark';"
-               "r.setAttribute('data-theme',d);try{localStorage.setItem('site.theme',d)}catch(e){}")
-
-
 # Assessments: assessments/<slug>.json. Answer keys never reach the site; they go into supabase/assessments_seed.sql.
 ASSESSED = {}
 for f in sorted((ROOT / "assessments").glob("*.json")):
@@ -1188,19 +1190,35 @@ TOP_RESET = ("<script>(function(){try{history.scrollRestoration='manual'}catch(e
              "up();addEventListener('load',up);setTimeout(up,150);setTimeout(up,500)})();</script>")
 
 
-CRUMB_CSS = ("<style id=site-crumbs>.lesson-crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;"
-             "font:500 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1eee7;color:#5a6772;border-bottom:1px solid rgba(0,0,0,.08)}"
-             ".lesson-crumbs a{color:#0b6b66;text-decoration:none}.lesson-crumbs a:hover{text-decoration:underline}.lesson-crumbs i{font-style:normal;opacity:.5}"
-             ".lesson-crumbs span{color:#2b3640;font-weight:600}"
-             "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lesson-crumbs{background:#1a2128;color:#9aa8b2;border-color:rgba(255,255,255,.1)}"
-             ":root:not([data-theme=light]) .lesson-crumbs a{color:#5fd1c9}:root:not([data-theme=light]) .lesson-crumbs span{color:#e6edf2}}"
-             ":root[data-theme=dark] .lesson-crumbs{background:#1a2128;color:#9aa8b2;border-color:rgba(255,255,255,.1)}:root[data-theme=dark] .lesson-crumbs a{color:#5fd1c9}:root[data-theme=dark] .lesson-crumbs span{color:#e6edf2}"
-             "@media print{.lesson-crumbs{display:none}}</style>")
+def chrome_vars():
+    """The theme colours from style.css, scoped to the lesson header so they never touch the lesson's own variables."""
+    css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+    css = css[:css.index("* { box-sizing")]
+    css = re.sub(r'(:root(?::not\(\[data-theme="light"\]\)|\[data-theme="dark"\])) (\[data-accent)', r"\1 site-chrome\2", css)
+    css = re.sub(r'(:root(?::not\(\[data-theme="light"\]\)|\[data-theme="dark"\])) \{', r"\1 site-chrome {", css)
+    css = re.sub(r"(?m)^\[data-accent", "site-chrome[data-accent", css)
+    return css.replace(":root {", "site-chrome {", 1)
 
 
-def crumb_bar(crumbs, root):
-    parts = [f'<a href="{root}{h}">{esc(l)}</a>' if h is not None else f"<span>{esc(l)}</span>" for l, h in crumbs]
-    return f'{CRUMB_CSS}<nav class="lesson-crumbs" aria-label="Breadcrumb">{"<i>/</i>".join(parts)}</nav>'
+CHROME_CSS = ("<style id=site-chrome-css>" + chrome_vars() +
+              "site-chrome{all:initial;display:block;color-scheme:inherit;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}"
+              "@media print{site-chrome{display:none}}</style>")
+
+
+def lesson_chrome(root, active, crumbs):
+    """The site header and breadcrumbs for a lesson page. They sit in a shadow root so lesson CSS and site CSS cannot
+    affect each other. The header scrolls away here because lessons pin their own tab bar to the top. Pages that a lesson
+    shows in a frame get nothing."""
+    accent = COURSES[active]["accent"] if active in COURSES else None
+    acc = f' data-accent="{accent}"' if accent else ""
+    inner = (f'<link rel="stylesheet" href="{root}assets/style.css">'
+             "<style>header.site{position:static}.trail{max-width:1100px;margin:0 auto;padding:28px 20px 0}.trail .crumbs{margin-bottom:10px}</style>"
+             f'<div class="wrap">{site_header(root, active)}<div class="trail">{breadcrumbs(crumbs, root)}</div></div>')
+    return (f'{CHROME_CSS}<site-chrome{acc}></site-chrome><template id="site-chrome-t">{inner}</template>'
+            "<script>(function(){var h=document.querySelector('site-chrome'),t=document.getElementById('site-chrome-t');"
+            "if(self!==top){h.style.display='none';return}var s=h.attachShadow({mode:'open'});s.appendChild(t.content.cloneNode(true));"
+            # hidden until the stylesheet arrives, to avoid a flash of unstyled links
+            "var w=s.querySelector('.wrap'),l=s.querySelector('link');w.style.visibility='hidden';l.onload=l.onerror=function(){w.style.visibility=''}})();</script>")
 
 
 SVGFIX = '<script>' + (ROOT / 'tools' / 'artifact-kit' / 'svgfix.js').read_text(encoding='utf-8') + '</script>'
@@ -1228,18 +1246,16 @@ def public_cta(home_href):
             "var show=function(){c.hidden=false};if(!window.Site||!Site.sb){setTimeout(show,6000);return}Site.session().then(function(s){if(!s)setTimeout(show,6000)}).catch(function(){})})</script>")
 
 
-def inject_pill(text, back_href, back_label, home_href, slug, courses, review=True, crumbs=None, public=False):
-    find = home_href + "search/" + (f"?c={courses[0]}" if len(courses) == 1 else "")
+def inject_pill(text, back_href, back_label, home_href, slug, courses, active, review=True, crumbs=None, public=False):
     done_btn = f'<button data-done-slug="{slug}" hidden></button><button data-role-toggle="{slug}" hidden></button><button data-role-delete="{slug}" hidden></button><button data-role-restore="{slug}" hidden></button>'
     pill = (f'{PILL_CSS}<div class="site-pill"><button type="button" class="pill-more" aria-label="Menu" onclick="this.parentNode.classList.toggle(&#39;open&#39;)">☰</button><a href="{back_href}">← {esc(back_label)}</a>'
-            f'<a href="{home_href}">Home</a><a href="{find}">Search</a><button type="button" title="Light / dark" onclick="{THEME_CLICK}">◐</button>{done_btn}</div>'
+            f'{done_btn}</div><script src="{home_href}assets/site.js"></script>'
             f'{auth_scripts(home_href, courses)}{TAB_SCROLL}{PILL_JS}{TOP_RESET}{SVGFIX}' + (public_cta(home_href) if public else ''))
     head = favicon_links(home_href) + THEME_HEAD + GATE_HEAD
     text = text.replace("<head>", "<head>" + head, 1) if "<head>" in text else head + text
-    if crumbs:
-        m = re.search(r"<body[^>]*>", text)
-        bar = crumb_bar(crumbs, home_href)
-        text = text[:m.end()] + bar + text[m.end():] if m else bar + text
+    bar = lesson_chrome(home_href, active, crumbs)
+    m = re.search(r"<body[^>]*>", text)
+    text = text[:m.end()] + bar + text[m.end():] if m else bar + text
     if "</body>" in text:
         i = text.rfind("</body>")
         return text[:i] + pill + text[i:]
@@ -1348,10 +1364,10 @@ def build_artifacts():
         for rel, f in files:
             if gen:
                 page = exam_bank.page(first[0], a["title"], bank_data(first[0]))
-                content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, is_review(a), crumbs, False))
+                content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, ckey0, is_review(a), crumbs, False))
             elif f.suffix == ".html":
                 page = lesson_page(a) if rel.name == "index.html" else f.read_text(encoding="utf-8")
-                content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, is_review(a), crumbs, bool(a.get("public"))))
+                content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, ckey0, is_review(a), crumbs, bool(a.get("public"))))
             elif f.suffix in TEXT_EXT:
                 content = f.read_text(encoding="utf-8")
             else:

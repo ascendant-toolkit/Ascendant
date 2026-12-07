@@ -301,9 +301,10 @@
     }
   }
 
+  const navRoot = () => document.querySelector("site-chrome")?.shadowRoot || document;
   // Teacher notification bell, to the right of Profile in the navbar.
   Site.refreshBell = async () => {
-    const nav = document.querySelector("nav.main");
+    const nav = navRoot().querySelector("nav.main");
     if (!nav || !Site.me || !Site.me.is_admin) return;
     const { data } = await sb.rpc("admin_notifications");
     const n = data ? (data.approvals || 0) + (data.retakes || 0) + (data.resets || 0) : 0;
@@ -323,8 +324,8 @@
   // have nothing to buy, so the Plans link goes away for them.
   const firstName = (n) => String(n || "").trim().split(/\s+/)[0];
   Site.adaptNav = () => {
-    if (Site.me) document.querySelectorAll("nav.main a.join").forEach((j) => { j.textContent = firstName(Site.me.name) || "Account"; });
-    const a = document.querySelector('nav.main a[href$="pricing/"]:not(.join)');
+    if (Site.me) navRoot().querySelectorAll("nav.main a.join").forEach((j) => { j.textContent = firstName(Site.me.name) || "Account"; });
+    const a = navRoot().querySelector('nav.main a[href$="pricing/"]:not(.join)');
     if (!a || !Site.me || a.classList.contains("on")) return;
     const m = Site.me, v = m.plan_view || (m.is_admin ? "admin" : m.is_school_teacher ? "licence" : m.is_teacher ? "none" : m.school ? "managed" : "individual");
     if (v === "managed" || v === "none") a.hidden = true;
