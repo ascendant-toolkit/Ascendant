@@ -676,7 +676,7 @@ def build_home():
 <p class="hint" id="homehint" hidden>Sign in on the <a href="profile/">Profile</a> page to open your courses.</p></section>
 
 <section class="sec" aria-labelledby="who"><h2 id="who">Built for the way you teach or study</h2>
-{home_cards.cards()}</section>
+<p class="lede">Choose the one that sounds like you.</p>{home_cards.cards()}</section>
 
 <section class="sec lp-final" id="samples"><h2>Try a free lesson</h2>
 <p class="lede">Pick your subject. Every sample opens straight away, no account needed.</p>
@@ -686,7 +686,7 @@ def build_home():
 <div class="grid">{sampler_cards("")}</div>
 <p class="cta"><a class="btn ghost" href="pricing/">See plans</a></p></section>
 
-<section class="sec home-about"><div><h2>Made by practising teachers</h2><p>Who we are, what is in every chapter and how to use it.</p></div><a class="btn" href="about/">About us</a></section>
+<section class="sec" aria-label="About us"><a class="card" href="about/"><span class="tag">About us</span><span class="t">Made by practising teachers</span><span class="sub">Who we are, what is in every chapter and how to use it.</span><span class="count">Read more &rarr;</span></a></section>
 
 {NOTIFY}
 <p class="hint">Interested in using Ascendant in your school? <a href="contact/?topic=school&amp;role=school">Contact us</a>.</p>"""
