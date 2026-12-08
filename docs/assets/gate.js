@@ -8,9 +8,11 @@
   const reveal = () => html.classList.remove("gated");
 
   function deny(title, text, linkText) {
+    const nav = "font:600 14px/1.2 -apple-system,Segoe UI,sans-serif;padding:9px 16px;border:1px solid #ddd8cc;border-radius:8px;background:#fff;color:#16202a";
     document.body.innerHTML = `<div style="max-width:460px;margin:12vh auto;padding:24px;font:16px/1.5 -apple-system,Segoe UI,sans-serif;color:#16202a;background:#fff;border:1px solid #ddd8cc;border-radius:12px">
       <h2 style="margin:0 0 8px;font-family:Georgia,serif">${title}</h2><p>${text}</p>
-      <p><a href="${S.profileUrl}" style="color:#2b5d7c;font-weight:700">${linkText}</a></p></div>`;
+      <p><a href="${S.profileUrl}" style="color:#2b5d7c;font-weight:700">${linkText}</a></p>
+      <p style="display:flex;gap:10px;margin:18px 0 0;padding-top:16px;border-top:1px solid #ddd8cc">${history.length > 1 ? `<button type="button" onclick="history.back()" style="${nav};cursor:pointer">&larr; Back</button>` : ""}<a href="${S.profileUrl.replace(/profile\/.*$/, "")}" style="${nav};text-decoration:none">Home</a></p></div>`;
     document.body.style.cssText = "background:#f6f4ef;visibility:visible";
     reveal();
   }
