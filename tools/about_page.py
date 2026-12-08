@@ -66,14 +66,12 @@ def body(chapter_tabs, faq, contact_school):
         + _cards([("badge", "teal", "Fully qualified", "Everyone involved holds Qualified Teacher Status (QTS)."),
                   ("teacher", "indigo", "Still teaching", "We are all practising teachers with many years of experience."),
                   ("clock", "amber", "23 years", "Our founder's time in teaching.")])
-        + '<div class="ab-two"><div><h3>Founder\'s subjects</h3>' + _chips(["Economics", "Computer Science", "Business", "ICT"])
-        + '</div><div><h3>Partners\' subjects, to come as the site grows</h3>' + _chips(["Maths", "English", "The Sciences", "and more"])
-        + '</div></div><h2>Our story</h2><ol class="ab-story">'
-        '<li><b>Two years of online tutoring</b><span>Our founder stepped out of the classroom to try it.</span></li>'
-        '<li><b>A clear gap</b><span>There was a serious lack of visual, engaging resources for teaching Cambridge International courses.</span></li>'
-        '<li><b>A full suite of materials</b><span>Built to help tutors facing the same problem.</span></li>'
-        '<li><b>A team takes over</b><span>Back in full-time teaching, the founder passed the project to a team of educators.</span></li>'
-        '<li><b>Next: more subjects</b><span>The team is ready to expand the site.</span></li></ol>')
+        + '<h2>Our subjects</h2>' + _chips(["Economics", "Computer Science", "Business", "ICT", "Maths", "English", "The Sciences"])
+        + '<p class="hint">Economics and Computer Science are on the site now. More subjects will follow as it grows.</p>'
+        '<h2>Our story</h2><div class="ab-story">'
+        '<p>Ascendant began when our founder took two years out of the classroom to try tutoring online. It quickly became clear that there was a serious lack of '
+        'visual, engaging resources for teaching Cambridge International courses, so they set about building a full suite of materials to help tutors facing the same problem.</p>'
+        '<p>Now back in full-time teaching, our founder has passed the project to a team of educators, who are ready to expand the site into other subjects.</p></div>')
 
     audience = (
         '<h2>Who it is for</h2>'
