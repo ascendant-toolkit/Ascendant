@@ -12,13 +12,13 @@ Course structure (chapters, sections, AS/A Level split) also lives in `site_data
 
 ## Profile setup (Supabase)
 
-No emails and no self sign-up. The Admin panel creates each student's login with a generated password (two academic words plus two digits, e.g. `OutcomeMethod47`), which you give to the student. Students sign in on the Profile page with their email and that password. A student can have up to two login emails (any provider), both using the same password.
+Two ways in. Anyone can make a free account on the Profile page (`/profile/#signup`): name, email and password, then Supabase emails a confirmation link that signs them in and lands them on the dashboard on the free plan. For students and paid members, the Admin panel creates each student's login with a generated password (two academic words plus two digits, e.g. `OutcomeMethod47`), which you give to the student. Students sign in on the Profile page with their email and that password. A student can have up to two login emails (any provider), both using the same password.
 
 1. Create a Supabase project. Put its URL and public (publishable) key in `assets/config.js`, run `python3 build.py`, push.
 2. SQL Editor: paste the contents of `supabase/schema.sql` and run it. Safe to re-run.
 3. Set admin passwords by hand (never commit them), then re-run the last two statements of the schema:
    `update public.admins set initial_password = '...' where email = '...';`
-4. Optional hardening: Authentication > Sign In / Providers > turn off "Allow new users to sign up".
+4. Authentication > Sign In / Providers: keep "Allow new users to sign up" and "Confirm email" on (the free sign-up form needs both; `gate_signup` still refuses anyone not put on the roster first). Authentication > URL Configuration: Site URL `https://ascendant.academy`, and add `https://ascendant.academy/profile/` to Redirect URLs. Authentication > Emails > Confirm signup: paste `supabase/templates/confirm_signup.html`.
 5. Sign in on the Profile page as an admin, then add students from the Admin panel.
 
 Admin panel: add students, edit name/subjects/password, collapsible list of assigned passwords, Reset login (recreates the login with the listed password, keeps progress), delete student, progress CSV.
