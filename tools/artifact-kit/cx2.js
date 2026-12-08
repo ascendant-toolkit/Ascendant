@@ -47,8 +47,7 @@ const scoreBar = (m, max) => `<div style="background:var(--soft);border-radius:7
 
 $("#pic1").innerHTML = (() => {
   const B = [["Work in order", "about 85 min", "Answer every question; short ones first", 20, "f2", 400], ["Return and check", "15 to 20 min", "Skipped questions, number work, diagrams", 440, "f1", 180], ["Buffer", "to 105", "Extra pages labelled", 640, "f3", 100]];
-  let o = ""; B.forEach(([n, t, d, x, c, w]) => { o += SV.rect(x, 12, w, 90, c, { rx: 12, ...op(0.45) }) + SV.text(x + w / 2, 40, n, "lbl bd", { "text-anchor": "middle", style: "font-size:15px" }) + SV.text(x + w / 2, 62, t, "sm", { "text-anchor": "middle" }) + SV.text(x + w / 2, 84, d.length > 34 ? d.slice(0, 34) + "…" : d, "sm", { "text-anchor": "middle" }); });
-  return `<svg viewBox="0 0 760 114" role="img" aria-label="Suggested plan for the 105 minutes of Paper 1">${o}</svg>`;
+  return `<div class="plan" role="img" aria-label="Suggested plan for the 105 minutes of Paper 1">${B.map(([n, t, d, , c, w]) => `<div class="${c}" style="flex-grow:${w}"><b>${n}</b><span>${t}</span><p>${d}</p></div>`).join("")}</div>`;
 })();
 chainStep("#stA", "The decode stage", ["The instruction is held in the MDR after the fetch stage", "It is sent along the data bus to the CIR, which is part of the control unit", "The instruction is split into the opcode and the operand", "The control unit decodes it using the instruction set"], [
   "<b>Start:</b> fetch has finished; the instruction is in the MDR.", "<b>Transfer:</b> MDR to CIR along the data bus.", "<b>Split:</b> the opcode says what to do; the operand says what to do it to.", "<b>Decode:</b> the control unit uses the instruction set. Then execute begins."]);

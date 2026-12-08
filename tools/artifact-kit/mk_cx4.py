@@ -90,7 +90,13 @@ learn = '''
   <h2>7 · One scenario, three answers, three bands</h2>
   <p>This scenario is our own, built on the pattern of a real running club question. Below are three different answers to it and the band each would be given against the published descriptors. These are our own illustrations, not examiner scripts, and an examiner decides the real mark.</p>
   <div class="card"><p><b>Scenario.</b> ''' + SCEN[0] + ' ' + SCEN[1] + '''</p>
-  <p>Write a program that: allows each rider's time to be input twice and checks that the two inputs match; sorts <i>RiderTime[]</i> and <i>RiderName[]</i> into ascending order of time; outputs the names and times of the three fastest riders, labelled First, Second and Third; stores the names of all riders who earn a badge in the array <i>BadgeName[]</i>; and outputs the number of badges needed. Use pseudocode or program code and add comments. You do not need to declare any arrays or variables. All inputs and outputs must have suitable messages. [15]</p></div>
+  <p>Write a program that:</p>
+  <ul><li>allows each rider's time to be input twice and checks that the two inputs match</li>
+  <li>sorts <i>RiderTime[]</i> and <i>RiderName[]</i> into ascending order of time</li>
+  <li>outputs the names and times of the three fastest riders, labelled First, Second and Third</li>
+  <li>stores the names of all riders who earn a badge in the array <i>BadgeName[]</i></li>
+  <li>outputs the number of badges needed.</li></ul>
+  <p>Use pseudocode or program code and add comments. You do not need to declare any arrays or variables. All inputs and outputs must have suitable messages. [15]</p></div>
 
   <h3>Answer A: AO2 about 2 of 9, AO3 about 1 of 6</h3>
 ''' + code(["INPUT Time", "IF Time < 900", "  THEN", "    OUTPUT \"Badge\"", "ENDIF", "OUTPUT Time"]) + '''
@@ -211,8 +217,7 @@ tips = tips_html(
 js = CHAINJS + PICKJS + '''
 $("#pic1").innerHTML = (() => {
   const B = [["Read", "3 min", "Names, numbers, instructions", 20, "f1", 100], ["Plan", "2 min", "One checklist line per bullet", 130, "f3", 120], ["Write", "20 min", "Requirement by requirement, with comments", 260, "f2", 330], ["Check", "5 min", "Tick every bullet", 600, "f1", 140]];
-  let o = ""; B.forEach(([n, t, d, x, c, w]) => { o += SV.rect(x, 12, w, 90, c, { rx: 12, ...op(0.45) }) + SV.text(x + w / 2, 40, n, "lbl bd", { "text-anchor": "middle", style: "font-size:15px" }) + SV.text(x + w / 2, 62, t, "sm", { "text-anchor": "middle" }) + SV.text(x + w / 2, 84, d.length > Math.floor(w / 6.2) ? d.slice(0, Math.floor(w / 6.2)) + "…" : d, "sm", { "text-anchor": "middle" }); });
-  return `<svg viewBox="0 0 760 114" role="img" aria-label="Plan for the 30 minutes of the scenario question">${o}</svg>`;
+  return `<div class="plan" role="img" aria-label="Plan for the 30 minutes of the scenario question">${B.map(([n, t, d, , c, w]) => `<div class="${c}" style="flex-grow:${w}"><b>${n}</b><span>${t}</span><p>${d}</p></div>`).join("")}</div>`;
 })();
 chainStep("#stA", "Planning the scenario", ["Read to the end: note RiderName[], RiderTime[], BadgeName[], 60 riders, 900 seconds", "Write one checklist line per bullet: twice and match; sort both; top three; store names; count", "Choose the technique for each line: loop, nested loops, selection, counter and second array", "Write in the order of the list, a comment above each part, a message on every input and output"], [
   "<b>Read:</b> the names and numbers you will use.", "<b>Checklist:</b> this is the mark scheme in your own words.", "<b>Techniques:</b> the mark scheme lists these beside each requirement.", "<b>Write:</b> the order of the list is the order of the program."]);

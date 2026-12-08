@@ -47,8 +47,7 @@ const scoreBar = (m, max) => `<div style="background:var(--soft);border-radius:7
 
 $("#pic1").innerHTML = (() => {
   const B = [["Read", "3 min", "Names, numbers, instructions", 20, "f1", 100], ["Plan", "2 min", "One checklist line per bullet", 130, "f3", 120], ["Write", "20 min", "Requirement by requirement, with comments", 260, "f2", 330], ["Check", "5 min", "Tick every bullet", 600, "f1", 140]];
-  let o = ""; B.forEach(([n, t, d, x, c, w]) => { o += SV.rect(x, 12, w, 90, c, { rx: 12, ...op(0.45) }) + SV.text(x + w / 2, 40, n, "lbl bd", { "text-anchor": "middle", style: "font-size:15px" }) + SV.text(x + w / 2, 62, t, "sm", { "text-anchor": "middle" }) + SV.text(x + w / 2, 84, d.length > Math.floor(w / 6.2) ? d.slice(0, Math.floor(w / 6.2)) + "…" : d, "sm", { "text-anchor": "middle" }); });
-  return `<svg viewBox="0 0 760 114" role="img" aria-label="Plan for the 30 minutes of the scenario question">${o}</svg>`;
+  return `<div class="plan" role="img" aria-label="Plan for the 30 minutes of the scenario question">${B.map(([n, t, d, , c, w]) => `<div class="${c}" style="flex-grow:${w}"><b>${n}</b><span>${t}</span><p>${d}</p></div>`).join("")}</div>`;
 })();
 chainStep("#stA", "Planning the scenario", ["Read to the end: note RiderName[], RiderTime[], BadgeName[], 60 riders, 900 seconds", "Write one checklist line per bullet: twice and match; sort both; top three; store names; count", "Choose the technique for each line: loop, nested loops, selection, counter and second array", "Write in the order of the list, a comment above each part, a message on every input and output"], [
   "<b>Read:</b> the names and numbers you will use.", "<b>Checklist:</b> this is the mark scheme in your own words.", "<b>Techniques:</b> the mark scheme lists these beside each requirement.", "<b>Write:</b> the order of the list is the order of the program."]);

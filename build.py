@@ -1238,6 +1238,15 @@ def lesson_chrome(root, active, crumbs):
 SVGFIX = '<script>' + (ROOT / 'tools' / 'artifact-kit' / 'svgfix.js').read_text(encoding='utf-8') + '</script>'
 
 
+# Breathing room on kit-made lessons. Injected at build so hand-edited pages get it without reassembly.
+LESSON_SPACE = ("<style>.wrap [role=tabpanel]{line-height:1.7}.wrap [role=tabpanel] h2{margin:44px 0 16px}.wrap [role=tabpanel] h3{margin:30px 0 12px}"
+                ".wrap [role=tabpanel]>h2:first-child{margin-top:12px}.wrap [role=tabpanel] .card>h3:first-child{margin-top:0}"
+                ".wrap [role=tabpanel] p{margin-bottom:1.1em}.wrap [role=tabpanel] .card{padding:20px 22px;margin-bottom:20px}"
+                ".wrap [role=tabpanel] .card>:last-child{margin-bottom:0}.wrap [role=tabpanel] .code{margin:14px 0 22px}"
+                ".wrap [role=tabpanel] .algo .code{margin:0}.wrap [role=tabpanel] pre.cp{padding:14px 0;line-height:1.75}"
+                ".wrap [role=tabpanel] .stp,.wrap [role=tabpanel] .tw{margin-bottom:22px}</style>")
+
+
 # Sign-up nudge for public sample lessons: shown only to signed-out visitors, dismissible for the session.
 PUBLIC_CTA_CSS = ("<style id=pub-cta-css>.pub-cta{position:fixed;left:12px;bottom:12px;z-index:2147482999;max-width:330px;box-sizing:border-box;"
                   "padding:14px 36px 14px 16px;background:#fff;color:#16202a;border:1px solid #d9d4c9;border-radius:12px;"
@@ -1264,7 +1273,7 @@ def inject_pill(text, back_href, back_label, home_href, slug, courses, active, r
     done_btn = f'<button data-done-slug="{slug}" hidden></button><button data-role-toggle="{slug}" hidden></button><button data-role-delete="{slug}" hidden></button><button data-role-restore="{slug}" hidden></button>'
     pill = (f'{PILL_CSS}<div class="site-pill"><button type="button" class="pill-more" aria-label="Menu" onclick="this.parentNode.classList.toggle(&#39;open&#39;)">☰</button><a href="{back_href}">← {esc(back_label)}</a>'
             f'{done_btn}</div><script src="{home_href}assets/site.js"></script>'
-            f'{auth_scripts(home_href, courses)}{TAB_SCROLL}{PILL_JS}{TOP_RESET}{SVGFIX}' + (public_cta(home_href) if public else ''))
+            f'{auth_scripts(home_href, courses)}{TAB_SCROLL}{PILL_JS}{TOP_RESET}{LESSON_SPACE}{SVGFIX}' + (public_cta(home_href) if public else ''))
     head = favicon_links(home_href) + THEME_HEAD + GATE_HEAD
     text = text.replace("<head>", "<head>" + head, 1) if "<head>" in text else head + text
     bar = lesson_chrome(home_href, active, crumbs)
