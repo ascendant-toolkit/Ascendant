@@ -16,7 +16,7 @@
       btn.disabled = false;
       if (error && error.code !== "23505") return say("That did not go through. Please try again.", false);
       form.reset();
-      say("Thanks, you are on the list. We will email you when paid plans open.", true);
+      say("Thanks, you are on the list. We will email you about new content and offers.", true);
     });
   });
 })();

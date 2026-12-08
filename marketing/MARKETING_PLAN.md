@@ -1,17 +1,17 @@
-# Ascendant marketing plan, v2 (8 Dec 2026)
+# Ascendant marketing plan, v3 (8 Dec 2026)
 
-Status: revised with Gary's answers of 8 Dec 2026. Remaining **[GUESS]** items are marked. Nothing here has been sent or posted anywhere.
+Status: revised with Gary's answers of 8 Dec 2026 (second round: discount mechanism, countries, referral, site changes). Remaining **[GUESS]** items are marked. Nothing here has been sent or posted anywhere.
 
 ## 1. Facts this plan rests on
 
 - The site is **live now**, so there is no launch date to wait for. Selling can start immediately.
 - ascendant.academy: about 619 interactive lessons across Cambridge IGCSE and A-Level **Economics (0455, 9708)** and **Computer Science (0478, 9618)**, built by a practising teacher.
 - List prices, USD per year: Basic $100 per subject, Full $200, All-Access $300, Teacher $500, School $50 per student per subject (30-day evaluation, minimum 25 students).
-- **Discounts (Gary's decision):** 50% off in the rest of 2026, 25% off in 2027 until the exams are over, then full price from the 2027-28 academic year. Open point: confirm how the discount is applied at checkout (Paddle coupon, sale price, or code) and whether it covers the Teacher and School plans as well as student plans.
+- **Discounts (Gary's decision):** 50% off in the rest of 2026, 25% off in 2027 until the exams are over, then full price from the 2027-28 academic year. **Mechanism:** Paddle applies it automatically at checkout, the same way the existing Teacher monthly first-month-half-price discount works, and Gary wants it for All-Access too. The site now has a sale switch (`SALE` in `site_data.py`): a banner and the checkout discount appear only for plans that have a Paddle discount id (`dsc_...`), so nothing is advertised that Paddle will not apply. The ids still have to be created in Paddle and added (see section 7). The 2027 end date (30 June 2027) is an assumption until exam dates are confirmed. School plans are invoiced, so they are quoted by hand.
 - **Traffic baseline:** no waitlist yet, and Cloudflare has not been checked. Most current traffic is probably Gary's own students, who have free access. So real "outside" demand is close to zero today and the first job is building an audience.
 - **Budget:** minimal. Free marketing first, no paid ads for now. Gary's time is limited and varies week to week, so every task below is sized small and can be skipped without breaking the plan.
 - **Brand face:** Gary stays behind the brand publicly for now and is happy to use his name in private messages and direct contact. Public face-to-camera comes later.
-- **Markets:** countries with many international schools, especially ones teaching Cambridge. **[GUESS]** priority list to confirm: UAE, Qatar and other Gulf states, Malaysia, Singapore, Hong Kong, India, Pakistan, Sri Lanka, Kenya, Nigeria, Zimbabwe, Egypt, Thailand, and the UK for independent schools. Prices are USD, which suits these markets.
+- **Markets:** countries with many international schools, especially ones teaching Cambridge. **[GUESS]** priority list to confirm: China, South Korea, Vietnam, Cambodia, Thailand, Malaysia, Singapore, Hong Kong, UAE, Qatar and other Gulf states, India, Pakistan, Sri Lanka, Kenya, Nigeria, Zimbabwe, Egypt, the UK for independent schools, and any other country with international schools. Confirmed by Gary (China, Korea, Vietnam, Cambodia added). Prices are USD, which suits these markets.
 
 ## 2. Goals to 30 June 2027
 
@@ -51,7 +51,7 @@ Teachers and heads of department plan next year's resources from about March to 
 **Channels (all free)**
 1. **Search content (the main engine).** Pages and short posts built around the free sample lessons and exam codes: "IGCSE Economics 0455 revision", "A-Level Economics 9708 notes", "0478 pseudocode", "9618 past paper help", plus topic searches. Aim for 2 pages a month, each linking to the matching free lesson and the pricing page.
 2. **Own the email list.** Since there is no waitlist yet: make sure the sign-up/waitlist prompt is visible on every free lesson, and add a plain-language line about the discount. A list is the one asset that builds regardless of platform changes.
-3. **Gary's current students and their families:** the easiest first sales and referrals. Ask students to tell friends at other schools; offer **[GUESS]** a referral thank-you (one month free), only if Gary agrees.
+3. **Gary's current students and their families:** the easiest first sales and referrals. Ask students to tell friends at other schools; **referral thank-you (approved by Gary):** one month free for the referrer, **[GUESS]** also for the friend who joins. Handled by hand at first: they email support with their friend's name, Gary adds a month (or a Paddle credit). Add a line about it on the pricing page once the process is settled.
 4. **Short-form video without a face:** voiceover and screen recordings of diagram builds, trace tables and exam answers on YouTube Shorts, TikTok and Instagram. **[GUESS]** 1 per week, batch-recorded.
 5. **Reddit and student forums** (r/igcse, r/alevel, Discord and Telegram study groups): answer questions helpfully, link a free lesson only when it directly answers the question. No spam.
 6. **Parents:** international-school parent groups on Facebook and WhatsApp, via teachers and families Gary knows, not cold posting.
@@ -70,13 +70,18 @@ Teachers and heads of department plan next year's resources from about March to 
 
 ## 7. First actions (next 2 weeks)
 
-1. Check Cloudflare Web Analytics and the Supabase tables: how many sign-ups are outside Gary's classes, and which pages bring visitors. This is the baseline.
-2. Confirm the discount mechanism and make the discount visible on the pricing page, with an end date for the 50% offer. (Site change: I can do this if you say so.)
-3. Add a clear sign-up/waitlist box to each free sample lesson.
-4. Pick 20 teachers from Gary's network and I'll draft a short personal email for Gary to edit and send himself.
-5. Start the school spreadsheet: 30 schools in the top 3 countries.
-6. Record one voiceover demo of a free lesson.
-7. Write the first SEO page from the Market Equilibrium or Programming Concepts lesson.
+**Done in this update (site changes pushed):**
+- Sale switch built, off until a Paddle discount id is entered (banner on home and pricing, discount applied at checkout).
+- "Launch news" box (home and pricing) reworded to "news and offers", since the site is live.
+- Free sample lessons now show "See plans" plus a "Free account" button to signed-out visitors.
+
+**Needs Gary:**
+1. In Paddle, create two discounts: 50% (to 31 Dec 2026) and 25% (to 30 Jun 2027), covering the All-Access prices first and then Basic, Full and Teacher. Send me the `dsc_...` ids (they are public, safe to share) and I will switch the banner on, or fill them into `SALE` in `site_data.py` yourself and run build.py.
+2. Check Cloudflare Web Analytics and Supabase sign-ups: how many are outside your classes, and which pages bring visitors. This is the baseline.
+3. Pick 20 teachers from your network; I draft a short personal email for you to send.
+4. Start the school spreadsheet: 30 schools in the top 3 countries.
+5. Record one voiceover demo of a free lesson.
+6. Write the first SEO page from the Market Equilibrium or Programming Concepts lesson.
 
 ## 8. How we will measure
 
@@ -93,7 +98,6 @@ Weekly, 15 minutes: visitors by country, sample-lesson views, sign-ups, list siz
 
 ## 10. Still open
 
-1. How is the discount applied at checkout, and does it cover Teacher and School plans?
-2. Confirm the priority country list in section 1.
-3. Referral thank-you (one month free): yes or no?
-4. OK for me to add the sign-up prompt to free lessons and a discount banner to the pricing page?
+1. Paddle discount ids for the 50% and 25% sales (and which plans: All-Access, Basic, Full, Teacher).
+2. Does the friend also get a month free in the referral offer?
+3. Exact exam end date for the 2027 sale end (currently 30 June 2027).

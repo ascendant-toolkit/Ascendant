@@ -31,7 +31,7 @@ import alevel_cs_extra  # noqa: E402
 import reword  # noqa: E402
 import split_full  # noqa: E402
 
-from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
+from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -593,13 +593,27 @@ HERO_CODE = """<pre class="lp-code" aria-label="Pseudocode trace example"><span 
 <span class="c">i = 3, total = 6</span></pre>"""
 
 
-NOTIFY = """<section class="sec" id="notify" aria-labelledby="nf"><div class="free-card"><h2 id="nf">Get launch news</h2>
-<p class="lede">Leave your email and we will tell you when paid plans open, plus any launch offers.</p>
+PLAN_NAMES = {"basic": "Basic", "full": "Full", "all": "All-Access", "teacher": "Teacher"}
+
+
+def sale_banner(root):
+    """Hidden banner; assets/sale.js shows it while a sale window with Paddle discount ids is running."""
+    wins = [{"until": w["until"], "pct": w["pct"], "ids": {k: v for k, v in w["ids"].items() if v}} for w in SALE]
+    wins = [w for w in wins if w["ids"]]
+    if not wins:
+        return ""
+    data = json.dumps({"wins": wins, "names": PLAN_NAMES}, separators=(",", ":")).replace("'", "&#39;")
+    return (f'<div class="sale-banner" id="sale-banner" data-sale=\'{data}\' hidden><b></b> <span></span> '
+            f'<a href="{root}pricing/">See plans</a></div><script src="{root}assets/sale.js"></script>')
+
+
+NOTIFY = """<section class="sec" id="notify" aria-labelledby="nf"><div class="free-card"><h2 id="nf">Get news and offers</h2>
+<p class="lede">Leave your email and we will tell you about new content, sale dates and offers.</p>
 <form class="joinform notifyform" novalidate>
 <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
 <label>I am a<select name="role"><option value="student">Student</option><option value="parent">Parent</option><option value="teacher">Teacher</option></select></label>
 <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
-<label class="chk consent"><input type="checkbox" name="consent" required> Email me about launch and new content. No spam, and you can opt out any time.</label>
+<label class="chk consent"><input type="checkbox" name="consent" required> Email me about offers and new content. No spam, and you can opt out any time.</label>
 <button class="btn" type="submit">Notify me</button><p class="msg" hidden role="status"></p></form></div></section>"""
 
 
@@ -644,7 +658,7 @@ def build_home():
              ("Sign in anywhere", "Your account follows you from school to home, on any phone, tablet or laptop."),
              ("Learn, practise, track", "Work through each chapter, take the assessments, and watch your progress build on your dashboard.")]
     steps_html = "".join(f'<li><span class="n">{i}</span><div><b>{t}</b><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps, 1))
-    body = f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Cambridge IGCSE and A-Level</p>
+    body = sale_banner("") + f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Cambridge IGCSE and A-Level</p>
 <h1 id="lp-title">A teaching and learning toolkit: for everyone</h1>
 <p class="lp-sub">Students &middot; Tutors &middot; Teachers &middot; Schools</p>
 <p class="lead">Your syllabus, fully resourced, chapter by chapter: with animated explainers, hands-on activities, exam questions with model answers, marked assessments and progress tracking, all in one place.</p>
@@ -951,7 +965,7 @@ def build_pricing():
         '<p class="lead">The full syllabus as interactive lessons, with assessments, model answers, exam practice and '
         "progress tracking in one place: the explaining, practising and marking, built for "
         "Cambridge Economics and Computer Science.</p></section>"
-        f"{cycle}"
+        f"{sale_banner('../')}{cycle}"
         '<p id="paid" class="paid" hidden role="status"><strong>Payment successful.</strong> New here? Open the email we sent you and choose '
         '<strong>Create your account</strong> (check spam or junk). Already have an account? <a href="../profile/">Sign in</a>.</p>'
         # Shown over the page the moment checkout completes, so a new buyer cannot miss the next step.
@@ -983,7 +997,7 @@ def build_pricing():
         f'<section class="sec" aria-labelledby="rf"><h2 id="rf">Plans, billing and refunds</h2>'
         f'<div class="faq">{faq_html}</div></section>')
 
-    cfg = json.dumps({"env": PADDLE["env"], "token": PADDLE["token"], "prices": pp, "teacherDiscount": PADDLE.get("teacher_first_month", "")}, separators=(",", ":"))
+    cfg = json.dumps({"env": PADDLE["env"], "token": PADDLE["token"], "prices": pp, "teacherDiscount": PADDLE.get("teacher_first_month", ""), "sale": [{"until": w["until"], "ids": w["ids"]} for w in SALE]}, separators=(",", ":"))
     paddle_js = '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>' if live else ""
     script = (paddle_js + "<script>(function(){"
               f"var CFG={cfg},cycle='y';"
@@ -1016,7 +1030,7 @@ def build_pricing():
               "document.querySelectorAll('.cta-buy').forEach(function(b){b.addEventListener('click',async function(){"
               "var s=document.querySelector('.subj[data-plan='+b.dataset.plan+']'),id=pid(b.dataset.plan,s&&s.value);if(!id)return;"
               "var o={items:[{priceId:id,quantity:1}]};"
-              "if(b.dataset.plan==='teacher'&&cycle==='m'&&CFG.teacherDiscount)o.discountId=CFG.teacherDiscount;"
+              "var sd=null,today=new Date().toISOString().slice(0,10);(CFG.sale||[]).forEach(function(w){if(!sd&&w.until>=today&&w.ids[b.dataset.plan])sd=w.ids[b.dataset.plan];});if(sd)o.discountId=sd;else if(b.dataset.plan==='teacher'&&cycle==='m'&&CFG.teacherDiscount)o.discountId=CFG.teacherDiscount;"
               "try{var ses=window.Site&&await Site.session();if(ses&&ses.user.email)o.customer={email:ses.user.email};}catch(e){}"
               "Paddle.Checkout.open(o);});});sync();}"
               "})();</script>")
@@ -1254,7 +1268,7 @@ PUBLIC_CTA_CSS = ("<style id=pub-cta-css>.pub-cta{position:fixed;left:12px;botto
                   "box-shadow:0 6px 24px rgba(0,0,0,.18);font:14px/1.45 -apple-system,Segoe UI,sans-serif}"
                   ".pub-cta b{display:block;font-size:15px;margin-bottom:2px}.pub-cta p{margin:0 0 10px}"
                   ".pub-cta a{display:inline-block;padding:7px 14px;border-radius:8px;background:#2b5d7c;color:#fff;text-decoration:none;font-weight:600}"
-                  ".pub-cta button{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6}"
+                  ".pub-cta a.alt{background:none;color:inherit;border:1px solid currentColor;margin-left:6px}.pub-cta button{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6}"
                   "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pub-cta{background:#1b232b;color:#e8edf0;border-color:#2c3842}"
                   ":root:not([data-theme=light]) .pub-cta a{background:#7fb6d6;color:#12171c}}"
                   ":root[data-theme=dark] .pub-cta{background:#1b232b;color:#e8edf0;border-color:#2c3842}:root[data-theme=dark] .pub-cta a{background:#7fb6d6;color:#12171c}"
@@ -1265,7 +1279,7 @@ def public_cta(home_href):
     return (PUBLIC_CTA_CSS + f'<div class="pub-cta" id="pub-cta" hidden><button type="button" aria-label="Close" '
             f'onclick="this.parentNode.hidden=true;try{{sessionStorage.setItem(\'pubcta\',1)}}catch(e){{}}">&times;</button>'
             f'<b>This is a free sample lesson</b><p>Plans unlock every chapter in your syllabus, with exam questions, progress tracking and topic tests.</p>'
-            f'<a href="{home_href}pricing/">See plans</a></div>'
+            f'<a href="{home_href}pricing/">See plans</a> <a class="alt" href="{home_href}profile/#signup">Free account</a></div>'
             "<script>window.addEventListener('load',function(){var c=document.getElementById('pub-cta');try{if(sessionStorage.getItem('pubcta'))return}catch(e){}"
             "var show=function(){c.hidden=false};if(!window.Site||!Site.sb){setTimeout(show,6000);return}Site.session().then(function(s){if(!s)setTimeout(show,6000)}).catch(function(){})})</script>")
 

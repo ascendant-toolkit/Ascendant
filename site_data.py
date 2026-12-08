@@ -35,6 +35,14 @@ PADDLE = {
     "teacher_first_month": "dsc_01m90375s7kf7sjdkj9jvddcdy",
 }
 
+# Time-limited sale. Each window applies from now until the end of "until" (UTC). "ids" maps a plan (basic, full, all,
+# teacher) to a Paddle discount id (dsc_...) created in the Paddle dashboard. The banner and the checkout discount switch on
+# only for plans that have an id, so nothing is advertised that Paddle will not apply. Note: 2027 end date is an assumption.
+SALE = [
+    {"until": "2026-12-31", "pct": 50, "ids": {}},
+    {"until": "2027-06-30", "pct": 25, "ids": {}},
+]
+
 
 
 # Each course: key -> metadata. 'levels' is used by A-Level courses (AS / A Level split).
