@@ -19,7 +19,10 @@
     if ($("#joinbtn")) { $("#joinbtn").textContent = "My plan"; $("#joinbtn").setAttribute("href", "profile/#plan"); }
     if ($("#sample")) $("#sample").hidden = true;
     if ($("#samples")) $("#samples").hidden = true;
-    if (!me.is_admin) cards.forEach((a) => { a.hidden = !me.subjects.includes(a.dataset.homeCourse); });
+    if (!me.is_admin) {
+      cards.forEach((a) => { a.hidden = !me.subjects.includes(a.dataset.homeCourse); });
+      document.querySelectorAll("[data-soon]").forEach((a) => { a.hidden = true; });
+    }
     if ($("#pitch")) {
       $("#pitch").hidden = true;
       $("#mine").hidden = false;

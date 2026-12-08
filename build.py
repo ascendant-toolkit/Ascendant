@@ -646,7 +646,8 @@ def build_home():
                      f'<span class="t">{subj}</span><span class="code">Cambridge {code}</span>'
                      f'<span class="sub">{SYL_BLURB[ckey]}</span>'
                      f'<span class="count">{plural(n, "activity")} across {chs} chapters</span></a>')
-    nsyl = NUM_WORDS.get(len(SYLLABI), str(len(SYLLABI))).capitalize()
+    soon = "".join(f'<div class="card course syl empty" data-soon><span class="tag">IGCSE and A-Level</span><span class="t">{subj}</span>'
+                   f'<span class="code">Cambridge</span><span class="count zero">Coming soon</span></div>' for subj in ("Business", "Mathematics"))
     by_slug = {a["slug"]: a for a in ARTIFACTS}
     pick = [("ig-econ", "IGCSE Economics", "ig-market-equilibrium"), ("a-econ", "A-Level Economics", "market-structures-lab"),
             ("ig-cs", "IGCSE Computer Science", "ig-cs-programming-concepts"), ("a-cs", "A-Level Computer Science", "insertion-sort")]
@@ -670,8 +671,8 @@ def build_home():
 <article class="card" data-accent="amber">{about_page.icon("tutor")}<h3 class="t">Tutors</h3><p class="sub">Make every session visual. Your students join free to take tests, and you see their scores.</p><a class="go" href="pricing/#ts">Plan for tutors →</a></article>
 <article class="card" data-accent="teal">{about_page.icon("student")}<h3 class="t">Students</h3><p class="sub">Understand it, practise it and get exam ready, with feedback and progress you can see.</p><a class="go" href="pricing/">Student plans →</a></article></div></section>
 
-<section class="sec" aria-labelledby="syl"><h2 id="syl">{nsyl} Cambridge syllabuses</h2>
-<p class="lede">Built chapter by chapter against the syllabus.</p><div class="grid two">{"".join(cards)}</div>
+<section class="sec" aria-labelledby="syl"><h2 id="syl">Cambridge syllabuses</h2>
+<p class="lede">Built chapter by chapter against the syllabus.</p><div class="grid two">{"".join(cards)}{soon}</div>
 <p class="hint" id="homehint" hidden>Sign in on the <a href="profile/">Profile</a> page to open your courses.</p></section>
 
 <section class="sec lp-final" id="samples"><h2>Try a free lesson</h2>
