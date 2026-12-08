@@ -321,7 +321,7 @@
 
   // ---------- admin console ----------
   async function loadAdmin() {
-    const [{ data: people, error }, { data: prog }, { data: teachers }, { data: attempts }, { data: schools }, { data: schoolTeachers }, { data: ents }] = await Promise.all([
+    const [{ data: people, error }, { data: prog }, { data: teachers }, { data: attempts }, { data: schools }, { data: schoolTeachers }, { data: ents }, { data: stale }] = await Promise.all([
       sb.from("profiles").select("*").order("name"),
       sb.rpc("admin_progress"),
       sb.from("teachers").select("*").order("name"),
@@ -329,12 +329,13 @@
       sb.from("schools").select("*").order("name"),
       sb.from("school_teachers").select("*").order("name"),
       sb.from("entitlements").select("*"),
+      sb.rpc("admin_stale_passwords"),  // no data until schema v18 is applied: the label just does not show
     ]);
     if (error) throw error;
     const byEmail = new Map();
     (prog || []).forEach((r) => { if (!byEmail.has(r.email)) byEmail.set(r.email, new Map()); byEmail.get(r.email).set(r.slug, r.done_at); });
     return { people: people || [], teachers: teachers || [], byEmail, attempts: attempts || [],
-             schools: schools || [], schoolTeachers: schoolTeachers || [], ents: ents || [] };
+             schools: schools || [], schoolTeachers: schoolTeachers || [], ents: ents || [], stale: new Set(stale || []) };
   }
 
   // A student's subjects: their own plus their school's while its licence runs.
@@ -378,8 +379,11 @@
   }
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
+  const staleTag = (state, p) => state.stale.has(p.email)
+    ? ' <span class="pill soft" title="The listed password no longer opens this login. Reset login puts it back.">Password out of date</span>' : "";
+
   function pwGroups(state) {
-    const rows = (list) => `<div class="tablewrap"><table class="tbl"><thead><tr><th>Student</th><th>Email</th><th>Password</th></tr></thead><tbody>${list.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.email)}${p.email2 ? `<br>${esc(p.email2)}` : ""}</td><td><code>${esc(p.password)}</code></td></tr>`).join("")}</tbody></table></div>`;
+    const rows = (list) => `<div class="tablewrap"><table class="tbl"><thead><tr><th>Student</th><th>Email</th><th>Password</th></tr></thead><tbody>${list.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.email)}${p.email2 ? `<br>${esc(p.email2)}` : ""}</td><td><code>${esc(p.password)}</code>${staleTag(state, p)}</td></tr>`).join("")}</tbody></table></div>`;
     const group = (title, list) => `<details class="cls pwgrp"><summary><h3>${esc(title)}</h3><span class="hint">${plural(list.length, "student")}</span></summary>${list.length ? rows(list) : '<p class="hint">No students in this class yet.</p>'}</details>`;
     const out = CLASS_LIST.map((c) => {
       const ids = c.groups.map((g) => g.id);
@@ -395,7 +399,7 @@
       const mine = subjectsOf(state, p), all = subjectSlugs(mine), d = state.byEmail.get(p.email) || new Map();
       const n = [...all].filter((s) => d.has(s)).length;
       const status = p.signed_up_at ? (p.last_seen ? "Active " + fmt(p.last_seen) : "Signed up") : "Not signed up";
-      return `<tr data-email="${esc(p.email)}"><td><b>${esc(p.name)}</b>${p.reset_requested_at ? ' <span class="pill soft">Reset requested</span>' : ""}<br><span class="hint">${esc(p.email)}${p.email2 ? `<br>${esc(p.email2)}` : ""}</span></td>
+      return `<tr data-email="${esc(p.email)}"><td><b>${esc(p.name)}</b>${p.reset_requested_at ? ' <span class="pill soft">Reset requested</span>' : ""}${staleTag(state, p)}<br><span class="hint">${esc(p.email)}${p.email2 ? `<br>${esc(p.email2)}` : ""}</span></td>
         <td><div class="pills">${pills(mine)}</div></td><td>${esc(status)}</td><td>${pct(n, all.size)}%<br><span class="hint">${n}/${all.size}</span></td>
         <td class="acts"><button class="mini ok" data-act="view">Progress</button><button class="mini" data-act="access">Access</button><button class="mini" data-act="edit">Edit</button><button class="mini" data-act="reset">Reset login</button><button class="mini danger" data-act="del">Delete</button></td></tr>`;
     }).join("");
@@ -591,7 +595,7 @@
           ${state.schools.length ? `<label>School or tutor (optional: puts them on that licence)<select name="school">${schoolOptions(state)}</select></label>` : ""}
           <button class="btn" type="submit">Add students</button><p class="msg" hidden></p></form></section></div>
       <div class="tabpanel" data-panel="pw"><section class="card block"><h3>Student passwords (${state.people.length})</h3>
-        <p class="hint">Assigned passwords, visible to admins only. Students sign in with these. If a student changes their own password this list is out of date; Reset login puts it back to the listed one.</p>
+        <p class="hint">Assigned passwords, visible to admins only. Students sign in with these. “Password out of date” means the listed one no longer works, usually because the student changed it; Reset login puts it back.</p>
         <div class="row"><span></span><button class="mini" id="copypw">Copy as table</button></div>
         ${pwGroups(state)}</section>
       <section class="card block"><h3>Co-teachers</h3>

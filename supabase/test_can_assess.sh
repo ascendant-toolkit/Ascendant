@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the v16 can_assess and v17 revokes from schema.sql against throwaway tables in a temporary local Postgres.
+# Runs the v16 can_assess, v17 revokes and v18 stale-password check from schema.sql against throwaway tables in a temporary local Postgres.
 # Usage: sh supabase/test_can_assess.sh
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -83,6 +83,36 @@ do $$ begin
     raise exception 'FAILED: direct call allowed';
   exception when insufficient_privilege then raise notice 'direct call refused, site function works';
   end;
+end $$;
+reset role;
+
+-- v18: only listed passwords that fail against a login are reported, and only to the admin.
+create extension pgcrypto;
+create schema auth;
+create table auth.users (email text, encrypted_password text);
+alter table profiles add column password text;
+create function is_admin() returns boolean language sql as $$ select current_setting('test.admin', true) = 'yes' $$;
+SQL
+awk '/^-- ========== v(19|[2-9][0-9]):/{on=0} /^-- ========== v18:/{on=1} on' "$here/schema.sql"
+cat <<'SQL'
+insert into profiles (email, email2, password) values
+  ('same@x', null, 'listed-one'), ('changed@x', null, 'listed-two'), ('second@x', 'parent@x', 'listed-three'),
+  ('nologin@x', null, 'listed-four'), ('own@x', null, '');
+insert into auth.users values ('same@x', crypt('listed-one', gen_salt('bf'))), ('changed@x', crypt('their-own', gen_salt('bf'))),
+  ('second@x', crypt('listed-three', gen_salt('bf'))), ('parent@x', crypt('parent-own', gen_salt('bf'))), ('own@x', crypt('abc', gen_salt('bf')));
+do $$
+declare got text;
+begin
+  begin
+    perform admin_stale_passwords();
+    raise exception 'FAILED: non-admin allowed';
+  exception when raise_exception then if sqlerrm <> 'Admins only' then raise; end if;
+  end;
+  perform set_config('test.admin', 'yes', false);
+  select string_agg(e, ',' order by e) into got from admin_stale_passwords() e;
+  if got is distinct from 'changed@x,second@x' then raise exception 'FAILED: got %', got; end if;
+  if has_function_privilege('anon', 'admin_stale_passwords()', 'execute') then raise exception 'FAILED: anon can run it'; end if;
+  raise notice 'stale password check passed';
 end $$;
 SQL
 } | psql -h "$tmp" -U postgres -d postgres -v ON_ERROR_STOP=1 -q

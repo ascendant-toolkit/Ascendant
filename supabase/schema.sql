@@ -1876,3 +1876,20 @@ revoke execute on function public.tier_at_least(text, text[], text) from public,
 revoke execute on function public.school_access(text) from public, anon, authenticated;
 revoke execute on function public.effective_subjects(text) from public, anon, authenticated;
 revoke execute on function public._reminder_done(text, text, text) from public, anon, authenticated;
+
+
+-- ========== v18: flag listed passwords that no longer work ==========
+-- Admin only. Returns students whose password on the list does not open one of their logins (usually because they changed
+-- it themselves). It returns email addresses only: no password or hash leaves the database.
+create or replace function public.admin_stale_passwords() returns setof text
+language plpgsql security definer set search_path = public, extensions, auth as $$
+begin
+  if is_admin() is not true then raise exception 'Admins only'; end if;
+  return query
+    select p.email from profiles p
+     where coalesce(p.password, '') <> ''
+       and exists (select 1 from auth.users u where lower(u.email) in (p.email, p.email2)
+                    and u.encrypted_password <> crypt(p.password, u.encrypted_password));
+end $$;
+revoke execute on function public.admin_stale_passwords() from public, anon;
+grant execute on function public.admin_stale_passwords() to authenticated;
