@@ -51,12 +51,19 @@ esc = html.escape
 SEARCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
 
 
-STAMP = str(int(__import__("time").time()))
+def asset_version(name):
+    """Short hash of an asset's contents, or "" if the site has no such asset."""
+    f = ROOT / "assets" / name
+    return hashlib.sha1(f.read_bytes()).hexdigest()[:10] if f.is_file() else ""
 
 
 def bust(text):
-    """Version the site's own css/js so browsers fetch fresh copies after each build."""
-    return re.sub(r'(assets/[\w.-]+\.(?:js|css))(")', r"\1?v=" + STAMP + r"\2", text)
+    """Version the site's own css/js so browsers fetch fresh copies when a file changes.
+    Hashing the contents, not the build time, leaves unaffected pages untouched."""
+    def versioned(m):
+        v = asset_version(m[1])
+        return f"{m[0]}?v={v}" if v else m[0]
+    return re.sub(r'assets/([\w.-]+\.(?:js|css))(?=")', versioned, text)
 
 
 def write(rel, content):
