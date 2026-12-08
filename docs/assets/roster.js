@@ -35,7 +35,7 @@
   }
 
   const fmt = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
-  const TIER_NAMES = { free: "Free", basic: "Basic", full: "Full", vip: "VIP" };
+  const TIER_NAMES = { free: "Free", basic: "Basic", full: "Full", vip: "All-Access" };
   const isLive = (sc) => !sc.expires_at || new Date(sc.expires_at) > new Date();
   // Seats: old-style licences cap total students; per-subject licences cap each subject (seat_limits overrides seats).
   const seatCap = (sc, k) => (sc.per_subject ? Number(sc.seat_limits?.[k] ?? sc.seats) : sc.seats);

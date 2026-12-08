@@ -17,9 +17,10 @@
   const classSubjects = (ids) => [...new Set(CLASSES.filter((c) => ids.includes(c.id)).map((c) => c.subject))];
   const union = (a, b) => [...new Set([...a, ...b])];
 
-  const TIERS = ["free", "basic", "full", "vip"], TIER_NAMES = { free: "Free", basic: "Basic", full: "Full", vip: "VIP" };
+  const TIERS = ["free", "basic", "full", "vip"], TIER_NAMES = { free: "Free", basic: "Basic", full: "Full", vip: "All-Access" };
+  // The student plans on sale are Basic and Full; other levels are listed only where a record already has one.
   const tierSelect = (name, v = "full", label = "Tier") =>
-    `<label>${label}<select name="${name}">${TIERS.map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${TIER_NAMES[t]}</option>`).join("")}</select></label>`;
+    `<label>${label}<select name="${name}">${TIERS.filter((t) => t === "basic" || t === "full" || t === v).map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${TIER_NAMES[t]}</option>`).join("")}</select></label>`;
   const isLive = (sc) => !sc.expires_at || new Date(sc.expires_at) > new Date();
   // Seats: old-style licences cap total students; per-subject licences cap each subject (seat_limits overrides seats).
   const seatCap = (sc, k) => (sc.per_subject ? Number(sc.seat_limits?.[k] ?? sc.seats) : sc.seats);
@@ -30,7 +31,7 @@
   const seatText = (sc, studs) => (sc.per_subject
     ? sc.products.map((k) => `${shortTitle(k)} ${seatsUsed(sc, studs, k)}/${seatCap(sc, k)}`).join(", ") + " seats used"
     : `${studs.length} of ${sc.seats} seats used`);
-  const licenceLine = (sc, studs) => `${TIER_NAMES[sc.tier]} · ${seatText(sc, studs)} · ${sc.expires_at ? (isLive(sc) ? "ends " : "ended ") + fmt(sc.expires_at) : "no end date"}`;
+  const licenceLine = (sc, studs) => `${planName(sc)} · ${seatText(sc, studs)} · ${sc.expires_at ? (isLive(sc) ? "ends " : "ended ") + fmt(sc.expires_at) : "no end date"}`;
 
   const { genPassword, parseStudentLines } = window.Roster;  // assets/roster.js
 
@@ -435,23 +436,62 @@
   const dateValue = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
   const endOfDay = (v) => (v ? new Date(v + "T23:59:59").toISOString() : null);
 
-  const licenceFields = (sc = {}) => `
-    <div class="fields3"><label>Type<select name="kind">${[["school", "School"], ["tutor", "Tutor"]].map(([k, l]) => `<option value="${k}" ${k === (sc.kind || "school") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-      <label>Name<input name="sname" value="${esc(sc.name || "")}" required placeholder="School, or the tutor's name or business"></label></div>
-    <p class="hint">Subjects on the licence</p><div class="chks">${subjectBoxes(sc.products || [])}</div>
-    <div class="fields3">${tierSelect("tier", sc.tier || "full")}
-      <label>Seats<input type="number" name="seats" min="0" value="${sc.seats ?? 30}" required></label>
-      <label>End date<input type="date" name="ends" value="${dateValue(sc.expires_at)}"></label></div>
-    <label class="chk"><input type="checkbox" name="persub" ${sc.per_subject ? "checked" : ""}> Seats are per subject (each student takes the subjects their teacher picks; Seats above is the limit for each subject)</label>
-    <details><summary class="hint">Different seat limit for a subject (optional, per-subject licences)</summary><div class="fields3">${COURSE_KEYS.map((k) =>
-      `<label>${esc(shortTitle(k))}<input type="number" min="0" name="lim-${k}" value="${sc.seat_limits?.[k] ?? ""}" placeholder="${sc.seats ?? 30}"></label>`).join("")}</div></details>
+  // The teacher plans on sale; must match supabase/functions/paddle-webhook/licence.ts. Anything else is "custom".
+  const TEACHER_PLANS = {
+    pro: { name: "Teacher Pro", about: "all four courses, 60 students", products: ["ig-econ", "ig-cs", "a-econ", "a-cs"], seats: 60 },
+    "single-econ": { name: "Teacher Pro Single: Economics", about: "IGCSE and A-Level, 30 students", products: ["ig-econ", "a-econ"], seats: 30 },
+    "single-cs": { name: "Teacher Pro Single: Computer Science", about: "IGCSE and A-Level, 30 students", products: ["ig-cs", "a-cs"], seats: 30 },
+  };
+  const freePlaces = (sc) => sc.student_tier === "free" && !!sc.student_tests;
+  const planOf = (sc) => (!sc.id ? "pro" : (freePlaces(sc) && !sc.per_subject && Object.keys(TEACHER_PLANS).find((k) => {
+    const p = TEACHER_PLANS[k].products;
+    return p.length === (sc.products || []).length && p.every((c) => sc.products.includes(c));
+  })) || "custom");
+  const planName = (sc) => TEACHER_PLANS[planOf(sc)]?.name || (freePlaces(sc) ? "Custom, students join free" : `${TIER_NAMES[sc.tier]} for students`);
+
+  const licenceFields = (sc = {}) => {
+    const plan = planOf(sc);
+    return `
+    <label>Plan<select name="plan">${Object.entries(TEACHER_PLANS).map(([k, p]) => `<option value="${k}" ${k === plan ? "selected" : ""}>${p.name} (${p.about})</option>`).join("")}
+      <option value="custom" ${plan === "custom" ? "selected" : ""}>School or custom licence</option></select></label>
+    <p class="hint" data-for="teacher">As sold on the Plans page: the teacher gets everything in Full for these courses. Students join free for topic tests, assessments and homework; lessons need their own plan.</p>
+    <label>Name<input name="sname" value="${esc(sc.name || "")}" required placeholder="School, or the tutor's name or business"></label>
+    <fieldset data-for="custom" class="bare">
+      <label>Type<select name="kind">${[["school", "School"], ["tutor", "Tutor"]].map(([k, l]) => `<option value="${k}" ${k === (sc.kind || "school") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <p class="hint">Subjects on the licence</p><div class="chks">${subjectBoxes(sc.products || [])}</div>
+      <label class="chk"><input type="checkbox" name="freeplaces" ${sc.id && freePlaces(sc) ? "checked" : ""}> Students join free (tests and homework only; lessons need their own plan)</label>
+      ${tierSelect("tier", sc.tier || "full", "Access level (for the teachers, and for students unless they join free)")}
+    </fieldset>
+    <div class="fields3"><label>Student places<input type="number" name="seats" min="0" value="${sc.seats ?? TEACHER_PLANS.pro.seats}" required></label>
+      <label>End date <span class="hint">(empty = no end)</span><input type="date" name="ends" value="${dateValue(sc.expires_at)}"></label></div>
+    <fieldset data-for="custom" class="bare">
+      <label class="chk"><input type="checkbox" name="persub" ${sc.per_subject ? "checked" : ""}> Places are per subject (each student takes the subjects their teacher picks; the number above is the limit for each subject)</label>
+      <details><summary class="hint">Different limit for a subject (optional, per-subject licences)</summary><div class="fields3">${COURSE_KEYS.map((k) =>
+        `<label>${esc(shortTitle(k))}<input type="number" min="0" name="lim-${k}" value="${sc.seat_limits?.[k] ?? ""}" placeholder="${sc.seats ?? 30}"></label>`).join("")}</div></details>
+    </fieldset>
     <label>Note (optional)<input name="snote" value="${esc(sc.note || "")}"></label>`;
-  const licenceValues = (f) => ({
-    kind: f.elements.kind.value, name: f.elements.sname.value.trim(), products: [...f.querySelectorAll("[name=subj]:checked")].map((c) => c.value),
-    tier: f.elements.tier.value, seats: Number(f.elements.seats.value), expires_at: endOfDay(f.elements.ends.value), note: f.elements.snote.value.trim() || null,
-    per_subject: f.elements.persub.checked,
-    seat_limits: (() => { const o = {}; COURSE_KEYS.forEach((k) => { const v = f.elements["lim-" + k].value; if (v !== "") o[k] = Number(v); }); return Object.keys(o).length ? o : null; })(),
-  });
+  };
+  // Show only the fields the chosen plan uses, and start its places at the number sold.
+  function wireLicence(f) {
+    const pick = f.elements.plan;
+    const show = () => f.querySelectorAll("[data-for]").forEach((el) => {
+      el.hidden = el.disabled = el.dataset.for !== (pick.value === "custom" ? "custom" : "teacher");
+    });
+    pick.onchange = () => { if (TEACHER_PLANS[pick.value]) f.elements.seats.value = TEACHER_PLANS[pick.value].seats; show(); };
+    show();
+  }
+  const licenceValues = (f, sc = {}) => {
+    const plan = TEACHER_PLANS[f.elements.plan.value];
+    const base = { name: f.elements.sname.value.trim(), seats: Number(f.elements.seats.value),
+      expires_at: endOfDay(f.elements.ends.value), note: f.elements.snote.value.trim() || null };
+    if (plan) return { ...base, kind: "tutor", products: plan.products, tier: "full", student_tier: "free", student_tests: true, per_subject: false, seat_limits: null };
+    const free = f.elements.freeplaces.checked, had = freePlaces(sc);
+    return { ...base, kind: f.elements.kind.value, products: [...f.querySelectorAll("[name=subj]:checked")].map((c) => c.value),
+      tier: f.elements.tier.value, student_tier: free ? "free" : had ? null : sc.student_tier ?? null, student_tests: free || (!had && !!sc.student_tests),
+      per_subject: f.elements.persub.checked,
+      seat_limits: (() => { const o = {}; COURSE_KEYS.forEach((k) => { const v = f.elements["lim-" + k].value; if (v !== "") o[k] = Number(v); }); return Object.keys(o).length ? o : null; })(),
+    };
+  };
 
   function schoolsPanel(state) {
     const list = state.schools.map((sc) => {
@@ -473,7 +513,7 @@
       </details>`;
     }).join("");
     return `<section class="card block"><h3>New school or tutor</h3>
-        <p class="hint">A licence, for a school or a private tutor, covers the ticked subjects at one tier for a number of student seats. Its teachers sign in on the Profile page and add their own students, up to the seat limit. Students lose access when the end date passes; their progress is kept.</p>
+        <p class="hint">Pick the plan, create the licence, then open it below and add the teacher. Teachers sign in on the Profile page and add their own students, up to the number of places. Access through the licence stops when the end date passes; progress is kept.</p>
         <form id="f-school">${licenceFields()}<button class="btn" type="submit">Create licence</button><p class="msg" hidden></p></form></section>
       ${list || '<p class="hint">No schools or tutors yet.</p>'}`;
   }
@@ -483,7 +523,7 @@
   // paddle-admin function). Gifts are manual rows: free, never billed, any subject or All-Access, optionally until a date.
   // What the student can open is the best active row per subject, plus their school or tutor licence.
   const PRODUCTS = [...COURSE_KEYS, "school-all"];
-  const productName = (k) => (k === "school-all" ? "All-Access (every subject)" : catalog.courses[k]?.title || k);
+  const productName = (k) => (k === "school-all" ? "All-Access (every course)" : catalog.courses[k]?.title || k);
   const RANKS = { free: 0, basic: 1, full: 2, vip: 3 };
   const activeEnt = (e) => new Date(e.starts_at) <= new Date() && (!e.expires_at || new Date(e.expires_at) > new Date());
   function accessHtml(state, p) {
@@ -496,7 +536,9 @@
       const top = tiers.sort((a, b) => RANKS[b.t] - RANKS[a.t])[0];
       return top ? `<li><b>${esc(catalog.courses[k].title)}</b>: ${TIER_NAMES[top.t]} <span class="hint">(${esc(top.why)})</span></li>` : "";
     }).join("");
-    const tierOpts = (v) => ["basic", "full", "vip"].map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${TIER_NAMES[t]}</option>`).join("");
+    // All-Access is every course at its own level; a single course is sold as Basic or Full.
+    const tierOpts = (prod, v) => (prod === "school-all" ? ["vip"] : ["basic", "full"]).concat(v).filter((t, i, all) => t && all.indexOf(t) === i)
+      .map((t) => `<option value="${t}" ${t === (v || (prod === "school-all" ? "vip" : "full")) ? "selected" : ""}>${TIER_NAMES[t]}</option>`).join("");
     const left = PRODUCTS.filter((k) => !gifts.some((g) => g.product === k));
     return `<div class="row"><h3>Access: ${esc(p.name)}</h3><button class="btn ghost" value="close" formnovalidate>Close</button></div><p class="hint">${esc(p.email)}</p>
       <section class="card block"><h4 style="margin-top:0">What they can open now</h4>${best ? `<ul class="plain">${best}</ul>` : '<p class="hint">Only the free samples.</p>'}</section>
@@ -507,19 +549,27 @@
           : '<p class="hint">Not paying for anything.</p>'}</section>
       <section class="card block"><h4 style="margin-top:0">Gifts</h4><p class="hint">Free access you give: family, a favour, a goodwill upgrade. Nobody is charged and Paddle is not touched. If they also pay for the subject, they get whichever is higher.</p>
         ${gifts.length ? `<div class="tablewrap"><table class="tbl"><tbody>${gifts.map((e) => `<tr data-g="${e.product}"><td><b>${esc(productName(e.product))}</b>${activeEnt(e) ? "" : ' <span class="pill soft">Ended</span>'}</td>
-            <td><select class="g-tier" aria-label="Tier">${tierOpts(e.tier)}</select></td><td><input type="date" class="g-until" value="${e.expires_at ? dateValue(e.expires_at) : ""}" aria-label="Until (empty = no end)"></td>
+            <td><select class="g-tier" aria-label="Plan">${tierOpts(e.product, e.tier)}</select></td><td><input type="date" class="g-until" value="${e.expires_at ? dateValue(e.expires_at) : ""}" aria-label="Until (empty = no end)"></td>
             <td><input class="g-note" value="${esc(e.note || "")}" placeholder="Note" aria-label="Note"></td>
             <td class="acts"><button type="button" class="mini ok" data-gsave="1">Save</button><button type="button" class="mini danger" data-gdel="1">Remove</button></td></tr>`).join("")}</tbody></table></div>` : '<p class="hint">No gifts.</p>'}
         ${left.length ? `<div class="fields3" style="margin-top:12px"><label>Give<select id="ng-prod">${left.map((k) => `<option value="${k}">${esc(productName(k))}</option>`).join("")}</select></label>
-          <label>Tier<select id="ng-tier">${tierOpts("full")}</select></label><label>Until <span class="hint">(optional)</span><input type="date" id="ng-until"></label></div>
+          <label>Plan<select id="ng-tier">${tierOpts(left[0])}</select></label><label>Until <span class="hint">(optional)</span><input type="date" id="ng-until"></label></div>
         <label>Note <span class="hint">(optional, for you)</span><input id="ng-note" placeholder="e.g. family, or goodwill after a bug"></label>
         <p><button type="button" class="btn" id="ng-add">Give access</button></p>` : ""}</section>
-      ${sc ? `<section class="card block"><h4 style="margin-top:0">Through ${esc(sc.name)}</h4><p class="hint">${esc(schoolSubs(sc, p).map((k) => catalog.courses[k]?.title || k).join(", "))} at ${TIER_NAMES[sc.student_tier || sc.tier]}${sc.student_tests ? ", plus topic tests and assessments" : ""}, ${isLive(sc) ? (sc.expires_at ? "until " + fmt(sc.expires_at) : "no end date") : "ended"}. Change it in Schools &amp; tutors.</p></section>` : ""}
+      ${sc ? `<section class="card block"><h4 style="margin-top:0">Through ${esc(sc.name)}</h4><p class="hint">${esc(schoolSubs(sc, p).map((k) => catalog.courses[k]?.title || k).join(", "))} at ${TIER_NAMES[sc.student_tier || sc.tier]} level${sc.student_tests ? ", plus topic tests and assessments" : ""}, ${isLive(sc) ? (sc.expires_at ? "until " + fmt(sc.expires_at) : "no end date") : "ended"}. Change it in Schools &amp; tutors.</p></section>` : ""}
       <p class="msg" id="acc-msg" hidden></p>`;
   }
   function openAccess(state, p, host) {
     const dlg2 = $("#dlg2"), f = $("#f-view");
-    const draw = () => { f.innerHTML = accessHtml(state, p); };
+    const draw = () => {
+      f.innerHTML = accessHtml(state, p);
+      const prod = $("#ng-prod", f);
+      if (!prod) return;
+      const fit = () => { $("#ng-tier", f).innerHTML = (prod.value === "school-all" ? ["vip"] : ["full", "basic"])
+        .map((t) => `<option value="${t}">${TIER_NAMES[t]}</option>`).join(""); };
+      prod.onchange = fit;
+      fit();
+    };
     const say = (t, ok) => msg($("#acc-msg", f), t, ok);
     const reload = async (note) => { Object.assign(state, await loadAdmin()); draw(); if (note) say(note, true); };
     draw();
@@ -724,6 +774,7 @@
       if (error) alert(error.message); else renderAdmin(host);
     });
 
+    wireLicence($("#f-school"));
     $("#f-school").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target, m = $(".msg", f), v = licenceValues(f);
@@ -741,10 +792,11 @@
       f.innerHTML = `<h3>Edit licence</h3>${licenceFields(sc)}
         <p class="hint">Lowering seats below the number of students doesn't remove anyone, but no one can be added until there's room.</p>
         <div class="row"><button class="btn" value="save">Save</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>`;
+      wireLicence(f);
       dlg.showModal();
       f.onsubmit = async (ev) => {
         if (ev.submitter?.value !== "save") return;
-        const v = licenceValues(f);
+        const v = licenceValues(f, sc);
         if (!v.products.length) { ev.preventDefault(); return alert("Tick at least one subject."); }
         const { error } = await sb.from("schools").update(v).eq("id", sc.id);
         if (error) return alert(error.message);
