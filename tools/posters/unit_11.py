@@ -269,10 +269,10 @@ def p116():
             graphs(280, [("Tariff removed on a partner", "", creation)]),
             para("Imports rise from Q2Q3 to Q1Q4. Shaded areas: welfare gains.", 17, MUTED, False, True)]),
                (1, "5  Creation or diversion?", "11.6.3", RED, [
-            para("A joins a customs union with B. Tariff before: 50%. C stays outside.", 17),
+            para("A joins a customs union with B. The 50% import tariff then applies only to C.", 17),
             table(["Unit cost", "Good 1", "Good 2"], [["A (home)", "£20", "£20"], ["B (partner)", "£14", "£13"],
-                  ["C (outsider)", "not made", "£10"], ["Before", "Home, £20", "C, £15"], ["After", "B, £14", "B, £13"]], RED, 0.34, 17),
-            para("Good 1: creation, to a cheaper producer. Good 2: diversion, from the lowest cost one.", 17, RED, True)])]),
+                  ["C (outsider)", "£16", "£10"], ["Buys before", "A, £20", "C, £15"], ["Buys after", "B, £14", "B, £13"]], RED, 0.34, 17),
+            para("Good 1: creation (A to cheaper B). Good 2: diversion (C, cost £10, to B, cost £13).", 17, RED, True)])]),
     ], ["A union may bring both creation and diversion: judge which is likely to be larger.",
         "Consider dynamic effects too: competition, economies of scale and investment."])
 
