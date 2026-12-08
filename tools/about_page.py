@@ -70,7 +70,7 @@ def body(chapter_tabs, faq, contact_school):
         + '<p class="hint">Economics and Computer Science are on the site now. More subjects will follow as it grows.</p>'
         '<h2>Our story</h2><div class="ab-story">'
         '<p>Ascendant began when our founder took two years out of the classroom to try tutoring online. It quickly became clear that there was a serious lack of '
-        'visual, engaging resources for teaching Cambridge International courses, so they set about building a full suite of materials to help tutors facing the same problem.</p>'
+        'visual, engaging resources for teaching Cambridge International courses, so they set about building a full suite of materials to help tutors and teachers facing the same problem.</p>'
         '<p>Now back in full-time teaching, our founder has passed the project to a team of educators, who are ready to expand the site into other subjects.</p></div>')
 
     audience = (
