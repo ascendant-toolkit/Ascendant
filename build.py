@@ -649,7 +649,7 @@ def build_home():
 <section class="sec" aria-labelledby="val"><h2 id="val">Everything a department needs, ready to teach</h2>
 <p class="lede">Spend less time building and marking resources. Every chapter arrives fully resourced, and every student's progress is easy to see.</p>
 <div class="lp-compare">
-<div class="lp-col"><span class="lp-tag">In the classroom</span><b class="lp-pt">Ready to teach</b><p>Lessons, animations and interactive labs for the whole syllabus, with a delivery mode for teaching from the front.</p></div>
+<div class="lp-col"><span class="lp-tag">In the classroom</span><b class="lp-pt">Ready to teach</b><p>Lessons, animations and interactive labs for the whole syllabus, ready to show from the front of the room.</p></div>
 <div class="lp-col"><span class="lp-tag">Assessment</span><b class="lp-pt">Marked for you</b><p>Short assessments are marked instantly with feedback, so teachers get their time back.</p></div>
 <div class="lp-col"><span class="lp-tag">Progress</span><b class="lp-pt">See who is keeping up</b><p>Class dashboards show what each student has finished and how they scored.</p></div>
 <div class="lp-col"><span class="lp-tag">At home</span><b class="lp-pt">Learning that carries on</b><p>Students pick up where they left off on any device, for revision and independent study.</p></div></div></section>
@@ -672,7 +672,7 @@ def build_home():
 <section class="sec" aria-labelledby="who"><h2 id="who">Built for the way you study or teach</h2>
 <div class="lp-who">
 <article class="card" data-accent="teal"><h3 class="t">Students</h3><p class="sub">Learn from home or school, take marked assessments with instant feedback, and see exactly what is left to cover.</p><a class="go" href="pricing/">Student plans →</a></article>
-<article class="card" data-accent="indigo"><h3 class="t">Teachers</h3><p class="sub">Ready-made lessons for the whole syllabus, class progress at a glance, and a delivery mode for the classroom. Less time building resources.</p><a class="go" href="pricing/">Teacher plan →</a></article>
+<article class="card" data-accent="indigo"><h3 class="t">Teachers</h3><p class="sub">Ready-made lessons for the whole syllabus, and class progress at a glance. Less time building resources.</p><a class="go" href="pricing/">Teacher plan →</a></article>
 <article class="card" data-accent="plum"><h3 class="t">Schools and tutors</h3><p class="sub">One licence for your students, free teacher accounts, and dashboards to see who is keeping up. Invoiced annually.</p><a class="go" href="schools/">School licences →</a></article></div></section>
 
 <section class="sec" aria-labelledby="how"><h2 id="how">How it works</h2><ol class="steps">{steps_html}</ol></section>
