@@ -33,7 +33,7 @@ import split_full  # noqa: E402
 import about_page  # noqa: E402
 import home_cards  # noqa: E402
 
-from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, TEACHER_SINGLE_ON, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
+from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, TEACHER_SINGLE_ON, LANDING_PAGE, LIVE_SUBJECTS, SOON_SUBJECTS, SITE_TAGLINE, SITE_TITLE
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -84,7 +84,7 @@ def rel_root(path):
 
 
 SITE_URL = "https://ascendant.academy/"
-SITE_DESC = "Interactive Cambridge IGCSE and A-Level Economics and Computer Science lessons with marked assessments, model answers and progress tracking."
+SITE_DESC = "Interactive Cambridge IGCSE and A-Level lessons for popular subjects, starting with Economics and Computer Science, with marked assessments."
 PRIVATE = {"dashboard", "profile", "plan", "progress", "assess", "tests"}
 SITEMAP = []
 
@@ -569,7 +569,8 @@ N_FREE = len([a for a in ARTIFACTS if a.get("tier") == "free" and a.get("kind") 
 FREE_WORD = NUM_WORDS.get(N_FREE, str(N_FREE))
 
 ABOUT_FAQ = [
-    ("Who is it for?", "Teachers, tutors and students of Cambridge IGCSE and A-Level Economics and Computer Science."),
+    ("Who is it for?", "Teachers, tutors and students of Cambridge IGCSE and A-Level courses."),
+    ("Which subjects are there?", f"{' and '.join(LIVE_SUBJECTS)} are available now. {' and '.join(SOON_SUBJECTS)} are coming soon."),
     ("Which exam board is this for?", "Cambridge International only: " + ", ".join(f"{lvl} {subj} {code}" for _, lvl, subj, code in SYLLABI[:-1]) + f" and {SYLLABI[-1][1]} {SYLLABI[-1][2]} {SYLLABI[-1][3]}."),
     ("Can I try it first?", f"Yes. {FREE_WORD.capitalize()} full sample lessons open with no account, so you can judge the quality before paying anything."),
     ("Does it replace classroom teaching?", "No. It is built to support teaching: ready-made lessons and practice to use in class or a session, and a way for students to revise independently."),
@@ -652,7 +653,7 @@ def build_home():
                      f'<span class="sub">{SYL_BLURB[ckey]}</span>'
                      f'<span class="count">{plural(n, "activity")} across {chs} chapters</span></a>')
     soon = "".join(f'<div class="card course syl empty" data-soon><span class="tag">IGCSE and A-Level</span><span class="t">{subj}</span>'
-                   f'<span class="code">Cambridge</span><span class="count zero">Coming soon</span></div>' for subj in ("Business", "Mathematics"))
+                   f'<span class="code">Cambridge</span><span class="count zero">Coming soon</span></div>' for subj in SOON_SUBJECTS)
     by_slug = {a["slug"]: a for a in ARTIFACTS}
     pick = [("ig-econ", "IGCSE Economics", "ig-market-equilibrium"), ("a-econ", "A-Level Economics", "market-structures-lab"),
             ("ig-cs", "IGCSE Computer Science", "ig-cs-programming-concepts"), ("a-cs", "A-Level Computer Science", "insertion-sort")]
@@ -661,7 +662,7 @@ def build_home():
         f'<span class="t">{esc(by_slug[sl]["title"])}</span><span class="sub">{esc(by_slug[sl].get("desc", ""))}</span>'
         f'<span class="count">{"Opens now, no account" if by_slug[sl].get("public") else "Free account"}</span></a>'
         for ck, lab, sl in pick)
-    body = sale_banner("") + f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Cambridge IGCSE and A-Level</p>
+    body = sale_banner("") + f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Popular subjects &middot; Cambridge IGCSE and A-Level</p>
 <h1 id="lp-title">A teaching and learning toolkit that brings Cambridge to life</h1>
 <p class="lp-sub">Teachers &middot; Tutors &middot; Students</p>
 <p class="lead">Your syllabus, fully resourced, chapter by chapter: with animated explainers, hands-on activities, exam questions with model answers, marked assessments and progress tracking, all in one place.</p>
@@ -725,7 +726,7 @@ LEGAL_UPDATED = "15 November 2026"
 
 LEGAL = {
     "terms": ("Terms of service", "The rules for using Ascendant, in plain English.", [
-        ("Who we are", "Ascendant is an independent revision resource for Cambridge IGCSE and A-Level Economics and Computer Science. It is not affiliated with or endorsed by Cambridge University Press &amp; Assessment. You can reach us through the <a href=\"../contact/\">contact form</a>."),
+        ("Who we are", "Ascendant is an independent revision resource for Cambridge IGCSE and A-Level courses. It is not affiliated with or endorsed by Cambridge University Press &amp; Assessment. You can reach us through the <a href=\"../contact/\">contact form</a>."),
         ("Your account", "You need an account to track progress and to use paid lessons. Keep your password private. Accounts are for one person: please do not share logins or the lesson content. If you are under 16, ask a parent or guardian to set up the account and any purchase."),
         ("What you are buying", "A paid plan gives you access to the lessons, assessments and practice for the subjects and tier you chose, for as long as your plan is active. Plans renew automatically each month or year until you cancel. Content is updated and improved over time, and we may add, change or retire individual items."),
         ("Prices, payment and tax", "Prices are shown in US dollars. Prices include VAT and sales tax, so the price you see is the price you pay. At checkout you are charged in your local currency. Our order process is conducted by our online reseller Paddle.com Market Limited. Paddle is the merchant of record for all orders: it sells the plan to you, handles payment, tax, invoices and refunds, and its <a href=\"https://www.paddle.com/legal/checkout-buyer-terms\">checkout buyer terms</a> apply to the purchase alongside these terms."),
@@ -966,11 +967,11 @@ def build_pricing():
     faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
 
     body = (
-        '<section class="hero"><p class="kicker">Cambridge IGCSE &amp; A-Level · Economics &amp; Computer Science</p>'
+        '<section class="hero"><p class="kicker">Popular subjects · Cambridge IGCSE &amp; A-Level</p>'
         "<h1>One platform instead of a shelf of resources.</h1>"
         '<p class="lead">The full syllabus as interactive lessons, with assessments, model answers, exam practice and '
         "progress tracking in one place: the explaining, practising and marking, built for "
-        'Cambridge Economics and Computer Science.</p><p><a href="#which">Not sure? Find the plan that fits you &darr;</a></p></section>'
+        'popular Cambridge subjects.</p><p><a href="#which">Not sure? Find the plan that fits you &darr;</a></p></section>'
         f"{sale_banner('../')}{WORTH}{cycle}"
         '<p id="paid" class="paid" hidden role="status"><strong>Payment successful.</strong> New here? Open the email we sent you and choose '
         '<strong>Create your account</strong> (check spam or junk). Already have an account? <a href="../profile/">Sign in</a>.</p>'
@@ -1091,7 +1092,7 @@ def search_text(page):
 
 
 def build_search():
-    page = (head("Search", "Find lessons, chapters and exam practice across all four courses.")
+    page = (head("Search", "Find lessons, chapters and exam practice across every course.")
             + '<div id="search-root"><form role="search"><input class="s-input" type="search" aria-label="Search the site" placeholder="Search lessons and topics" autocomplete="off" enterkeyhint="search"></form>'
             + '<div class="s-chips" role="group" aria-label="Subject"><button type="button" data-c="">All</button>'
             + "".join(f'<button type="button" data-c="{k}">{esc(COURSES[k]["nav"])}</button>' for k, _, _ in NAV if k in COURSES)

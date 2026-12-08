@@ -108,7 +108,7 @@ def body(chapter_tabs, faq, contact_school):
               ("features", "Key features", "sliders", features), ("how-to-use", "How to use", "play", howto), ("faq", "FAQ", "check", questions)]
     tabs = "".join(f'<a href="#{k}" id="tab-{k}">{icon(i)}<span>{label}</span></a>' for k, label, i, _ in panels)
     sections = "".join(f'<section class="ab-panel" id="{k}" aria-labelledby="tab-{k}">{html}</section>' for k, _, _, html in panels)
-    return ('<section class="hero small"><p class="kicker">About us</p><h1>Made by teachers who wanted better resources</h1>'
+    return ('<section class="hero small"><p class="kicker">About us</p><h1>Made by teachers who wanted better resources, and more time</h1>'
             '<p class="lead">Visual, engaging materials for Cambridge IGCSE and A-Level, built by practising teachers.</p></section>'
             f'<nav class="ab-tabs" aria-label="About Ascendant">{tabs}</nav>{sections}'
             '<p class="cta ab-end"><a class="btn" href="../index.html#samples">Try a free lesson</a><a class="btn ghost" href="../pricing/">See plans</a></p>'

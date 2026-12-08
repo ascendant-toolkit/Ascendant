@@ -3,7 +3,10 @@
 SITE_TITLE = "Ascendant"
 # The sales-style landing page is kept in build.py (build_landing) but only built, at /welcome/, when this is True.
 LANDING_PAGE = False
-SITE_TAGLINE = "Interactive lessons, walkthroughs and revision activities for IGCSE and A-Level Economics and Computer Science."
+SITE_TAGLINE = "Interactive lessons, walkthroughs and revision activities for popular IGCSE and A-Level subjects."
+# Subjects named in site wording. Move one from SOON to LIVE when its courses go on sale.
+LIVE_SUBJECTS = ["Economics", "Computer Science"]
+SOON_SUBJECTS = ["Business", "Mathematics"]
 
 # Show Teacher Pro Single. Turn on only after the paddle-webhook that understands it is deployed.
 TEACHER_SINGLE_ON = False
