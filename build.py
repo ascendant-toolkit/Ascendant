@@ -850,6 +850,20 @@ def plan_finder():
             '<p class="lede">Find the line that sounds most like you.</p>' + groups + "</section>")
 
 
+# Why it is worth the money, above the prices. The $50 tutoring rate is an illustration, not a market figure we can prove.
+WORTH_CARDS = [
+    ("teal", "student", "Students", "From $10 a month",
+     "A private tutor can cost $50 an hour or more. For less than that, a whole month with every chapter of your course."),
+    ("amber", "tutor", "Tutors", "Pays for itself",
+     "At $50 a lesson, one lesson covers a month of Teacher Pro, and ten cover the whole year."),
+    ("indigo", "clock", "Teachers", "Get your evenings back",
+     "Slides, animations, questions and mark schemes are already made, so you can spend your time teaching."),
+]
+WORTH = ('<section class="worth" aria-label="Why it is worth it">' + "".join(
+    f'<div data-accent="{accent}">{about_page.icon(ico)}<span class="lp-tag">{who}</span><b>{head_}</b><p>{text}</p></div>'
+    for accent, ico, who, head_, text in WORTH_CARDS) + "</section>")
+
+
 def build_pricing():
     """Plans and pricing page at /pricing/. Prices are USD; Paddle converts and handles VAT.
     Buy buttons go live as CHECKOUT_URLS (site_data.py) are filled; until then they point at the join form."""
@@ -877,7 +891,7 @@ def build_pricing():
 
     def price(y, m):
         return (f'<p class="price" data-y="{y}" data-m="{m}">'
-                f'<span class="amt">${y}</span><span class="per">/year</span></p>')
+                f'<span class="amt">${m}</span><span class="per">/month</span></p>')
 
     def feats(items):
         return '<ul class="feat">' + "".join(f"<li>{esc(t)}</li>" for t in items) + "</ul>"
@@ -921,8 +935,8 @@ def build_pricing():
         single = single.replace('id="plan-teacher"', 'id="plan-single"')
 
     cycle = ('<div class="cycle" role="group" aria-label="Billing period">'
-             '<button type="button" data-cycle="y" class="on" aria-pressed="true">Annual <span class="save">save ~17%</span></button>'
-             '<button type="button" data-cycle="m" aria-pressed="false">Monthly</button></div>')
+             '<button type="button" data-cycle="m" class="on" aria-pressed="true">Monthly</button>'
+             '<button type="button" data-cycle="y" aria-pressed="false">Annual <span class="save">save ~17%</span></button></div>')
     faq = [("What is the difference between Basic and Full?",
             "Basic is for learning: the Learn, Watch, Explore and Real world sections of every chapter. Full adds the exam side: Practise, "
             "Exam questions, Tips and keywords, unit assessments and topic tests. Every chapter is built the same way, so you always know where things are."),
@@ -957,7 +971,7 @@ def build_pricing():
         '<p class="lead">The full syllabus as interactive lessons, with assessments, model answers, exam practice and '
         "progress tracking in one place: the explaining, practising and marking, built for "
         'Cambridge Economics and Computer Science.</p><p><a href="#which">Not sure? Find the plan that fits you &darr;</a></p></section>'
-        f"{sale_banner('../')}{cycle}"
+        f"{sale_banner('../')}{WORTH}{cycle}"
         '<p id="paid" class="paid" hidden role="status"><strong>Payment successful.</strong> New here? Open the email we sent you and choose '
         '<strong>Create your account</strong> (check spam or junk). Already have an account? <a href="../profile/">Sign in</a>.</p>'
         # Shown over the page the moment checkout completes, so a new buyer cannot miss the next step.
@@ -995,7 +1009,7 @@ def build_pricing():
     cfg = json.dumps({"env": PADDLE["env"], "token": PADDLE["token"], "prices": pp, "teacherDiscount": PADDLE.get("teacher_first_month", ""), "sale": [{"until": w["until"], "ids": w["ids"]} for w in SALE]}, separators=(",", ":"))
     paddle_js = '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>' if live else ""
     script = (paddle_js + "<script>(function(){"
-              f"var CFG={cfg},cycle='y';"
+              f"var CFG={cfg},cycle='m';"
               "function pid(plan,subj){var v=CFG.prices[plan]||{};if(subj)v=v[subj]||{};return v[cycle]||'';}"
               "function sync(){"
               "document.querySelectorAll('.cta-buy').forEach(function(b){var s=document.querySelector('.subj[data-plan='+b.dataset.plan+']');"
