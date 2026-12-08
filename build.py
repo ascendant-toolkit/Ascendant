@@ -761,44 +761,11 @@ def build_legal():
 
 
 def build_schools():
-    """For-schools page at /schools/, written for heads of department and finance."""
-    r = "../"
-    contact = f"{r}contact/?topic=school&amp;role=school"
-    tiles = [("Free teacher accounts", "Every teacher on your licence gets full access to the subjects you buy, plus class progress dashboards. No per-teacher charge."),
-             ("Pay per subject", "Departments buy only the subjects they teach. Add a subject, or more students, at any renewal."),
-             ("One clear invoice", "A single annual invoice per school. No student payments, no card forms for families, no surprises mid-year."),
-             ("You control the roster", "Your teachers add and remove students, reset logins and move students between subjects without contacting us.")]
-    tiles_html = "".join(f'<div class="lp-col"><b class="lp-pt">{t}</b><p>{d}</p></div>' for t, d in tiles)
-    steps = [("Tell us your subjects and numbers", "Send a short message with the subjects and roughly how many students take each."),
-             ("Start a 30-day evaluation", "Your teachers try the full platform with their classes before you commit."),
-             ("Receive one annual invoice", "Pay once for the year. Your teachers add their students and begin straight away.")]
-    steps_html = "".join(f'<li><span class="n">{i}</span><div><b>{t}</b><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps, 1))
-    faq = [("What does a seat cover?", "One student in one subject for a year, with every lesson, interactive activity, marked assessment and progress report for that subject."),
-           ("Is there a minimum order?", "Licences start at 25 students per subject."),
-           ("Can different departments buy separately?", "Yes. Each subject can be bought and invoiced on its own, so a department can decide for itself."),
-           ("What if a student changes subject?", "Your teachers can move a student between the subjects on your licence from their dashboard, within the seats you have bought for each."),
-           ("What happens at renewal or if we stop?", "Licences are annual commitments with no mid-term refunds. If a licence ends, students keep their progress and lose access to the lessons."),
-           ("Do you offer a refund?", "Schools get a 30-day evaluation instead. After that the licence runs for the agreed term.")]
-    faq_html = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)
-    calc = ("""<div class="free-card" id="calc"><h2>Estimate your cost</h2>
-<div class="joinform"><label>Students in each subject<input id="calc-n" type="number" min="25" value="30" step="1"></label>
-<label>Number of subjects<select id="calc-s"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
-<p class="lp-big" id="calc-out" style="margin:16px 0 4px"></p><p class="hint" id="calc-sub"></p></div>
-<script>(function(){var n=document.getElementById('calc-n'),s=document.getElementById('calc-s'),o=document.getElementById('calc-out'),u=document.getElementById('calc-sub');
-function f(){var a=Math.max(25,parseInt(n.value,10)||25),b=parseInt(s.value,10),t=a*b*50;
-o.textContent='$'+t.toLocaleString('en-US')+' a year';u.textContent=a+' students x '+b+' subject'+(b>1?'s':'')+' x $50. Teachers are free. Prices in USD.';}
-n.addEventListener('input',f);s.addEventListener('change',f);f();})();</script>""")
-    body = (head("Ascendant for schools", "A complete Cambridge Economics and Computer Science resource for your department: ready-made lessons, marked assessments and progress you can see.", "Schools")
-            + '<p class="cta" style="margin-top:0"><a class="btn" href="' + contact + '">Talk to us</a><a class="btn ghost" href="' + r + 'pricing/">See all plans</a></p>'
-            + '<section class="sec"><h2>$50 per student, per subject, per year</h2>'
-            '<p class="lede">Simple to budget and easy to split between departments. A department with 30 students on one subject pays $1,500 for the year.</p>'
-            f'<div class="lp-compare">{tiles_html}</div></section>'
-            f'<section class="sec">{calc}</section>'
-            f'<section class="sec"><h2>How it works</h2><ol class="steps">{steps_html}</ol></section>'
-            f'<section class="sec"><h2>Questions</h2><div class="faq">{faq_html}</div></section>'
-            '<section class="sec lp-final"><div class="free-card"><h2>Talk to us</h2><p class="lede">Tell us your subjects and student numbers and we will send a quote and start your evaluation.</p>'
-            f'<p class="cta"><a class="btn" href="{contact}">Contact us</a></p></div></section>')
-    write("schools/index.html", layout("For schools", body, "schools/", "schools", [("Home", ""), ("For schools", None)]))
+    """/schools/ is only an invitation to get in touch while the focus is teachers, tutors and students."""
+    body = (head("Ascendant in your school", "Interested in using Ascendant with your students? Tell us a little about your school and the subjects you teach, and we will reply by email.", "Schools")
+            + '<p class="cta" style="margin-top:0"><a class="btn" href="../contact/?topic=school&amp;role=school">Contact us</a>'
+            '<a class="btn ghost" href="../about/">About us</a></p>')
+    write("schools/index.html", layout("Schools", body, "schools/", "schools", [("Home", ""), ("Schools", None)]))
 
 
 def build_other_profile():
