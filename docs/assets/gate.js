@@ -20,10 +20,14 @@
   function filterNav(me) {
     const admin = !!(me && me.is_admin);
     all("[data-admin]").forEach((a) => { a.hidden = !admin; });
-    if (admin || !me) return; // signed-out visitors can browse every subject; only registered students get a trimmed menu
+    // Signed-out visitors can browse every subject; only registered students get a trimmed menu.
+    // Sets both ways, because site.js may have hidden a subject the student has since been given.
+    const hidden = [];
     all("[data-course]").forEach((a) => {
-      if (!me || !me.subjects.includes(a.dataset.course)) a.hidden = true;
+      a.hidden = !!me && !admin && !me.subjects.includes(a.dataset.course);
+      if (a.hidden && a.closest("nav.main")) hidden.push(a.dataset.course);
     });
+    if (me && S.rememberNav) S.rememberNav({ courses: hidden });
   }
 
   async function run() {

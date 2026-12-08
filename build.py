@@ -163,12 +163,12 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 <body{acc}>
 <a class="skip" href="#main">Skip to content</a>
 {site_header(root, active)}
+<script src="{root}assets/site.js"></script>
 <main id="main" tabindex="-1">
 {crumb_html}
 {body}
 </main>
 <footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
-<script src="{root}assets/site.js"></script>
 {auth_scripts(root, gate)}{extra}{CF_BEACON}
 </body></html>
 """
@@ -1238,7 +1238,7 @@ def chrome_vars():
 
 CHROME_CSS = ("<style id=site-chrome-css>" + chrome_vars() +
               "site-chrome{all:initial;display:block;color-scheme:inherit;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}"
-              "@media print{site-chrome{display:none}}</style>")
+              "html{scrollbar-gutter:stable}@media print{site-chrome{display:none}}</style>")
 
 
 def lesson_chrome(root, active, crumbs):

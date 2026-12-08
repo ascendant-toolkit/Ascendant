@@ -323,12 +323,24 @@
   // Signed-in users see their plan on the profile page. Students placed by a school or tutor, and co-teachers,
   // have nothing to buy, so the Plans link goes away for them.
   const firstName = (n) => String(n || "").trim().split(/\s+/)[0];
+  // What the menu hides for this user, kept for the next page load.
+  Site.rememberNav = (part) => {
+    try {
+      const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x));
+      const uid = k && JSON.parse(localStorage.getItem(k)).user.id;
+      if (!uid) return;
+      const old = JSON.parse(localStorage.getItem("site.nav") || "{}");
+      localStorage.setItem("site.nav", JSON.stringify({ ...(old.uid === uid ? old : {}), ...part, uid }));
+    } catch (e) {}
+  };
   Site.adaptNav = () => {
     if (Site.me) navRoot().querySelectorAll("nav.main a.join").forEach((j) => { j.textContent = firstName(Site.me.name) || "Account"; });
     const a = navRoot().querySelector('nav.main a[href$="pricing/"]:not(.join)');
-    if (!a || !Site.me || a.classList.contains("on")) return;
+    if (!a || !Site.me) return;
     const m = Site.me, v = m.plan_view || (m.is_admin ? "admin" : m.is_school_teacher ? "licence" : m.is_teacher ? "none" : m.school ? "managed" : "individual");
-    if (v === "managed" || v === "none") a.hidden = true;
+    const noPlans = v === "managed" || v === "none";
+    a.hidden = noPlans && !a.classList.contains("on");
+    Site.rememberNav({ noPlans });
   };
   async function startBell() { if (configured) { await Site.whoami(); Site.adaptNav(); Site.refreshBell(); } }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startBell); else startBell();

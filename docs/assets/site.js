@@ -41,8 +41,16 @@ paintTheme();
     try { name = localStorage.getItem("site.name") || ""; } catch (e) {}
     join.textContent = name.trim().split(/\s+/)[0] || (s.user.email || "").split("@")[0] || "Account";
     join.title = "Your profile" + (s.user.email ? " · " + s.user.email : "");
+    // Hide straight away what was hidden last time (app.js and gate.js re-check and remember it).
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("site.nav")) || {}; } catch (e) {}
+    if (saved.uid === s.user.id) {
+      (saved.courses || []).forEach((c) => ui.querySelectorAll(`nav.main a[data-course="${c}"]`).forEach((a) => { a.hidden = true; }));
+      const plans = ui.querySelector('nav.main a[href$="pricing/"]');
+      if (saved.noPlans && plans && !plans.classList.contains("on")) plans.hidden = true;
+    }
   } else {
-    try { localStorage.removeItem("site.name"); } catch (e) {}
+    try { localStorage.removeItem("site.name"); localStorage.removeItem("site.nav"); } catch (e) {}
     const dash = ui.querySelector('nav.main a[href$="dashboard/"]');
     if (dash) dash.href = join.href;
   }
