@@ -1893,3 +1893,20 @@ begin
 end $$;
 revoke execute on function public.admin_stale_passwords() from public, anon;
 grant execute on function public.admin_stale_passwords() to authenticated;
+
+
+-- ========== v19: the same flag for licence teachers and tutors ==========
+-- Their own students only, matching the passwords school_dashboard already shows them. Emails only come back.
+create or replace function public.school_stale_passwords() returns setof text
+language plpgsql security definer set search_path = public, extensions, auth as $$
+declare sid text := my_school();
+begin
+  if sid is null then raise exception 'Licence teachers only'; end if;
+  return query
+    select p.email from profiles p
+     where p.school_id = sid and coalesce(p.password, '') <> ''
+       and exists (select 1 from auth.users u where lower(u.email) in (p.email, p.email2)
+                    and u.encrypted_password <> crypt(p.password, u.encrypted_password));
+end $$;
+revoke execute on function public.school_stale_passwords() from public, anon;
+grant execute on function public.school_stale_passwords() to authenticated;

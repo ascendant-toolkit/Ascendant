@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the v16 can_assess, v17 revokes and v18 stale-password check from schema.sql against throwaway tables in a temporary local Postgres.
+# Runs the v16 can_assess, v17 revokes and v18/v19 stale-password checks from schema.sql against throwaway tables in a temporary local Postgres.
 # Usage: sh supabase/test_can_assess.sh
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -93,7 +93,10 @@ create table auth.users (email text, encrypted_password text);
 alter table profiles add column password text;
 create function is_admin() returns boolean language sql as $$ select current_setting('test.admin', true) = 'yes' $$;
 SQL
-awk '/^-- ========== v(19|[2-9][0-9]):/{on=0} /^-- ========== v18:/{on=1} on' "$here/schema.sql"
+cat <<'SQL'
+create function my_school() returns text language sql as $$ select nullif(current_setting('test.school', true), '') $$;
+SQL
+awk '/^-- ========== v([2-9][0-9]):/{on=0} /^-- ========== v18:/{on=1} on' "$here/schema.sql"
 cat <<'SQL'
 insert into profiles (email, email2, password) values
   ('same@x', null, 'listed-one'), ('changed@x', null, 'listed-two'), ('second@x', 'parent@x', 'listed-three'),
@@ -113,6 +116,19 @@ begin
   if got is distinct from 'changed@x,second@x' then raise exception 'FAILED: got %', got; end if;
   if has_function_privilege('anon', 'admin_stale_passwords()', 'execute') then raise exception 'FAILED: anon can run it'; end if;
   raise notice 'stale password check passed';
+
+  begin
+    perform school_stale_passwords();
+    raise exception 'FAILED: non-teacher allowed';
+  exception when raise_exception then if sqlerrm <> 'Licence teachers only' then raise; end if;
+  end;
+  update profiles set school_id = 'mine' where email = 'changed@x';
+  update profiles set school_id = 'theirs' where email = 'second@x';
+  perform set_config('test.school', 'mine', false);
+  select string_agg(e, ',' order by e) into got from school_stale_passwords() e;
+  if got is distinct from 'changed@x' then raise exception 'FAILED: teacher got %', got; end if;
+  if has_function_privilege('anon', 'school_stale_passwords()', 'execute') then raise exception 'FAILED: anon can run teacher check'; end if;
+  raise notice 'teacher stale password check passed';
 end $$;
 SQL
 } | psql -h "$tmp" -U postgres -d postgres -v ON_ERROR_STOP=1 -q

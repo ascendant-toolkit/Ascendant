@@ -24,14 +24,15 @@
     const $ = (sel, el = root) => el.querySelector(sel);
     const hasData = school || admin;           // co-teachers get tests and mark schemes only
     const courseKeys = me.subjects.filter((k) => catalog.courses[k]);
-    let st = { students: [], classes: [], progress: new Map(), assess: [], tests: [], taught: new Map(), sent: [], hw: [], schemaMissing: false, hwMissing: false };
+    let st = { students: [], classes: [], progress: new Map(), assess: [], tests: [], taught: new Map(), sent: [], hw: [], schemaMissing: false, hwMissing: false, stale: new Set() };
     let q = "";                                // student filter text
     let cf = "";                               // class or subject filter: "c:<class id>" or "s:<subject>"
 
     // ---------- data ----------
     async function load() {
       if (school) {
-        const [d, c, t] = await Promise.all([sb.rpc("school_dashboard"), sb.rpc("teacher_classes"), sb.rpc("school_test_attempts")]);
+        const [d, c, t, stale] = await Promise.all([sb.rpc("school_dashboard"), sb.rpc("teacher_classes"), sb.rpc("school_test_attempts"),
+          sb.rpc("school_stale_passwords")]);  // no data until schema v19 is applied: the label just does not show
         if (d.error) throw d.error;
         st.schemaMissing = !!(c.error || t.error);
         st.students = d.data.students.map((p) => ({ ...p, subs: R.schoolSubs(sc, p).filter((k) => catalog.courses[k]) }));
@@ -40,6 +41,7 @@
         d.data.progress.forEach((r) => { if (!st.progress.has(r.email)) st.progress.set(r.email, new Map()); st.progress.get(r.email).set(r.slug, r.done_at); });
         st.classes = c.data || [];
         st.tests = t.data || [];
+        st.stale = new Set(stale.data || []);
       } else if (admin) {
         const [p, prog, att, tests, schools] = await Promise.all([sb.from("profiles").select("*").order("name"), sb.rpc("admin_progress"), sb.rpc("admin_attempts"),
           sb.rpc("admin_test_attempts"), sb.from("schools").select("*")]);
@@ -363,7 +365,7 @@
         const lt = lastTest(p.email), cls = st.classes.filter((c) => c.members.includes(p.email));
         return `<tr data-email="${esc(p.email)}"><td><a class="lnk" href="#student=${encodeURIComponent(p.email)}"><b>${esc(p.name)}</b></a>${p.reset_requested_at ? ' <span class="pill soft">Password reset requested</span>' : ""}<br>
           <span class="hint">${esc(p.email)}${p.email2 ? `<br>${esc(p.email2)}` : ""}</span>${cls.length ? `<br>${cls.map((c) => `<span class="pill soft">${esc(c.name)}</span>`).join(" ")}` : ""}</td>
-          ${school ? `<td>${p.password ? `<code>${esc(p.password)}</code>` : '<span class="hint">Chose their own</span>'}</td>` : ""}${school && sc.per_subject ? `<td>${p.subs.map((k) => esc(R.shortTitle(catalog, k))).join(", ") || "None"}</td>` : ""}
+          ${school ? `<td>${p.password ? `<code>${esc(p.password)}</code>${st.stale.has(p.email) ? ' <span class="pill soft">Password out of date</span>' : ""}` : '<span class="hint">Chose their own</span>'}</td>` : ""}${school && sc.per_subject ? `<td>${p.subs.map((k) => esc(R.shortTitle(catalog, k))).join(", ") || "None"}</td>` : ""}
           <td>${esc(activeLabel(p))}</td><td>${lessonPct(p)}%</td><td>${lt ? `<b>${lt.pct}%</b>` : "–"}</td>
           <td class="acts"><a class="mini ok" href="#student=${encodeURIComponent(p.email)}">Tracker</a>${school ? `${sc.per_subject ? '<button class="mini" data-act="subs">Subjects</button>' : ""}<button class="mini" data-act="reset">Reset login</button><button class="mini danger" data-act="rm">Remove</button>` : ""}</td></tr>`;
       }).join("");
@@ -374,7 +376,7 @@
             ${st.classes.length ? `<optgroup label="${classesWord}">${st.classes.map((c) => `<option value="c:${c.id}" ${cf === "c:" + c.id ? "selected" : ""}>${esc(c.name)} (${c.members.length})</option>`).join("")}</optgroup>` : ""}
             ${subjOpts.length > 1 ? `<optgroup label="Subject">${subjOpts.map((k) => `<option value="s:${k}" ${cf === "s:" + k ? "selected" : ""}>${esc(catalog.courses[k].title)} (${subjCount[k]})</option>`).join("")}</optgroup>` : ""}</select></label>` : ""}</div>
           <div class="tablewrap"><table class="tbl"><thead><tr><th>Student</th>${school ? "<th>Password</th>" : ""}${school && sc.per_subject ? "<th>Subjects</th>" : ""}<th>Status</th><th>Lessons</th><th>Latest test</th><th></th></tr></thead><tbody id="sstu">${rows}</tbody></table></div>
-          ${school ? '<p class="hint">If a student changes their own password, the one listed here is out of date. Reset login puts it back to the listed one. Students who joined with a code chose their own; resetting gives them a new one to pass on.</p>' : ""}`
+          ${school ? '<p class="hint">“Password out of date” means the listed one no longer works, usually because the student changed it. Reset login puts it back. Students who joined with a code chose their own; resetting gives them a new one to pass on.</p>' : ""}`
           : `<p class="hint">No students yet.${school ? " Use the Add students tab." : ""}</p>`}</section>
         <dialog id="dlg" class="wide"><form method="dialog" id="f-dlg"></form></dialog>`;
       const find = $("#find");
