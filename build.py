@@ -922,7 +922,7 @@ def build_pricing():
     teacher = plan("Teacher Pro", price(500, 50), "One teacher or tutor, all four courses.",
                    ["Monthly: your first month is half price, $25",
                     "Everything in Full, for all four courses", "Mark schemes, model answers and answer keys for every topic test",
-                    "Up to 60 students join free with a class code to take topic tests and assessments",
+                    "Up to 60 students join free with a class code to take topic tests and assessments*",
                     "Set homework and track each class: who has done it, test scores, what you have taught"],
                    buy("teacher", "Choose Teacher Pro"), cls="featured", accent="indigo")
     single = ""
@@ -930,7 +930,7 @@ def build_pricing():
         single = plan("Teacher Pro Single", price(250, 25), "One teacher or tutor, one subject at both levels.",
                       ["Economics or Computer Science, IGCSE and A-Level", "Everything in Full for that subject",
                        "Mark schemes, model answers and answer keys for every topic test",
-                       "Up to 30 students join free with a class code to take topic tests and assessments",
+                       "Up to 30 students join free with a class code to take topic tests and assessments*",
                        "Set homework and track each class"],
                       buy("teacher1", "Choose Single", True, {"econ": "Economics", "cs": "Computer Science"}))
         single = single.replace('id="plan-teacher"', 'id="plan-single"')
@@ -993,6 +993,8 @@ def build_pricing():
         '<section class="sec" aria-labelledby="ts"><h2 id="ts">Teacher and tutor plans</h2>'
         '<p class="lede">Set homework, run tests and track your students. Only need to teach from the board? See which plan is best for you, below.</p>'
         f'<div class="plans-wrap plans-two">{single}{teacher}</div>'
+        '<p class="hint">* Free student places are not full access to the site. They are limited to homework, topic tests and assessments for the courses in your plan. '
+        'Lessons and other features need the student\u2019s own plan.</p>'
         '<p class="hint">Interested in using Ascendant in your school? <a href="../contact/?topic=school&amp;role=school">Contact us</a>.</p></section>'
         '<p class="hint">Prices in USD. Basic and Full are priced per course. Converted to your local '
         "currency at checkout. VAT and sales tax are included in the prices shown, with nothing added at checkout.</p>"
