@@ -43,9 +43,9 @@ def _cards(items, cls="ab-grid"):
         f'<li data-accent="{a}">{icon(i)}<b>{t}</b><span>{d}</span></li>' for i, a, t, d in items) + "</ul>"
 
 
-def _flow(title, accent, steps):
+def _flow(who, title, accent, steps):
     li = "".join(f'<li>{icon(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in steps)
-    return f'<div class="ab-flow" data-accent="{accent}"><h3>{title}</h3><ol>{li}</ol></div>'
+    return f'<div class="ab-flow" data-accent="{accent}"><h3><span class="lp-tag">{who}</span> {title}</h3><ol>{li}</ol></div>'
 
 
 def _chips(items):
@@ -91,14 +91,14 @@ def body(chapter_tabs, faq, contact_school):
                   ("plus", "plum", "More to come", "New subjects, content and features as the site grows.")], "ab-grid four"))
 
     howto = (
-        '<h2>How to use it</h2><p class="lede">Four common ways in.</p>'
-        + _flow("Teaching a lesson", "indigo", [("book", "Pick the chapter", "Choose your syllabus and topic."), ("play", "Show it", "Use Watch and Explore from the front."),
+        '<h2>How to use it</h2><p class="lede">Four common ways in, for teachers, tutors and students.</p>'
+        + _flow("Teacher", "Teaching a lesson", "indigo", [("book", "Pick the chapter", "Choose your syllabus and topic."), ("play", "Show it", "Use Watch and Explore from the front."),
                                                 ("check", "Practise", "Run a quick activity together."), ("pencil", "Exam it", "Work through a question and model answer.")])
-        + _flow("Setting homework (Teacher plan)", "plum", [("teacher", "Make a class", "Set it up on your dashboard."), ("key", "Share the code", "Students join free."),
+        + _flow("Teacher and tutor", "Setting homework (Teacher plan)", "plum", [("teacher", "Make a class", "Set it up on your dashboard."), ("key", "Share the code", "Students join free."),
                                                             ("send", "Set the work", "Choose it and give a due date."), ("chart", "Check", "See who has done it and the scores.")])
-        + _flow("Tutoring one to one", "amber", [("clip", "Find the gap", "Use a test to see what is weak."), ("sliders", "Explain it visually", "Share your screen and explore."),
+        + _flow("Tutor", "Tutoring one to one", "amber", [("clip", "Find the gap", "Use a test to see what is weak."), ("sliders", "Explain it visually", "Share your screen and explore."),
                                                  ("pencil", "Apply it", "Try an exam question together."), ("chart", "Follow up", "Set practice for before next time.")])
-        + _flow("Studying on your own", "teal", [("book", "Learn", "Read the chapter in plain English."), ("sliders", "Try it", "Watch, explore and practise."),
+        + _flow("Student", "Studying on your own", "teal", [("book", "Learn", "Read the chapter in plain English."), ("sliders", "Try it", "Watch, explore and practise."),
                                                  ("clip", "Test yourself", "Take the assessment."), ("chart", "Track", "See what is left to cover.")]))
 
     questions = '<h2>Questions</h2><div class="faq">' + "".join(
