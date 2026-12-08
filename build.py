@@ -30,6 +30,7 @@ import alevel_econ_extra  # noqa: E402
 import alevel_cs_extra  # noqa: E402
 import reword  # noqa: E402
 import split_full  # noqa: E402
+import about_page  # noqa: E402
 
 from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
 
@@ -39,6 +40,7 @@ SRC = ROOT / "artifacts_src"
 
 NAV = [
     ("home", "Home", ""),
+    ("about", "About", "about/"),
     ("ig-econ", "IG Econ", "ig-econ/"),
     ("ig-cs", "IG CS", "ig-cs/"),
     ("a-econ", "A Econ", "a-econ/"),
@@ -164,7 +166,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 {crumb_html}
 {body}
 </main>
-<footer class="site"><p><a href="{root}schools/">For schools</a> · <a href="{root}contact/">Contact</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
+<footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
 <script src="{root}assets/site.js"></script>
 {auth_scripts(root, gate)}{extra}{CF_BEACON}
 </body></html>
@@ -565,12 +567,13 @@ NUM_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: 
 N_FREE = len([a for a in ARTIFACTS if a.get("tier") == "free" and a.get("kind") not in ("Exam skills", "Guide")])
 FREE_WORD = NUM_WORDS.get(N_FREE, str(N_FREE))
 
-HOME_FAQ = [
-    ("Who is it for?", "Cambridge IGCSE and A-Level students in Economics and Computer Science, the teachers who teach them, and schools and tutors who want one place for lessons, practice and progress."),
+ABOUT_FAQ = [
+    ("Who is it for?", "Teachers, tutors and students of Cambridge IGCSE and A-Level Economics and Computer Science."),
     ("Which exam board is this for?", "Cambridge International only: " + ", ".join(f"{lvl} {subj} {code}" for _, lvl, subj, code in SYLLABI[:-1]) + f" and {SYLLABI[-1][1]} {SYLLABI[-1][2]} {SYLLABI[-1][3]}."),
     ("Can I try it first?", f"Yes. {FREE_WORD.capitalize()} full sample lessons open with no account, so you can judge the quality before paying anything."),
-    ("Does it replace classroom teaching?", "No. It is built to support teachers: ready-made lessons and practice to use in class, and a way for students to revise and learn independently at home."),
-    ("Can my school or tutoring business use it?", "Yes. Schools and tutors get a licence for a set number of students, free teacher accounts, and dashboards to see each student's progress. See the plans page or get in touch."),
+    ("Does it replace classroom teaching?", "No. It is built to support teaching: ready-made lessons and practice to use in class or a session, and a way for students to revise independently."),
+    ("I am a tutor. Which plan do I need?", "The Teacher plan covers one teacher or tutor with up to four subjects, and your students join free with a class code to take tests."),
+    ("Can my school use it?", 'Please <a href="../contact/?topic=school&amp;role=school">contact us</a> and we can talk it through.'),
     ("Does it work on a phone?", "Yes. Every page works on phones, tablets and laptops, in light or dark mode."),
     ("Is this official Cambridge material?", "No. This is an independent resource and is not endorsed by or affiliated with Cambridge University Press &amp; Assessment. Cambridge IGCSE and Cambridge International AS &amp; A Level are trademarks of their owners."),
 ]
@@ -652,51 +655,24 @@ def build_home():
         f'<span class="t">{esc(by_slug[sl]["title"])}</span><span class="sub">{esc(by_slug[sl].get("desc", ""))}</span>'
         f'<span class="count">{"Opens now, no account" if by_slug[sl].get("public") else "Free account"}</span></a>'
         for ck, lab, sl in pick)
-    tabs = "".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in TABS)
-    faq = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in HOME_FAQ)
-    steps = [("Pick your plan", f"Start free with {FREE_WORD} sample lessons, or choose the plan for your subject. Schools and tutors get a licence for their students."),
-             ("Sign in anywhere", "Your account follows you from school to home, on any phone, tablet or laptop."),
-             ("Learn, practise, track", "Work through each chapter, take the assessments, and watch your progress build on your dashboard.")]
-    steps_html = "".join(f'<li><span class="n">{i}</span><div><b>{t}</b><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps, 1))
     body = sale_banner("") + f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Cambridge IGCSE and A-Level</p>
-<h1 id="lp-title">A teaching and learning toolkit: for everyone</h1>
-<p class="lp-sub">Students &middot; Tutors &middot; Teachers &middot; Schools</p>
+<h1 id="lp-title">A teaching and learning toolkit that brings Cambridge to life</h1>
+<p class="lp-sub">Teachers &middot; Tutors &middot; Students</p>
 <p class="lead">Your syllabus, fully resourced, chapter by chapter: with animated explainers, hands-on activities, exam questions with model answers, marked assessments and progress tracking, all in one place.</p>
 <p class="cta"><a class="btn" id="joinbtn" href="profile/#signup">Sign up</a><a class="btn ghost" id="sample" href="#samples">Try a free lesson</a><a class="btn ghost" id="signin" href="profile/">Sign in</a></p>
 <ul class="lp-stats"><li><b>{total}</b><span>interactive activities</span></li><li><b>{chapters}</b><span>chapters</span></li><li><b>{len(SYLLABI)}</b><span>Cambridge syllabuses</span></li></ul></div>
 <div class="lp-visual" aria-hidden="false"><div class="lp-pane lp-pane-a"><span class="lp-tag">Economics &middot; Explore</span>{HERO_CHART}<p>Shift the curves and watch the market move.</p></div>
 <div class="lp-pane lp-pane-b"><span class="lp-tag">Computer Science &middot; Watch</span>{HERO_CODE}<p>Step through code and see every value change.</p></div></div></section>
 
-<section class="sec" aria-labelledby="val"><h2 id="val">Everything a department needs, ready to teach</h2>
-<p class="lede">Spend less time building and marking resources. Every chapter arrives fully resourced, and every student's progress is easy to see.</p>
-<div class="lp-compare">
-<div class="lp-col"><span class="lp-tag">In the classroom</span><b class="lp-pt">Ready to teach</b><p>Lessons, animations and interactive labs for the whole syllabus, ready to show from the front of the room.</p></div>
-<div class="lp-col"><span class="lp-tag">Assessment</span><b class="lp-pt">Marked for you</b><p>Short assessments are marked instantly with feedback, so teachers get their time back.</p></div>
-<div class="lp-col"><span class="lp-tag">Progress</span><b class="lp-pt">See who is keeping up</b><p>Class dashboards show what each student has finished and how they scored.</p></div>
-<div class="lp-col"><span class="lp-tag">At home</span><b class="lp-pt">Learning that carries on</b><p>Students pick up where they left off on any device, for revision and independent study.</p></div></div></section>
-
-<section class="sec" aria-labelledby="stu"><h2 id="stu">Everything a student needs, to learn and revise</h2>
-<p class="lede">Clear explanations, plenty of practice and honest feedback, for every chapter of the syllabus.</p>
-<div class="lp-compare">
-<div class="lp-col"><span class="lp-tag">Understand</span><b class="lp-pt">Learn it properly</b><p>Plain-English explanations and step-by-step animations that show how each idea works.</p></div>
-<div class="lp-col"><span class="lp-tag">Practise</span><b class="lp-pt">Hands-on activities</b><p>Sliders, simulations, drag-and-drop and quick quizzes, with instant feedback as you go.</p></div>
-<div class="lp-col"><span class="lp-tag">Exam ready</span><b class="lp-pt">Questions with model answers</b><p>Past-paper style questions with mark scheme points, plus marked assessments that show what to fix.</p></div>
-<div class="lp-col"><span class="lp-tag">Progress</span><b class="lp-pt">Know where you stand</b><p>Your dashboard tracks every lesson and score, and takes you straight back to where you left off.</p></div></div></section>
+<section class="sec" aria-labelledby="who"><h2 id="who">Built for the way you teach or study</h2>
+<div class="lp-who">
+<article class="card" data-accent="indigo">{about_page.icon("teacher")}<h3 class="t">Teachers</h3><p class="sub">Walk in with the lesson ready. Show it, set homework and see how each class is doing.</p><a class="go" href="pricing/#ts">Teacher plan →</a></article>
+<article class="card" data-accent="amber">{about_page.icon("tutor")}<h3 class="t">Tutors</h3><p class="sub">Make every session visual. Your students join free to take tests, and you see their scores.</p><a class="go" href="pricing/#ts">Plan for tutors →</a></article>
+<article class="card" data-accent="teal">{about_page.icon("student")}<h3 class="t">Students</h3><p class="sub">Understand it, practise it and get exam ready, with feedback and progress you can see.</p><a class="go" href="pricing/">Student plans →</a></article></div></section>
 
 <section class="sec" aria-labelledby="syl"><h2 id="syl">{nsyl} Cambridge syllabuses</h2>
 <p class="lede">Built chapter by chapter against the syllabus.</p><div class="grid two">{"".join(cards)}</div>
 <p class="hint" id="homehint" hidden>Sign in on the <a href="profile/">Profile</a> page to open your courses.</p></section>
-
-<section class="sec" aria-labelledby="ins"><h2 id="ins">What is in every chapter</h2>
-<p class="lede">Chapters share the same seven tabs, so you always know where to find things.</p><ul class="tabsum">{tabs}</ul></section>
-
-<section class="sec" aria-labelledby="who"><h2 id="who">Built for the way you study or teach</h2>
-<div class="lp-who">
-<article class="card" data-accent="teal"><h3 class="t">Students</h3><p class="sub">Learn from home or school, take marked assessments with instant feedback, and see exactly what is left to cover.</p><a class="go" href="pricing/">Student plans →</a></article>
-<article class="card" data-accent="indigo"><h3 class="t">Teachers</h3><p class="sub">Ready-made lessons for the whole syllabus, and class progress at a glance. Less time building resources.</p><a class="go" href="pricing/">Teacher plan →</a></article>
-<article class="card" data-accent="plum"><h3 class="t">Schools and tutors</h3><p class="sub">One licence for your students, free teacher accounts, and dashboards to see who is keeping up. Invoiced annually.</p><a class="go" href="schools/">School licences →</a></article></div></section>
-
-<section class="sec" aria-labelledby="how"><h2 id="how">How it works</h2><ol class="steps">{steps_html}</ol></section>
 
 <section class="sec lp-final" id="samples"><h2>Try a free lesson</h2>
 <p class="lede">Pick your subject. Every sample opens straight away, no account needed.</p>
@@ -706,15 +682,23 @@ def build_home():
 <div class="grid">{sampler_cards("")}</div>
 <p class="cta"><a class="btn ghost" href="pricing/">See plans</a></p></section>
 
+<section class="sec home-about"><div><h2>Made by practising teachers</h2><p>Who we are, what is in every chapter and how to use it.</p></div><a class="btn" href="about/">About us</a></section>
+
 {NOTIFY}
-<section class="sec" aria-labelledby="fq"><h2 id="fq">Questions</h2><div class="faq">{faq}</div></section>"""
+<p class="hint">Interested in using Ascendant in your school? <a href="contact/?topic=school&amp;role=school">Contact us</a>.</p>"""
     write("index.html", layout(SITE_TITLE, body, "", "home", extra='<script src="assets/home.js"></script><script src="assets/notify.js"></script>'))
+
+
+def build_about():
+    body = about_page.body(TABS, ABOUT_FAQ, "../contact/?topic=school&amp;role=school")
+    write("about/index.html", layout("About us", body, "about/", "about", [("Home", ""), ("About us", None)],
+                                     extra='<script src="../assets/about.js"></script>'))
 
 
 def build_contact():
     """Contact form at /contact/. Messages land in the contact_messages table (admins read them in Supabase)."""
     topics = [("password", "Password or sign-in help"), ("subjects", "Change subjects, class or seats"),
-              ("school", "Licence for a school or tutor"), ("billing", "Billing or refunds"), ("other", "Something else")]
+              ("school", "School enquiry"), ("billing", "Billing or refunds"), ("other", "Something else")]
     roles = [("student", "Student"), ("parent", "Parent"), ("teacher", "Teacher"), ("school", "School administrator"), ("tutor", "Tutor")]
     opt = lambda items: "".join(f'<option value="{k}">{v}</option>' for k, v in items)
     body = (head("Contact", "Questions about your account, a licence or anything else. We reply by email.", "Get in touch")
@@ -864,7 +848,7 @@ def build_join():
 
 
 def build_pricing():
-    """Plans and pricing page at /pricing/. Prices are USD; Lemon Squeezy converts and handles VAT.
+    """Plans and pricing page at /pricing/. Prices are USD; Paddle converts and handles VAT.
     Buy buttons go live as CHECKOUT_URLS (site_data.py) are filled; until then they point at the join form."""
     r = "../"
     join = f"{r}profile/"
@@ -923,11 +907,6 @@ def build_pricing():
                     "Students join free with a class code to take topic tests and assessments",
                     "Set homework and track each class: who has done it, test scores, what you have taught"],
                    buy("teacher", "Choose Teacher"))
-    school = plan("School", '<p class="price"><span class="amt">$50</span><span class="per">/student / subject / year</span></p>',
-                  "Whole-school access, managed centrally.",
-                  ["Choose the subjects each student takes", "Free teacher accounts and class dashboards",
-                   "Seats per subject, from 25, invoiced annually"], f'<a class="btn" href="{r}contact/?topic=school&amp;role=school">Talk to us</a>')
-
     cycle = ('<div class="cycle" role="group" aria-label="Billing period">'
              '<button type="button" data-cycle="y" class="on" aria-pressed="true">Annual <span class="save">save ~17%</span></button>'
              '<button type="button" data-cycle="m" aria-pressed="false">Monthly</button></div>')
@@ -939,7 +918,7 @@ def build_pricing():
             "are self-marked against the mark scheme. Comparing your answer with how the marks are awarded is one of the best ways to learn what "
             "examiners reward and how to move up a grade."),
            ("Will more be added?",
-            "Yes. We keep expanding the content, the subjects and the features, and your plan covers what is added to it. Homework tracking is planned and is not available yet."),
+            "Yes. We keep expanding the content, the subjects and the features, and your plan covers what is added to it."),
            ("What does priority support mean?",
             "Messages from Full and All-Access members are answered before the others. Write to support@ascendant.academy or use the contact form on the website."),
            ("Can I cancel any time?",
@@ -986,10 +965,11 @@ def build_pricing():
         '<p class="lede">Full includes the exam technique section for your subject. Try a free sample first: decode a real past-paper question, '
         'then read a marked answer beside an improved version.</p>'
         f'<div class="grid">{sampler_cards("../")}</div></section>'
-        '<section class="sec" aria-labelledby="ts"><h2 id="ts">For teachers and schools</h2>'
-        '<p class="lede">Teach with it in the classroom, or roll it out across a whole school.</p>'
-        f'<div class="plans-wrap plans-two">{teacher}{school}</div></section>'
-        '<p class="hint">Prices in USD per subject (except All-Access, Teacher and School). Converted to your local '
+        '<section class="sec" aria-labelledby="ts"><h2 id="ts">For teachers and tutors</h2>'
+        '<p class="lede">Teach with it in the classroom or in your tutoring sessions.</p>'
+        f'<div class="plans-wrap plans-two">{teacher}</div>'
+        '<p class="hint">Interested in using Ascendant in your school? <a href="../contact/?topic=school&amp;role=school">Contact us</a>.</p></section>'
+        '<p class="hint">Prices in USD per subject (except All-Access and Teacher). Converted to your local '
         "currency at checkout. VAT and sales tax are included in the prices shown, with nothing added at checkout.</p>"
         '<p class="hint">Paid plans renew automatically each month or year until you cancel. Payments are processed by '
         'Paddle, our reseller and merchant of record. See the <a href="../terms/">terms</a> and <a href="../refunds/">refund policy</a>.</p>'
@@ -1495,6 +1475,7 @@ def build_site():
     (OUT / "CNAME").write_text("ascendant.academy\n")
     SITEMAP.clear()
     build_home()
+    build_about()
     if LANDING_PAGE:
         build_landing()
     build_courses()

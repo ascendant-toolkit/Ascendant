@@ -3,7 +3,7 @@
 SITE_TITLE = "Ascendant"
 # The sales-style landing page is kept in build.py (build_landing) but only built, at /welcome/, when this is True.
 LANDING_PAGE = False
-SITE_TAGLINE = "Interactive lessons, walkthroughs and revision activities for GCSE and A-Level Economics and Computer Science."
+SITE_TAGLINE = "Interactive lessons, walkthroughs and revision activities for IGCSE and A-Level Economics and Computer Science."
 
 # Paddle checkout. Fill in the client-side token and each price id (pri_...) once the products exist in Paddle.
 # env is "sandbox" until you go live. Empty token or id = that plan shows "Available at launch". Basic and Full are
