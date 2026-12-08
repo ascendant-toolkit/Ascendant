@@ -984,7 +984,7 @@ def build_pricing():
     faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
 
     body = (
-        '<section class="hero"><p class="kicker">Popular subjects · Cambridge IGCSE &amp; A-Level</p>'
+        '<section class="hero"><p class="kicker">Cambridge IGCSE &amp; A-Level · Popular subjects</p>'
         "<h1>One platform instead of a shelf of resources.</h1>"
         '<p class="lead">The full syllabus as interactive lessons, with assessments, model answers, exam practice and '
         "progress tracking in one place: the explaining, practising and marking, built for "
