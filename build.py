@@ -31,6 +31,7 @@ import alevel_cs_extra  # noqa: E402
 import reword  # noqa: E402
 import split_full  # noqa: E402
 import about_page  # noqa: E402
+import home_cards  # noqa: E402
 
 from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
 
@@ -665,15 +666,12 @@ def build_home():
 <div class="lp-visual" aria-hidden="false"><div class="lp-pane lp-pane-a"><span class="lp-tag">Economics &middot; Explore</span>{HERO_CHART}<p>Shift the curves and watch the market move.</p></div>
 <div class="lp-pane lp-pane-b"><span class="lp-tag">Computer Science &middot; Watch</span>{HERO_CODE}<p>Step through code and see every value change.</p></div></div></section>
 
-<section class="sec" aria-labelledby="who"><h2 id="who">Built for the way you teach or study</h2>
-<div class="lp-who">
-<article class="card" data-accent="indigo">{about_page.icon("teacher")}<h3 class="t">Teachers</h3><p class="sub">Walk in with the lesson ready. Show it, set homework and see how each class is doing.</p><a class="go" href="pricing/#ts">Teacher plan →</a></article>
-<article class="card" data-accent="amber">{about_page.icon("tutor")}<h3 class="t">Tutors</h3><p class="sub">Make every session visual. Your students join free to take tests, and you see their scores.</p><a class="go" href="pricing/#ts">Plan for tutors →</a></article>
-<article class="card" data-accent="teal">{about_page.icon("student")}<h3 class="t">Students</h3><p class="sub">Understand it, practise it and get exam ready, with feedback and progress you can see.</p><a class="go" href="pricing/">Student plans →</a></article></div></section>
-
 <section class="sec" aria-labelledby="syl"><h2 id="syl">Cambridge syllabuses</h2>
 <p class="lede">Built chapter by chapter against the syllabus.</p><div class="grid two">{"".join(cards)}{soon}</div>
 <p class="hint" id="homehint" hidden>Sign in on the <a href="profile/">Profile</a> page to open your courses.</p></section>
+
+<section class="sec" aria-labelledby="who"><h2 id="who">Built for the way you teach or study</h2>
+{home_cards.cards()}</section>
 
 <section class="sec lp-final" id="samples"><h2>Try a free lesson</h2>
 <p class="lede">Pick your subject. Every sample opens straight away, no account needed.</p>
