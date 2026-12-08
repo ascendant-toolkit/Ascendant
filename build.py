@@ -597,7 +597,11 @@ HERO_CODE = """<pre class="lp-code" aria-label="Pseudocode trace example"><span 
 <span class="c">i = 3, total = 6</span></pre>"""
 
 
-PLAN_NAMES = {"basic": "Basic", "full": "Full", "all": "All-Access", "teacher": "Teacher Pro"}
+PLAN_NAMES = {"basic": "Basic", "full": "Full", "all": "All-Access", "teacher": "Teacher Pro", "teacher1": "Teacher Pro Single"}
+SINGLE_LIVE = all(v["m"] and v["y"] for v in PADDLE["prices"]["teacher1"].values())
+if SINGLE_LIVE:
+    ABOUT_FAQ.append(("I only teach one subject. Is there a cheaper plan?",
+                      "Yes. Teacher Pro Single covers Economics or Computer Science at IGCSE and A-Level, with up to 30 students joining free."))
 
 
 def sale_banner(root):
@@ -830,11 +834,18 @@ PLAN_SCENARIOS = [
 
 
 def plan_finder():
+    scenarios = PLAN_SCENARIOS
+    if SINGLE_LIVE:  # the two tracking cards become one subject or both
+        who, accent, items = scenarios[1]
+        scenarios = [scenarios[0], (who, accent, items[:2] + [
+            ("I teach one subject and want to set homework and track students.", "Teacher Pro Single", "plan-single",
+             "One subject at both levels, with up to 30 students."),
+            ("I teach both subjects, or have more than 30 students.", "Teacher Pro", "plan-teacher", "All four courses, with up to 60 students.")])]
     groups = "".join(
         f'<h3 class="which-h">{who}</h3><div class="which" data-accent="{accent}">' + "".join(
             f'<a href="#{card}"><q>{said}</q><span class="lp-tag">{name}</span><span class="why">{why}</span></a>'
             for said, name, card, why in items) + "</div>"
-        for who, accent, items in PLAN_SCENARIOS)
+        for who, accent, items in scenarios)
     return ('<section class="sec" id="which" aria-labelledby="wh"><h2 id="wh">Which plan is best for you?</h2>'
             '<p class="lede">Find the line that sounds most like you.</p>' + groups + "</section>")
 
@@ -855,12 +866,12 @@ def build_pricing():
         flat = [v] if "m" in v else list(v.values())
         return live and any(x.get("m") or x.get("y") for x in flat)
 
-    def buy(plan, label, per_subject=False):
+    def buy(plan, label, per_subject=False, choices=sub_names):
         if not has_ids(plan):
             return f'<a class="btn ghost" href="{join}">Available at launch</a>'
         sel = ""
         if per_subject:
-            opts = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in sub_names.items())
+            opts = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in choices.items())
             sel = f'<select class="subj" aria-label="Course" data-plan="{plan}">{opts}</select>'
         return f'<div class="buyrow">{sel}<button type="button" class="btn cta-buy" data-plan="{plan}">{label}</button></div>'
 
@@ -899,6 +910,16 @@ def build_pricing():
                     "Up to 60 students join free with a class code to take topic tests and assessments",
                     "Set homework and track each class: who has done it, test scores, what you have taught"],
                    buy("teacher", "Choose Teacher Pro"), cls="featured", accent="indigo")
+    single = ""
+    if SINGLE_LIVE:
+        single = plan("Teacher Pro Single", price(250, 25), "One teacher or tutor, one subject at both levels.",
+                      ["Economics or Computer Science, IGCSE and A-Level", "Everything in Full for that subject",
+                       "Mark schemes, model answers and answer keys for every topic test",
+                       "Up to 30 students join free with a class code to take topic tests and assessments",
+                       "Set homework and track each class"],
+                      buy("teacher1", "Choose Single", True, {"econ": "Economics", "cs": "Computer Science"}))
+        single = single.replace('id="plan-teacher"', 'id="plan-single"')
+
     cycle = ('<div class="cycle" role="group" aria-label="Billing period">'
              '<button type="button" data-cycle="y" class="on" aria-pressed="true">Annual <span class="save">save ~17%</span></button>'
              '<button type="button" data-cycle="m" aria-pressed="false">Monthly</button></div>')
@@ -956,7 +977,7 @@ def build_pricing():
         f'<div class="plans-wrap">{free}{basic}{full}{allp}</div></section>'
         '<section class="sec" aria-labelledby="ts"><h2 id="ts">Teacher and tutor plans</h2>'
         '<p class="lede">Set homework, run tests and track your students. Only need to teach from the board? See which plan is best for you, below.</p>'
-        f'<div class="plans-wrap plans-two">{teacher}</div>'
+        f'<div class="plans-wrap plans-two">{single}{teacher}</div>'
         '<p class="hint">Interested in using Ascendant in your school? <a href="../contact/?topic=school&amp;role=school">Contact us</a>.</p></section>'
         '<p class="hint">Prices in USD. Basic and Full are priced per course. Converted to your local '
         "currency at checkout. VAT and sales tax are included in the prices shown, with nothing added at checkout.</p>"
@@ -1432,6 +1453,8 @@ def write_paddle_seed():
     rows += [(v[c], "school-all", "vip", c, "student") for c in "my" if v[c]]
     v = PADDLE["prices"]["teacher"]
     rows += [(v[c], None, "full", c, "teacher") for c in "my" if v[c]]
+    for subj, v in PADDLE["prices"]["teacher1"].items():
+        rows += [(v[c], f"ig-{subj}", "full", c, "teacher") for c in "my" if v[c]]
     lines = ["-- Written by build.py from site_data.PADDLE. Safe to rerun: maps each Paddle price id to what it grants (schema.sql, v11)."]
     if rows:
         lines.append("insert into public.paddle_prices (price_id, product, tier, period, kind) values")

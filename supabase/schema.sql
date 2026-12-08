@@ -1116,7 +1116,7 @@ alter table public.entitlements add constraint entitlements_plan_check check (pl
 
 create table if not exists public.paddle_prices (
   price_id text primary key,
-  product  text references public.products (id),   -- null for the Teacher plan (fulfilled by hand)
+  product  text references public.products (id),   -- Teacher Pro: null = all courses; single subject = its IGCSE course id
   tier     text not null check (tier in ('basic', 'full', 'vip')),
   period   text not null check (period in ('m', 'y')),
   kind     text not null default 'student' check (kind in ('student', 'teacher'))

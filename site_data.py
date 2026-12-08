@@ -30,6 +30,8 @@ PADDLE = {
         "full":    {s: _P(f"full/{s}") for s in _SUBJECTS},
         "all":     _P("all"),
         "teacher": _P("teacher"),
+        # Single-subject Teacher Pro ($250/yr). The card stays hidden until all four price ids are in PRICE_IDS.
+        "teacher1": {s: _P(f"teacher1/{s}") for s in ("econ", "cs")},
     },
     # Applied automatically when a teacher buys the monthly plan: 50% off the first payment only (code TEACHERHALF).
     "teacher_first_month": "dsc_01m90375s7kf7sjdkj9jvddcdy",

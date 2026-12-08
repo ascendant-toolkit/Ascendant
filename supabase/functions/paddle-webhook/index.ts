@@ -4,6 +4,7 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 // Deploy with verify_jwt off: Paddle cannot send a Supabase JWT, the signature check below is the authentication.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { licenceFor, mergeLicence } from "./licence.ts";
 
 const GRACE_MS = 3 * 24 * 3600 * 1000; // covers renewal webhooks arriving a little after the period ends
 
@@ -94,11 +95,10 @@ async function ensureAccount(email: string, name: string | null): Promise<string
   return email;
 }
 
-const ALL_COURSES = ["ig-econ", "ig-cs", "a-econ", "a-cs"]; // the platform's four courses; Teacher covers them all, capped at four subjects
-
 // Teacher plan: a one-teacher "tutor" licence plus the teacher login. Students join free with a class code: they take topic
 // tests, assessments and homework, and open lessons through their own plan (student_tier free). Renewals extend it, refunds end it.
-async function fulfilTeacher(txn: any, cust: { email: string; name: string | null }, base: any, priceId: string) {
+async function fulfilTeacher(txn: any, cust: { email: string; name: string | null }, base: any, price: { price_id: string; product: string | null }) {
+  const priceId = price.price_id, bought = licenceFor(price.product);
   const email = cust.email;
   const ends = txn.billing_period?.ends_at ? new Date(txn.billing_period.ends_at).getTime() : Date.now() + 31 * 24 * 3600 * 1000;
   const expires = new Date(ends + GRACE_MS).toISOString();
@@ -107,9 +107,14 @@ async function fulfilTeacher(txn: any, cust: { email: string; name: string | nul
   const { data: existing } = await db.from("school_teachers").select("school_id").eq("email", email).maybeSingle();
   if (existing) {
     // Renewal (or a late retry): extend the licence this teacher already holds.
-    const { data: sc } = await db.from("schools").select("expires_at").eq("id", existing.school_id).maybeSingle();
-    if (!sc || !sc.expires_at || new Date(sc.expires_at) < new Date(expires)) {
-      await db.from("schools").update({ expires_at: expires }).eq("id", existing.school_id);
+    const { data: sc } = await db.from("schools").select("kind, products, seats, expires_at").eq("id", existing.school_id).maybeSingle();
+    const change: Record<string, unknown> = {};
+    if (!sc || !sc.expires_at || new Date(sc.expires_at) < new Date(expires)) change.expires_at = expires;
+    // Only teacher licences follow the plan bought; school licences are managed by hand.
+    if (sc?.kind === "tutor") Object.assign(change, mergeLicence(sc, bought, !sc.expires_at || new Date(sc.expires_at) > new Date()));
+    if (Object.keys(change).length) {
+      const { error } = await db.from("schools").update(change).eq("id", existing.school_id);
+      if (error) throw error;
     }
     await db.from("payments").upsert({ ...base, email, price_id: priceId, status: "granted", note: `school:${existing.school_id}` }, { onConflict: "txn_id" });
     return;
@@ -125,7 +130,7 @@ async function fulfilTeacher(txn: any, cust: { email: string; name: string | nul
 
   const sid = `tutor-${email.split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "t"}-${txn.id.slice(-6).toLowerCase()}`;
   const name = cust.name || email.split("@")[0];
-  const { error: se } = await db.from("schools").insert({ id: sid, name, kind: "tutor", products: ALL_COURSES, tier: "full", seats: 60, student_tier: "free", student_tests: true, expires_at: expires, note: `Paddle ${txn.id}` });
+  const { error: se } = await db.from("schools").insert({ id: sid, name, kind: "tutor", ...bought, tier: "full", student_tier: "free", student_tests: true, expires_at: expires, note: `Paddle ${txn.id}` });
   if (se) throw se;
   // Same pattern as new student buyers: gate_signup needs a roster row whose password matches the login being created.
   const tmp = crypto.randomUUID() + crypto.randomUUID();
@@ -160,7 +165,7 @@ async function fulfil(txn: any) {
   const teacherPrice = (prices ?? []).find((p) => p.kind === "teacher");
 
   if (prior?.status === "refunded") return; // a late retry must not undo a refund
-  if (teacherPrice) return await fulfilTeacher(txn, cust, base, teacherPrice.price_id);
+  if (teacherPrice) return await fulfilTeacher(txn, cust, base, teacherPrice);
 
   if (!known.length || known.length < ids.length) {
     // A price we do not recognise: record it for hand fulfilment rather than guess.
