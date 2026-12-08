@@ -1843,3 +1843,26 @@ begin
   end if;
   insert into profiles (email, name, password, self_signup) values (e, left(trim(_name), 80), _password, true);
 end $$;
+
+
+-- ========== v16: free student places follow the class ==========
+-- A student on a Teacher Pro licence (student_tests) may take topic tests and assessments only for the courses of the
+-- classes they are in. A class with no subject ("Mixed or not set") opens every course on the licence. Homework set to
+-- them always opens its own course, so set work can never be locked. Students with their own Full access are unaffected.
+-- Last in the file because it reads the class and homework tables; it replaces the v13 can_assess above.
+create or replace function public.can_assess(_email text, _courses text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select tier_at_least(_email, _courses, 'full') or exists (
+    select 1 from profiles p join schools s on s.id = p.school_id,
+           unnest(case when s.per_subject then school_student_subjects(s.products, p.school_subjects) else s.products end) c
+     where (p.email = _email or p.email2 = _email) and s.student_tests and (s.expires_at is null or s.expires_at > now())
+       and c = any (_courses)
+       and (exists (select 1 from teacher_class_members m join teacher_classes tc on tc.id = m.class_id
+                     where m.email = p.email and tc.school_id = s.id and (tc.subject is null or tc.subject = c))
+         or exists (select 1 from homework_students hs join homework h on h.id = hs.homework_id,
+                           jsonb_array_elements(h.items) i
+                     where hs.email = p.email and not hs.excused and h.school_id = s.id
+                       and ((i ->> 'k' = 'test' and split_part(i ->> 'id', '/', 1) = c)
+                         or (i ->> 'k' = 'assessment'
+                             and exists (select 1 from artifact_courses ac where ac.slug = i ->> 'id' and c = any (ac.courses)))))))
+$$;

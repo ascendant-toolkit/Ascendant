@@ -16,6 +16,11 @@
     const sb = S.sb, sc = me.school, school = !!me.is_school_teacher, admin = !!me.is_admin;
     const tutor = school && sc.kind === "tutor";
     const classWord = tutor ? "group" : "class", classesWord = tutor ? "Groups" : "Classes";
+    // Teacher Pro: students join free, and their class decides which tests they can take (can_assess, schema v16).
+    const freeSeats = school && sc.student_tier === "free";
+    const classRule = (subject) => subject
+      ? `Students in this ${classWord} can take topic tests and assessments for <b>${esc(catalog.courses[subject]?.title || subject)}</b> only.`
+      : `Students in this ${classWord} can take topic tests and assessments for <b>every course on your plan</b>. Choose a subject to limit them.`;
     const $ = (sel, el = root) => el.querySelector(sel);
     const hasData = school || admin;           // co-teachers get tests and mark schemes only
     const courseKeys = me.subjects.filter((k) => catalog.courses[k]);
@@ -142,8 +147,18 @@
         <span class="foot"><a class="go" href="#class=${c.id}">Open tracker →</a></span></article>`;
     }
 
+    function accessNote() {
+      if (!freeSeats) return "";
+      const placed = new Set(st.classes.flatMap((c) => c.members));
+      const loose = st.students.filter((p) => !placed.has(p.email)).length;
+      return `<section class="card block note"><b>What your students can open</b>
+        <p>Each student can take topic tests and assessments for the courses of the ${classesWord.toLowerCase()} they are in. A ${classWord} set to “Mixed or not set” opens every course on your plan.
+        A student in no ${classWord} can take none. Homework you set always opens. Lessons need the student's own plan.</p>
+        ${loose ? `<p><b>${plural(loose, "student")} ${loose === 1 ? "is" : "are"} in no ${classWord}</b> and cannot take tests yet.</p>` : ""}</section>`;
+    }
+
     function viewClasses() {
-      root.innerHTML = header("classes") + (st.classes.length
+      root.innerHTML = header("classes") + accessNote() + (st.classes.length
         ? `<div class="grid arts">${st.classes.map(classCard).join("")}</div>`
         : `<section class="card block"><h3>No ${classesWord.toLowerCase()} yet</h3><p class="hint">${admin
             ? "Classes come from the groups you tick on each student in the admin console (IG1, IG2, AL)."
@@ -158,12 +173,18 @@
       const f = $("#f-dlg"), picked = new Set(c ? c.members : []);
       f.innerHTML = `<div class="row"><h3>${c ? "Edit" : "New"} ${classWord}</h3><button class="btn ghost" value="close" formnovalidate>Close</button></div>
         <label>Name<input name="name" required maxlength="60" value="${esc(c ? c.name : "")}" placeholder="${tutor ? "Tuesday after-school" : "Year 12 Economics"}"></label>
-        <label>Subject <span class="hint">(optional: used for lesson progress)</span><select name="subject"><option value="">Mixed or not set</option>
+        <label>Subject <span class="hint">${freeSeats ? "(sets which tests your students can take)" : "(optional: used for lesson progress)"}</span><select name="subject"><option value="">Mixed or not set</option>
           ${sc.products.filter((k) => catalog.courses[k]).map((k) => `<option value="${k}" ${c && c.subject === k ? "selected" : ""}>${esc(catalog.courses[k].title)}</option>`).join("")}</select></label>
+        ${freeSeats ? '<p class="note" id="classrule" role="status"></p>' : ""}
         <p class="hint" style="margin-top:12px">Students</p>
         ${st.students.length ? `<div class="chks pickstu">${st.students.map((p) => `<label class="chk"><input type="checkbox" value="${esc(p.email)}" ${picked.has(p.email) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}</div>`
           : `<p class="hint">Add students first, then put them in a ${classWord}.</p>`}
         <p class="msg err" hidden></p><p><button class="btn" value="save">Save</button></p>`;
+      if (freeSeats) {
+        const note = () => { $("#classrule", f).innerHTML = classRule(f.elements.subject.value); };
+        f.elements.subject.addEventListener("change", note);
+        note();
+      }
       $("#dlg").showModal();
       f.onsubmit = async (ev) => {
         if (ev.submitter?.value !== "save") return;
@@ -346,7 +367,7 @@
           <td>${esc(activeLabel(p))}</td><td>${lessonPct(p)}%</td><td>${lt ? `<b>${lt.pct}%</b>` : "–"}</td>
           <td class="acts"><a class="mini ok" href="#student=${encodeURIComponent(p.email)}">Tracker</a>${school ? `${sc.per_subject ? '<button class="mini" data-act="subs">Subjects</button>' : ""}<button class="mini" data-act="reset">Reset login</button><button class="mini danger" data-act="rm">Remove</button>` : ""}</td></tr>`;
       }).join("");
-      root.innerHTML = header("students") + `<section class="card block"><div class="row"><h3>Students (${list.length === st.students.length ? list.length : list.length + " of " + st.students.length})</h3>
+      root.innerHTML = header("students") + accessNote() + `<section class="card block"><div class="row"><h3>Students (${list.length === st.students.length ? list.length : list.length + " of " + st.students.length})</h3>
           <span>${school && st.students.length ? '<button class="mini" id="copypw">Copy logins as table</button>' : ""}</span></div>
         ${st.students.length ? `<div class="filters"><label class="hint">Find a student<input type="search" id="find" value="${esc(q)}" placeholder="Name or email"></label>
           ${st.classes.length || subjOpts.length > 1 ? `<label class="hint">${classesWord} or subject<select id="cfilter"><option value="">All students</option>
@@ -673,7 +694,8 @@
       return `<section class="card block joincode" data-cid="${c.id}"><div class="row"><h3>Join code</h3>${c.code ? `<span class="code-big">${esc(c.code)}</span>` : ""}</div>
         ${c.code ? `<p class="hint">Students open <a class="lnk" href="${esc(link)}">${esc(link.replace(/^https?:\/\//, ""))}</a>, or go to the Join page and type the code. New students make a free account; students who already have one sign in first. They appear in this ${classWord} straight away${R.isLive(sc) ? "" : " (not while your plan has ended)"}.</p>
           <p><button class="mini ok" data-code="link">Copy invite link</button> <button class="mini" data-code="copy">Copy code</button> <button class="mini" data-code="new">New code</button> <button class="mini danger" data-code="off">Turn off</button></p>`
-        : `<p class="hint">Give students a code and they add themselves to this ${classWord}: no typing emails or handing out passwords.</p><p><button class="btn" data-code="get">Create a join code</button></p>`}</section>`;
+        : `<p class="hint">Give students a code and they add themselves to this ${classWord}: no typing emails or handing out passwords.</p><p><button class="btn" data-code="get">Create a join code</button></p>`}
+        ${freeSeats ? `<p class="note">${classRule(c.subject)}</p>` : ""}</section>`;
     }
     function wireCode(c) {
       const card = $(".joincode");

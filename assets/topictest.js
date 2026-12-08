@@ -201,7 +201,7 @@
     if (staff) { viewStaff(data); return; }
     if (data.locked) {
       root.innerHTML = `<section class="card block"><h3>Topic tests are part of the Full plan</h3>
-        <p class="hint">Your access to this subject does not include the server-marked tests and the progress tracker. Upgrade to Full to take them.</p>
+        <p class="hint">Your access to this subject does not include the server-marked tests and the progress tracker. Upgrade to Full to take them. Joined through a teacher? You can take them for your class's subject: ask your teacher to check which class you are in.</p>
         <p><a class="btn" href="${S.base}pricing/">See plans</a> <a class="btn ghost" href="${chapterUrl()}">Back to the chapter</a></p></section>`;
       return;
     }

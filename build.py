@@ -993,7 +993,7 @@ def build_pricing():
         '<section class="sec" aria-labelledby="ts"><h2 id="ts">Teacher and tutor plans</h2>'
         '<p class="lede">Set homework, run tests and track your students. Only need to teach from the board? See which plan is best for you, below.</p>'
         f'<div class="plans-wrap plans-two">{single}{teacher}</div>'
-        '<p class="hint">* Free student places are not full access to the site. They are limited to homework, topic tests and assessments for the courses in your plan. '
+        '<p class="hint">* Free student places are not full access to the site. They are limited to homework, plus topic tests and assessments for the subject of each student\u2019s class. '
         'Lessons and other features need the student\u2019s own plan.</p>'
         '<p class="hint">Interested in using Ascendant in your school? <a href="../contact/?topic=school&amp;role=school">Contact us</a>.</p></section>'
         '<p class="hint">Prices in USD. Basic and Full are priced per course. Converted to your local '
