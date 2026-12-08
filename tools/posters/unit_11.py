@@ -272,7 +272,7 @@ def p116():
             para("A joins a customs union with B. The 50% import tariff then applies only to C.", 17),
             table(["Unit cost", "Good 1", "Good 2"], [["A (home)", "£20", "£20"], ["B (partner)", "£14", "£13"],
                   ["C (outsider)", "£16", "£10"], ["Buys before", "A, £20", "C, £15"], ["Buys after", "B, £14", "B, £13"]], RED, 0.34, 17),
-            para("Good 1: creation (A to cheaper B). Good 2: diversion (C, cost £10, to B, cost £13).", 17, RED, True)])]),
+            para("Good 1: creation (A to B). Good 2: diversion (C at £10 to B at £13).", 17, RED, True)])]),
     ], ["A union may bring both creation and diversion: judge which is likely to be larger.",
         "Consider dynamic effects too: competition, economies of scale and investment."])
 
