@@ -94,7 +94,7 @@ def body(chapter_tabs, faq, contact_school):
         '<h2>How to use it</h2><p class="lede">Four common ways in, for teachers, tutors and students.</p>'
         + _flow("Teacher", "Teaching a lesson", "indigo", [("book", "Pick the chapter", "Choose your syllabus and topic."), ("play", "Show it", "Use Watch and Explore from the front."),
                                                 ("check", "Practise", "Run a quick activity together."), ("pencil", "Exam it", "Work through a question and model answer.")])
-        + _flow("Teacher and tutor", "Setting homework (Teacher plan)", "plum", [("teacher", "Make a class", "Set it up on your dashboard."), ("key", "Share the code", "Students join free."),
+        + _flow("Teacher and tutor", "Setting homework (Teacher Pro)", "plum", [("teacher", "Make a class", "Set it up on your dashboard."), ("key", "Share the code", "Students join free."),
                                                             ("send", "Set the work", "Choose it and give a due date."), ("chart", "Check", "See who has done it and the scores.")])
         + _flow("Tutor", "Tutoring one to one", "amber", [("clip", "Find the gap", "Use a test to see what is weak."), ("sliders", "Explain it visually", "Share your screen and explore."),
                                                  ("pencil", "Apply it", "Try an exam question together."), ("chart", "Follow up", "Set practice for before next time.")])

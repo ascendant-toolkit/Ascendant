@@ -17,7 +17,7 @@ STUDENT = """<circle class="track" cx="78" cy="68" r="42"/><circle class="ring" 
 
 CARDS = [
     ("indigo", "Teachers", "Walk in with the lesson ready.", ["Animations and labs to show the class", "Set homework with due dates", "See how each class is doing"],
-     "Teacher plan", "pricing/#ts", TEACHER),
+     "Teacher Pro", "pricing/#ts", TEACHER),
     ("amber", "Tutors", "Make every session visual.", ["Share your screen and explore together", "Students join free to take tests", "See their scores between sessions"],
      "Plan for tutors", "pricing/#ts", TUTOR),
     ("teal", "Students", "Understand it, then ace the exam.", ["Step-by-step animations and practice", "Exam questions with model answers", "Track what you have left to cover"],

@@ -25,7 +25,7 @@
 
   function paymentTable(pays) {
     return pays.length ? `<section class="card block"><h3>Payment history</h3><div class="tablewrap"><table class="tbl"><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody>
-      ${pays.map((p) => `<tr><td>${fmt(p.at)}</td><td>${p.product ? esc(courseTitle(p.product)) : "Teacher plan"}${p.tier ? ` · ${esc(R.TIER_NAMES[p.tier] || p.tier)}` : ""}</td>
+      ${pays.map((p) => `<tr><td>${fmt(p.at)}</td><td>${p.product ? esc(courseTitle(p.product)) : "Teacher Pro"}${p.tier ? ` · ${esc(R.TIER_NAMES[p.tier] || p.tier)}` : ""}</td>
         <td>${esc(money(p.amount, p.currency))}</td><td>${esc(PAY_STATUS[p.status] || p.status)}</td></tr>`).join("")}</tbody></table></div>
       <p class="hint">Receipts are emailed by Paddle, our payment provider. Refunds: see the <a class="lnk" href="${S.base}refunds/">refund policy</a>.</p></section>` : "";
   }

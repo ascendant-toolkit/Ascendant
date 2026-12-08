@@ -573,7 +573,7 @@ ABOUT_FAQ = [
     ("Which exam board is this for?", "Cambridge International only: " + ", ".join(f"{lvl} {subj} {code}" for _, lvl, subj, code in SYLLABI[:-1]) + f" and {SYLLABI[-1][1]} {SYLLABI[-1][2]} {SYLLABI[-1][3]}."),
     ("Can I try it first?", f"Yes. {FREE_WORD.capitalize()} full sample lessons open with no account, so you can judge the quality before paying anything."),
     ("Does it replace classroom teaching?", "No. It is built to support teaching: ready-made lessons and practice to use in class or a session, and a way for students to revise independently."),
-    ("I am a tutor. Which plan do I need?", "The Teacher plan covers one teacher or tutor with up to four subjects, and your students join free with a class code to take tests."),
+    ("I am a tutor. Which plan do I need?", "To set homework and track students, choose Teacher Pro: all four courses, with up to 60 students joining free to take tests. To teach from the board only, Basic or Full for one course may be enough."),
     ("Can my school use it?", 'Please <a href="../contact/?topic=school&amp;role=school">contact us</a> and we can talk it through.'),
     ("Does it work on a phone?", "Yes. Every page works on phones, tablets and laptops, in light or dark mode."),
     ("Is this official Cambridge material?", "No. This is an independent resource and is not endorsed by or affiliated with Cambridge University Press &amp; Assessment. Cambridge IGCSE and Cambridge International AS &amp; A Level are trademarks of their owners."),
@@ -597,7 +597,7 @@ HERO_CODE = """<pre class="lp-code" aria-label="Pseudocode trace example"><span 
 <span class="c">i = 3, total = 6</span></pre>"""
 
 
-PLAN_NAMES = {"basic": "Basic", "full": "Full", "all": "All-Access", "teacher": "Teacher"}
+PLAN_NAMES = {"basic": "Basic", "full": "Full", "all": "All-Access", "teacher": "Teacher Pro"}
 
 
 def sale_banner(root):
@@ -813,6 +813,32 @@ def build_join():
                                     auth=True, extra=_scripts("join")))
 
 
+# "Which plan is best for you?": (what the visitor might say, plan, card id, why).
+PLAN_SCENARIOS = [
+    ("Students", "teal", [
+        ("I\u2019m curious and want to see if it suits me.", "Free", "plan-free", "Try the sample lessons before paying anything."),
+        ("I want to understand my lessons better.", "Basic", "plan-basic", "Learn, Watch, Explore and Real world for one course."),
+        ("My exams are coming and I need practice and model answers.", "Full", "plan-full", "Adds Practise, Exam questions, Tips and keywords, and tests."),
+        ("I study both Economics and Computer Science.", "All-Access", "plan-all", "All four courses in one plan.")]),
+    ("Teachers and tutors", "indigo", [
+        ("I just want to go through lessons on the board or online.", "Basic", "plan-basic",
+         "Explanations and animations for one course. No exam questions, practice or tips, and no tracking."),
+        ("I also want to work through exam questions in class.", "Full", "plan-full", "Everything in one course, without homework or student tracking."),
+        ("I want to set homework and see how my classes are doing.", "Teacher Pro", "plan-teacher", "Class codes, homework, tracking and mark schemes."),
+        ("I tutor, and want to see how each student does between sessions.", "Teacher Pro", "plan-teacher", "Students join free and you see their test scores.")]),
+]
+
+
+def plan_finder():
+    groups = "".join(
+        f'<h3 class="which-h">{who}</h3><div class="which" data-accent="{accent}">' + "".join(
+            f'<a href="#{card}"><q>{said}</q><span class="lp-tag">{name}</span><span class="why">{why}</span></a>'
+            for said, name, card, why in items) + "</div>"
+        for who, accent, items in PLAN_SCENARIOS)
+    return ('<section class="sec" id="which" aria-labelledby="wh"><h2 id="wh">Which plan is best for you?</h2>'
+            '<p class="lede">Find the line that sounds most like you.</p>' + groups + "</section>")
+
+
 def build_pricing():
     """Plans and pricing page at /pricing/. Prices are USD; Paddle converts and handles VAT.
     Buy buttons go live as CHECKOUT_URLS (site_data.py) are filled; until then they point at the join form."""
@@ -835,7 +861,7 @@ def build_pricing():
         sel = ""
         if per_subject:
             opts = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in sub_names.items())
-            sel = f'<select class="subj" aria-label="Subject" data-plan="{plan}">{opts}</select>'
+            sel = f'<select class="subj" aria-label="Course" data-plan="{plan}">{opts}</select>'
         return f'<div class="buyrow">{sel}<button type="button" class="btn cta-buy" data-plan="{plan}">{label}</button></div>'
 
     def price(y, m):
@@ -848,31 +874,31 @@ def build_pricing():
     def plan(name, price_html, tagline, items, cta, cls="", accent="", badge=""):
         acc = f' data-accent="{accent}"' if accent else ""
         bdg = f'<span class="badge">{esc(badge)}</span>' if badge else ""
-        return (f'<article class="plan {cls}"{acc}>{bdg}<h2>{esc(name)}</h2>{price_html}'
+        return (f'<article class="plan {cls}" id="plan-{name.split()[0].lower().split("-")[0]}"{acc}>{bdg}<h3>{esc(name)}</h3>{price_html}'
                 f'<p class="tagline">{esc(tagline)}</p>{feats(items)}<div class="act">{cta}</div></article>')
 
     free = plan("Free", '<p class="price"><span class="amt">$0</span><span class="per">forever</span></p>',
                 "Try the lessons before you pay anything.",
                 [f"{FREE_WORD.capitalize()} full sample lessons, no account needed", "Exam technique samplers for A-Level and IGCSE Economics", "Interactive charts and code walkthroughs", "A free account saves your progress"],
                 f'<a class="btn ghost" href="{join}#signup">Create a free account</a>')
-    basic = plan("Basic", price(100, 10), "One subject, the whole syllabus to learn from.",
+    basic = plan("Basic", price(100, 10), "One course, the whole syllabus to learn from.",
                  ["Learn, Watch, Explore and Real world in every chapter", "Every animation and interactive tool",
-                  "All chapters and levels in that subject", "Learn on any device"], buy("basic", "Choose Basic", True))
-    full = plan("Full", price(200, 20), "Everything for one subject: learn it, then practise it for the exam.",
+                  "Every chapter in that course, such as IGCSE Economics", "Learn on any device"], buy("basic", "Choose Basic", True))
+    full = plan("Full", price(200, 20), "Everything for one course: learn it, then practise it for the exam.",
                 ["Everything in Basic", "Practise, Exam questions and Tips & keywords in every chapter",
                  "Unit assessments and topic tests", "Multiple choice marked instantly, written answers self-marked against the mark scheme",
                  "Exam-technique packs", "Priority support"],
                 buy("full", "Get Full", True), cls="featured", accent="teal", badge="Most popular")
-    allp = plan("All-Access", price(300, 30), "Your choice of four subjects, at all levels, every feature.",
-                ["Everything in Full", "Your choice of four subjects, at all levels, every feature", "Priority support",
+    allp = plan("All-Access", price(300, 30), "All four courses, every feature.",
+                ["Everything in Full", "IGCSE and A-Level Economics and Computer Science", "Priority support",
                  "New content and features as they are added"],
                 buy("all", "Go All-Access"))
-    teacher = plan("Teacher", price(500, 50), "One teacher, every subject and level.",
+    teacher = plan("Teacher Pro", price(500, 50), "One teacher or tutor, all four courses.",
                    ["Monthly: your first month is half price, $25",
-                    "Full content for up to four subjects, at every level", "Mark schemes, model answers and answer keys for every topic test",
-                    "Students join free with a class code to take topic tests and assessments",
+                    "Everything in Full, for all four courses", "Mark schemes, model answers and answer keys for every topic test",
+                    "Up to 60 students join free with a class code to take topic tests and assessments",
                     "Set homework and track each class: who has done it, test scores, what you have taught"],
-                   buy("teacher", "Choose Teacher"))
+                   buy("teacher", "Choose Teacher Pro"), cls="featured", accent="indigo")
     cycle = ('<div class="cycle" role="group" aria-label="Billing period">'
              '<button type="button" data-cycle="y" class="on" aria-pressed="true">Annual <span class="save">save ~17%</span></button>'
              '<button type="button" data-cycle="m" aria-pressed="false">Monthly</button></div>')
@@ -909,7 +935,7 @@ def build_pricing():
         "<h1>One platform instead of a shelf of resources.</h1>"
         '<p class="lead">The full syllabus as interactive lessons, with assessments, model answers, exam practice and '
         "progress tracking in one place: the explaining, practising and marking, built for "
-        "Cambridge Economics and Computer Science.</p></section>"
+        'Cambridge Economics and Computer Science.</p><p><a href="#which">Not sure? Find the plan that fits you &darr;</a></p></section>'
         f"{sale_banner('../')}{cycle}"
         '<p id="paid" class="paid" hidden role="status"><strong>Payment successful.</strong> New here? Open the email we sent you and choose '
         '<strong>Create your account</strong> (check spam or junk). Already have an account? <a href="../profile/">Sign in</a>.</p>'
@@ -926,19 +952,21 @@ def build_pricing():
         '<p class="hint">It usually appears within a minute or two. If it does not, email ' + SUPPORT_LINK + '.</p>'
         '<p><a class="btn" href="../profile/#plan">Go to My plan</a></p></div>'
         '<form method="dialog"><button class="btn" id="paid-ok">OK, I will check my email</button></form></dialog>'
-        f'<div class="plans-wrap">{free}{basic}{full}{allp}</div>'
+        '<section aria-labelledby="sp"><h2 id="sp" class="plans-h">Student plans</h2>'
+        f'<div class="plans-wrap">{free}{basic}{full}{allp}</div></section>'
+        '<section class="sec" aria-labelledby="ts"><h2 id="ts">Teacher and tutor plans</h2>'
+        '<p class="lede">Set homework, run tests and track your students. Only need to teach from the board? See which plan is best for you, below.</p>'
+        f'<div class="plans-wrap plans-two">{teacher}</div>'
+        '<p class="hint">Interested in using Ascendant in your school? <a href="../contact/?topic=school&amp;role=school">Contact us</a>.</p></section>'
+        '<p class="hint">Prices in USD. Basic and Full are priced per course. Converted to your local '
+        "currency at checkout. VAT and sales tax are included in the prices shown, with nothing added at checkout.</p>"
+        '<p class="hint">Paid plans renew automatically each month or year until you cancel. Payments are processed by '
+        'Paddle, our reseller and merchant of record. See the <a href="../terms/">terms</a> and <a href="../refunds/">refund policy</a>.</p>'
+        + plan_finder() +
         '<section class="sec" aria-labelledby="xs"><h2 id="xs">See what Full adds for the exam</h2>'
         '<p class="lede">Full includes the exam technique section for your subject. Try a free sample first: decode a real past-paper question, '
         'then read a marked answer beside an improved version.</p>'
         f'<div class="grid">{sampler_cards("../")}</div></section>'
-        '<section class="sec" aria-labelledby="ts"><h2 id="ts">For teachers and tutors</h2>'
-        '<p class="lede">Teach with it in the classroom or in your tutoring sessions.</p>'
-        f'<div class="plans-wrap plans-two">{teacher}</div>'
-        '<p class="hint">Interested in using Ascendant in your school? <a href="../contact/?topic=school&amp;role=school">Contact us</a>.</p></section>'
-        '<p class="hint">Prices in USD per subject (except All-Access and Teacher). Converted to your local '
-        "currency at checkout. VAT and sales tax are included in the prices shown, with nothing added at checkout.</p>"
-        '<p class="hint">Paid plans renew automatically each month or year until you cancel. Payments are processed by '
-        'Paddle, our reseller and merchant of record. See the <a href="../terms/">terms</a> and <a href="../refunds/">refund policy</a>.</p>'
         + NOTIFY +
         f'<section class="sec" aria-labelledby="rf"><h2 id="rf">Plans, billing and refunds</h2>'
         f'<div class="faq">{faq_html}</div></section>')
