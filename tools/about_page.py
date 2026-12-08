@@ -55,7 +55,7 @@ def _chips(items):
 def body(chapter_tabs, faq, contact_school):
     purpose = (
         '<div class="ab-split"><div><span class="lp-tag">Our vision</span>'
-        '<p class="ab-vision">To be the global leader in engaging educational resources for teachers, tutors, students and schools.</p></div>'
+        '<p class="ab-vision">To be the global leader in producing engaging education resources for teachers, tutors, students and schools.</p></div>'
         f'{SUMMIT}</div><h2>Our goals</h2><ol class="ab-goals">'
         '<li data-accent="teal"><span class="n">1</span><span class="lp-tag">Short term</span><p>Build a website covering a wide range of popular subjects.</p></li>'
         '<li data-accent="indigo"><span class="n">2</span><span class="lp-tag">Medium term</span><p>Develop a school-based resource that improves teaching and learning for teachers, students and whole-school stakeholders.</p></li>'
