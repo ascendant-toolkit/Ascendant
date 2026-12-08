@@ -8,8 +8,8 @@ SITE_TAGLINE = "Interactive lessons, walkthroughs and revision activities for po
 LIVE_SUBJECTS = ["Economics", "Computer Science"]
 SOON_SUBJECTS = ["Business", "Mathematics"]
 
-# Show Teacher Pro Single. Turn on only after the paddle-webhook that understands it is deployed.
-TEACHER_SINGLE_ON = False
+# Show Teacher Pro Single. Needs the paddle-webhook with licence.ts deployed (done: v25).
+TEACHER_SINGLE_ON = True
 
 # Paddle checkout. Fill in the client-side token and each price id (pri_...) once the products exist in Paddle.
 # env is "sandbox" until you go live. Empty token or id = that plan shows "Available at launch". Basic and Full are
