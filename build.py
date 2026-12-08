@@ -679,9 +679,9 @@ def build_home():
         f'<span class="t">{esc(by_slug[sl]["title"])}</span><span class="sub">{esc(by_slug[sl].get("desc", ""))}</span>'
         f'<span class="count">{"Opens now, no account" if by_slug[sl].get("public") else "Free account"}</span></a>'
         for ck, lab, sl in pick)
-    body = sale_banner("") + f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Popular subjects &middot; Cambridge IGCSE and A-Level</p>
+    body = sale_banner("") + f"""<section class="lp-hero"><div class="lp-copy"><p class="kicker">Cambridge IGCSE and A-Level &middot; Popular subjects</p>
 <h1 id="lp-title">A teaching and learning toolkit that brings Cambridge to life</h1>
-<p class="lp-sub">Teachers &middot; Tutors &middot; Students</p>
+<p class="lp-sub">Teachers &middot; Tutors &middot; Students &middot; Schools</p>
 <p class="lead">Your syllabus, fully resourced, chapter by chapter: with animated explainers, hands-on activities, exam questions with model answers, marked assessments and progress tracking, all in one place.</p>
 <p class="cta"><a class="btn" id="joinbtn" href="profile/#signup">Sign up</a><a class="btn ghost" id="sample" href="#samples">Try a free lesson</a><a class="btn ghost" id="signin" href="profile/">Sign in</a></p>
 <ul class="lp-stats"><li><b>{total}</b><span>interactive activities</span></li><li><b>{chapters}</b><span>chapters</span></li><li><b>{len(SYLLABI)}</b><span>Cambridge syllabuses</span></li></ul></div>
