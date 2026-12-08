@@ -5,6 +5,9 @@ SITE_TITLE = "Ascendant"
 LANDING_PAGE = False
 SITE_TAGLINE = "Interactive lessons, walkthroughs and revision activities for IGCSE and A-Level Economics and Computer Science."
 
+# Show Teacher Pro Single. Turn on only after the paddle-webhook that understands it is deployed.
+TEACHER_SINGLE_ON = False
+
 # Paddle checkout. Fill in the client-side token and each price id (pri_...) once the products exist in Paddle.
 # env is "sandbox" until you go live. Empty token or id = that plan shows "Available at launch". Basic and Full are
 # per subject; build.py also writes supabase/paddle_prices_seed.sql from these ids so the webhook knows what each grants.
@@ -20,6 +23,8 @@ PRICE_IDS = {
     "full/a-cs": ("pri_01m7f2est9hcqq1yt9h2w4pjwe", "pri_01m7f2et3bpfbqy6zmfzxzhg1n"),
     "all": ("pri_01m7f2etrcgg6snt0n49car0mj", "pri_01m7f2ev2024jk4h05zafdjx2r"),
     "teacher": ("pri_01m7f2evpvxqy8pke74q81jfz9", "pri_01m7f2ew0gm1mmzvvv00c17kdv"),
+    "teacher1/econ": ("pri_01m9a1nn8ke27y64fgky64bskp", "pri_01m9a1nnjea610m24wxdcg1dbk"),
+    "teacher1/cs": ("pri_01m9a1np8phd6vs1qwwf1x8bxx", "pri_01m9a1npjztwrc7nsf4m503sjs"),
 }
 _P = lambda k: dict(zip("my", PRICE_IDS.get(k, ("", ""))))
 PADDLE = {
@@ -30,7 +35,7 @@ PADDLE = {
         "full":    {s: _P(f"full/{s}") for s in _SUBJECTS},
         "all":     _P("all"),
         "teacher": _P("teacher"),
-        # Single-subject Teacher Pro ($250/yr). The card stays hidden until all four price ids are in PRICE_IDS.
+        # Single-subject Teacher Pro ($250/yr). Shown only while TEACHER_SINGLE_ON is True.
         "teacher1": {s: _P(f"teacher1/{s}") for s in ("econ", "cs")},
     },
     # Applied automatically when a teacher buys the monthly plan: 50% off the first payment only (code TEACHERHALF).

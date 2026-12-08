@@ -33,7 +33,7 @@ import split_full  # noqa: E402
 import about_page  # noqa: E402
 import home_cards  # noqa: E402
 
-from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
+from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, TEACHER_SINGLE_ON, LANDING_PAGE, SITE_TAGLINE, SITE_TITLE
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -598,7 +598,7 @@ HERO_CODE = """<pre class="lp-code" aria-label="Pseudocode trace example"><span 
 
 
 PLAN_NAMES = {"basic": "Basic", "full": "Full", "all": "All-Access", "teacher": "Teacher Pro", "teacher1": "Teacher Pro Single"}
-SINGLE_LIVE = all(v["m"] and v["y"] for v in PADDLE["prices"]["teacher1"].values())
+SINGLE_LIVE = TEACHER_SINGLE_ON and all(v["m"] and v["y"] for v in PADDLE["prices"]["teacher1"].values())
 if SINGLE_LIVE:
     ABOUT_FAQ.append(("I only teach one subject. Is there a cheaper plan?",
                       "Yes. Teacher Pro Single covers Economics or Computer Science at IGCSE and A-Level, with up to 30 students joining free."))
@@ -855,7 +855,7 @@ WORTH_CARDS = [
     ("teal", "student", "Students", "From $10 a month",
      "A private tutor can cost $50 an hour or more. For less than that, a whole month with every chapter of your course."),
     ("amber", "tutor", "Tutors", "Pays for itself",
-     "At $50 a lesson, one lesson covers a month of Teacher Pro, and ten cover the whole year."),
+     "At $50 a lesson, one lesson covers a month of Teacher Pro, " + ("or two months for a single subject." if SINGLE_LIVE else "and ten cover the whole year.")),
     ("indigo", "clock", "Teachers", "Get your evenings back",
      "Slides, animations, questions and mark schemes are already made, so you can spend your time teaching."),
 ]
