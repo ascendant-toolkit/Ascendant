@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the v16 can_assess from schema.sql against throwaway tables in a temporary local Postgres.
+# Runs the v16 can_assess and v17 revokes from schema.sql against throwaway tables in a temporary local Postgres.
 # Usage: sh supabase/test_can_assess.sh
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -21,7 +21,7 @@ create function tier_at_least(_e text, _c text[], _t text) returns boolean langu
 create function school_student_subjects(_products text[], _picked text[]) returns text[] language sql immutable as $$
   select case when _picked is null then _products else array(select x from unnest(_picked) x where x = any (_products)) end $$;
 SQL
-awk '/^-- ========== v16:/{on=1} on' "$here/schema.sql"
+awk '/^-- ========== v1[7-9]:/{on=0} /^-- ========== v16:/{on=1} on' "$here/schema.sql"
 cat <<'SQL'
 insert into schools values ('t', array['ig-econ','ig-cs','a-econ','a-cs'], true, false, null),
                            ('single', array['ig-econ','a-econ'], true, false, null),
@@ -52,6 +52,37 @@ begin
    where can_assess(email, array[course]) is distinct from want;
   if bad is not null then raise exception 'FAILED: %', bad; end if;
   raise notice 'all % cases passed', (select count(*) from cases);
+end $$;
+
+-- v17: outsiders lose the helpers, while a SECURITY DEFINER function that uses one still works for them.
+create role anon; create role authenticated;
+create function school_access(_e text) returns text language sql as $$ select 'x' $$;
+create function effective_subjects(_e text) returns text language sql as $$ select 'x' $$;
+create function _reminder_done(a text, b text, c text) returns boolean language sql as $$ select true $$;
+create function site_call() returns boolean language sql security definer set search_path = public as $$ select can_assess('paid', array['a-cs']) $$;
+SQL
+awk '/^-- ========== v1[89]:/{on=0} /^-- ========== v17:/{on=1} on' "$here/schema.sql"
+cat <<'SQL'
+do $$
+declare r text; f text; n int := 0;
+begin
+  foreach r in array array['anon', 'authenticated'] loop
+    foreach f in array array['can_assess(text,text[])', 'tier_at_least(text,text[],text)', 'school_access(text)',
+                             'effective_subjects(text)', '_reminder_done(text,text,text)'] loop
+      if has_function_privilege(r, f, 'execute') then raise exception 'FAILED: % can still run %', r, f; end if;
+      n := n + 1;
+    end loop;
+  end loop;
+  raise notice 'all % revokes hold', n;
+end $$;
+set role anon;
+do $$ begin
+  if not site_call() then raise exception 'FAILED: site function broke'; end if;
+  begin
+    perform can_assess('paid', array['a-cs']);
+    raise exception 'FAILED: direct call allowed';
+  exception when insufficient_privilege then raise notice 'direct call refused, site function works';
+  end;
 end $$;
 SQL
 } | psql -h "$tmp" -U postgres -d postgres -v ON_ERROR_STOP=1 -q

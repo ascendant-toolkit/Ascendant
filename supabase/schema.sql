@@ -1866,3 +1866,13 @@ language sql stable security definer set search_path = public as $$
                          or (i ->> 'k' = 'assessment'
                              and exists (select 1 from artifact_courses ac where ac.slug = i ->> 'id' and c = any (ac.courses)))))))
 $$;
+
+
+-- ========== v17: access-check helpers are internal ==========
+-- These take any email address and answer what that person can open, so outside callers must not run them. Only our own
+-- SECURITY DEFINER functions use them (they run as the owner, so this does not affect them). No policy or view calls them.
+revoke execute on function public.can_assess(text, text[]) from public, anon, authenticated;
+revoke execute on function public.tier_at_least(text, text[], text) from public, anon, authenticated;
+revoke execute on function public.school_access(text) from public, anon, authenticated;
+revoke execute on function public.effective_subjects(text) from public, anon, authenticated;
+revoke execute on function public._reminder_done(text, text, text) from public, anon, authenticated;
