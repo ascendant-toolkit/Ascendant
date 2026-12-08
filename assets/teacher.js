@@ -461,7 +461,7 @@
       }).filter((g) => g.ids.length);
       root.innerHTML = header("tests") + `<section class="card block"><h3>Topic tests and mark schemes</h3>
         <p class="hint">Each test has ten multiple choice questions and written questions. Open one to see the answer key, mark points and model answers, then print it as a mark scheme or a student copy.</p>
-        ${groups.length ? groups.map((g, i) => `<details class="tsub" ${i === 0 ? "open" : ""}><summary><b>${esc(catalog.courses[g.k].title)}</b> <span class="hint">${plural(g.ids.length, "test")}</span></summary>
+        ${groups.length ? groups.map((g) => `<details class="tsub"><summary><b>${esc(catalog.courses[g.k].title)}</b> <span class="hint">${plural(g.ids.length, "test")}</span></summary>
           <ul class="plain tlist">${g.ids.map((id) => `<li><a class="lnk" href="${S.base}tests/?t=${encodeURIComponent(id)}">${esc(tests[id].title.replace(/: topic test$/, ""))}</a> <span class="hint">${tests[id].marks} marks</span></li>`).join("")}</ul></details>`).join("")
           : '<p class="hint">No topic tests for your subjects yet.</p>'}</section>
         ${courseKeys.length ? `<h2 class="dash-h2" style="margin-top:28px">Course maps</h2><div class="grid two">${courseKeys.map((k) => { const c = catalog.courses[k];
