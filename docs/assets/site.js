@@ -8,6 +8,16 @@ btn?.addEventListener("click", () => {
   btn.setAttribute("aria-expanded", open);
 });
 
+// Subject dropdowns close on an outside click or Escape. composedPath sees through the lessons' shadow root.
+const drops = () => ui.querySelectorAll("nav.main details.drop[open]");
+document.addEventListener("click", (e) => {
+  drops().forEach((d) => { if (!e.composedPath().includes(d)) d.open = false; });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  drops().forEach((d) => { d.open = false; d.querySelector("summary").focus(); });
+});
+
 // Light/dark toggle. The choice is stored per browser; with nothing stored the system setting applies.
 const themeBtn = ui.querySelector(".theme");
 const root = document.documentElement;

@@ -50,6 +50,10 @@ NAV = [
     ("dashboard", "Dashboard", "dashboard/"),
 ]
 
+# Course links sit in dropdowns rather than across the bar.
+NAV_DROPS = {"ig-": "IGCSE Subjects", "a-": "A-Level Subjects"}
+SUBJECT_NAMES = {"econ": "Economics", "cs": "Computer Science"}
+
 esc = html.escape
 SEARCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
 
@@ -124,10 +128,23 @@ def seo_head(title, body, path):
 
 
 def site_header(root, active):
-    nav = "".join(
-        f'<a href="{root}{href}"{" class=on aria-current=page" if key == active else ""}{f" data-course={key}" if key in COURSES else ""}>{label}</a>'
-        for key, label, href in NAV
-    )
+    def link(key, label, href):
+        on = " class=on aria-current=page" if key == active else ""
+        course = f" data-course={key}" if key in COURSES else ""
+        return f'<a href="{root}{href}"{on}{course}>{label}</a>'
+
+    nav, done = "", set()
+    for key, label, href in NAV:
+        if key not in COURSES:
+            nav += link(key, label, href)
+            continue
+        prefix = next(p for p in NAV_DROPS if key.startswith(p))
+        if prefix in done:
+            continue
+        done.add(prefix)
+        items = "".join(link(k, SUBJECT_NAMES[k.removeprefix(prefix)], h) for k, _, h in NAV if k in COURSES and k.startswith(prefix))
+        on = " class=on" if active in COURSES and active.startswith(prefix) else ""
+        nav += f'<details class="drop" name="navdrop"><summary{on}>{NAV_DROPS[prefix]}</summary><div>{items}</div></details>'
     # The account button: "Sign in" until site.js finds a saved session, then the user's first name. Both go to the profile page.
     nav += f'<a class="join{" on" if active == "profile" else ""}" href="{root}profile/"{" aria-current=page" if active == "profile" else ""}>Sign in</a>'
     return f"""<header class="site">
