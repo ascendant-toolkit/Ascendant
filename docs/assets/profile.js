@@ -916,6 +916,8 @@
   async function boot() {
     if (recovering) return viewRecovery();
     const me = await S.whoami(true);
+    // Signing in here does not reload the page, so bring the menu button and bell up to date.
+    if (me) { S.adaptNav?.(); S.refreshBell?.(); }
     if (me && confirming && !me.is_admin && !me.is_teacher) { location.replace(S.base + "dashboard/"); return; }
     if (!me && !(await S.session())) return location.hash === "#signup" ? viewSignUp() : viewSignedOut();  // sign-in needs nothing else, so show it straight away
     try { catalog = catalog || (await S.catalog()); } catch (e) {
