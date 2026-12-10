@@ -121,17 +121,35 @@ async function fulfilTeacher(txn: any, cust: { email: string; name: string | nul
   }
 
   // An email that is already an admin, co-teacher or student cannot also be a licence teacher: leave it for hand fulfilment.
+  // The one exception is a plain free account the buyer made themselves on the sign-up form (no teacher, class, second email
+  // or paid plan): they simply become the teacher, keeping their login and any progress.
   const [a, tc, pr] = await Promise.all([
     db.from("admins").select("email").eq("email", email).maybeSingle(),
     db.from("teachers").select("email").eq("email", email).maybeSingle(),
-    db.from("profiles").select("email").or(`email.eq.${email},email2.eq.${email}`).limit(1).maybeSingle(),
+    db.from("profiles").select("email, email2, self_signup, school_id, classes").or(`email.eq.${email},email2.eq.${email}`).limit(1).maybeSingle(),
   ]);
-  if (a.data || tc.data || pr.data) return hold("Teacher plan: this email already has another account. Set up the licence by hand in the admin Schools tab");
+  const heldNote = "Teacher plan: this email already has another account. Set up the licence by hand in the admin Schools tab";
+  if (a.data || tc.data) return hold(heldNote);
+  let adopt = false;
+  if (pr.data) {
+    const p = pr.data;
+    const { data: pay } = await db.from("entitlements").select("expires_at").eq("email", p.email).eq("source", "payment");
+    const paid = (pay ?? []).some((r) => !r.expires_at || new Date(r.expires_at) > new Date());
+    if (p.email !== email || !p.self_signup || p.school_id || p.email2 || (p.classes?.length ?? 0) > 0 || paid) return hold(heldNote);
+    adopt = true;
+  }
 
   const sid = `tutor-${email.split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "t"}-${txn.id.slice(-6).toLowerCase()}`;
   const name = cust.name || email.split("@")[0];
   const { error: se } = await db.from("schools").insert({ id: sid, name, kind: "tutor", ...bought, tier: "full", student_tier: "free", student_tests: true, expires_at: expires, note: `Paddle ${txn.id}` });
   if (se) throw se;
+  if (adopt) {
+    // Their login already exists, so no new account or set-password email is needed.
+    const { error: ae } = await db.from("school_teachers").insert({ email, school_id: sid, name, password: "" });
+    if (ae) { await db.from("schools").delete().eq("id", sid); throw ae; }
+    await db.from("payments").upsert({ ...base, email, price_id: priceId, status: "granted", note: `school:${sid}` }, { onConflict: "txn_id" });
+    return;
+  }
   // Same pattern as new student buyers: gate_signup needs a roster row whose password matches the login being created.
   const tmp = crypto.randomUUID() + crypto.randomUUID();
   const { error: te } = await db.from("school_teachers").insert({ email, school_id: sid, name, password: tmp });
