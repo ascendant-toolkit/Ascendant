@@ -263,7 +263,7 @@
     const mine = me.subjects.filter((k) => catalog.courses[k]);
     const all = subjectSlugs(mine);
     const doneN = [...all].filter((s) => done.has(s)).length;
-    const next = catalog.order.find((s) => all.has(s) && !done.has(s));
+    const next = mine.flatMap((k) => catalog.courses[k].slugs).find((s) => !done.has(s));
     const recent = [...done.entries()].filter(([s]) => catalog.artifacts[s]).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 5);
     const perSubject = mine.map((k) => {
       const c = catalog.courses[k], t = c.slugs.length, n = c.slugs.filter((s) => done.has(s)).length;

@@ -137,7 +137,7 @@
     function coverage(c) {
       if (!c.subject || !catalog.courses[c.subject]) return null;
       const course = catalog.courses[c.subject], t = taughtOf(c), n = course.slugs.filter((s) => t.has(s)).length;
-      const next = catalog.order.find((s) => course.slugs.includes(s) && !t.has(s));
+      const next = course.slugs.find((s) => !t.has(s));   // syllabus order: a course lists its lessons from the first section on
       const recent = [...t.entries()].filter(([s]) => catalog.artifacts[s]).sort((a, b) => (b[1] || "").localeCompare(a[1] || "")).slice(0, 5);
       return { course, t, n, total: course.slugs.length, pct: pct(n, course.slugs.length), next, recent };
     }

@@ -125,8 +125,8 @@
     ].join("");
 
     const resumeCard = (k) => {
-      const c = catalog.courses[k], set = new Set(c.slugs);
-      const nx = catalog.order.find((s) => set.has(s) && !done.has(s));
+      const c = catalog.courses[k];
+      const nx = c.slugs.find((s) => !done.has(s));
       const a = nx && catalog.artifacts[nx];
       return a
         ? `<section class="card block dash-resume" data-accent="${c.accent}"><div><p class="kicker">Pick up where you left off</p>
