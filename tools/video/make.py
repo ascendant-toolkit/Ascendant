@@ -91,6 +91,55 @@ def outro_pngs(name, tmp, minimal=False):
     return paths
 
 
+def pain_png_layers(p, name, tmp):
+    """Tag chip plus one transparent layer per line, so lines can fade in one after another."""
+    f = FORMATS[name]; W, H = f["W"], f["H"]; k = min(W, H) / 1080
+    from cover import wrap
+    hexc = p.get("color", "#ff7a70").lstrip("#"); accent = tuple(int(hexc[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+    ft = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", int(98 * k))
+    fr = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia.ttf", int(88 * k))
+    max_w = min(W - 140 * k, 940 * k if name != "wide" else 1300)
+    items = p["lines"]; last = len(items) - 1
+    wrapped = [wrap(t, ft if i == last else fr, max_w) for i, t in enumerate(items)]
+    lh, gap = 120 * k, 72 * k
+    total = sum(len(w) * lh for w in wrapped) + gap * last
+    y = H / 2 - total / 2 + 60 * k
+    paths = []
+    chip = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(chip)
+    fc = font("body", int(40 * k), True); tag = p.get("tag", "THE PAIN").upper()
+    l, t, r, b = d.textbbox((W / 2, y - 150 * k), tag, font=fc, anchor="mm")
+    d.rounded_rectangle((l - 36 * k, t - 18 * k, r + 36 * k, b + 18 * k), radius=40 * k, fill=accent)
+    d.text((W / 2, y - 150 * k), tag, font=fc, fill=(23, 32, 42, 255), anchor="mm")
+    pc = tmp / f"pain_{name}_tag.png"; chip.save(pc); paths.append(pc)
+    for i, lines in enumerate(wrapped):
+        im = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(im)
+        for ln in lines:
+            d.text((W / 2, y), ln, font=ft if i == last else fr, fill=accent if i == last else C["white"], anchor="mm")
+            y += lh
+        y += gap
+        pp = tmp / f"pain_{name}_{i}.png"; im.save(pp); paths.append(pp)
+    return paths
+
+
+def pain_segment(p, name, tmp, globe):
+    f = FORMATS[name]; W, H = f["W"], f["H"]; sec = p.get("seconds", 11)
+    layers = pain_png_layers(p, name, tmp)
+    first, step = p.get("first", 1.3), p.get("step", 2.4)
+    ins = ["-loop", "1", "-i", globe]
+    for lp in layers:
+        ins += ["-loop", "1", "-t", sec, "-i", lp]
+    fc = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=22,eq=brightness=-0.3,"
+          f"zoompan=z='1+0.0006*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={int(sec * FPS)}:s={W}x{H}:fps={FPS},format=yuv420p[v0]"]
+    for i in range(len(layers)):
+        t0 = 0.4 if i == 0 else first + (i - 1) * step
+        fc.append(f"[{i + 1}:v]format=rgba,fade=t=in:st={t0:.2f}:d=0.45:alpha=1[l{i}]")
+        fc.append(f"[v{i}][l{i}]overlay=x=0:y='34*max(0,1-(t-{t0:.2f})/0.45)':format=auto[v{i + 1}]")
+    out = tmp / f"{name}_pain.mp4"
+    sh("ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", ";".join(fc), "-map", f"[v{len(layers)}]",
+       "-t", sec, "-an", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", out)
+    return out
+
+
 def render(spec, name, out_dir, tmp):
     f = FORMATS[name]; W, H = f["W"], f["H"]; paper = "0x" + C["paper"][1:]
     bw, bh, top = f["box"]
@@ -113,6 +162,10 @@ def render(spec, name, out_dir, tmp):
         sh("ffmpeg", "-y", "-v", "error", "-loop", "1", "-t", spec.get("cover_seconds", 1.2), "-i", png, "-vf",
            f"scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p", "-an", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
+    if spec.get("pain"):
+        if not globe:
+            raise SystemExit('a "pain" section needs a "globe" image for its backdrop')
+        segs.append(pain_segment(spec["pain"], name, tmp, globe))
     if intro:
         s = tmp / f"{name}_intro.mp4"
         if name == "wide":
@@ -123,15 +176,26 @@ def render(spec, name, out_dir, tmp):
         sh("ffmpeg", "-y", "-v", "error", "-i", intro, "-i", globe, "-filter_complex", fc, "-an", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
     for i, c in enumerate(spec["clips"]):
-        s = tmp / f"{name}_clip{i}.mp4"; cap = tmp / f"{name}_cap{i}.png"
-        caption_png(c["caption"], f, cap)
+        s = tmp / f"{name}_clip{i}.mp4"
+        # "captions": [{"text", "from", "to"}] show one at a time; a plain "caption" shows throughout
+        caps = c.get("captions") or [{"text": c["caption"], "from": 0, "to": 999}]
+        cpaths = []
+        for j, cp in enumerate(caps):
+            pth = tmp / f"{name}_cap{i}_{j}.png"; caption_png(cp["text"], f, pth); cpaths.append(pth)
         trim = f"trim=start={c.get('trim_start', 0)},setpts=(PTS-STARTPTS)/{c.get('speed', 1)}"
         cfit = fit
         if c.get("tall") and name == "vertical":   # portrait recording: use the height above the caption
-            cfit = (f"scale=1040:1210:force_original_aspect_ratio=decrease,"
-                    f"pad={W}:{H}:(ow-iw)/2:110+(1210-ih)/2:{paper},fps={FPS},format=yuv420p")
-        sh("ffmpeg", "-y", "-v", "error", "-i", ROOT / c["file"], "-loop", "1", "-i", cap, "-filter_complex",
-           f"[0:v]{trim},{cfit}[v];[v][1:v]overlay=shortest=1,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "18", s)
+            cfit = (f"scale=1040:1260:force_original_aspect_ratio=decrease,"
+                    f"pad={W}:{H}:(ow-iw)/2:70+(1260-ih)/2:{paper},fps={FPS},format=yuv420p")
+        ins, fcs, cur = [], [f"[0:v]{trim},{cfit}[b0]"], "b0"
+        for j, (cp, pth) in enumerate(zip(caps, cpaths)):
+            ins += ["-loop", "1", "-i", pth]
+            fcs.append(f"[{j + 1}:v]format=rgba,fade=t=in:st={cp['from']}:d=0.3:alpha=1[c{j}]")
+            fcs.append(f"[{cur}][c{j}]overlay=enable='between(t,{cp['from']},{cp['to']})':format=auto[b{j + 1}]")
+            cur = f"b{j + 1}"
+        lim = ["-t", c["seconds"]] if c.get("seconds") else []
+        sh("ffmpeg", "-y", "-v", "error", "-i", ROOT / c["file"], *ins, "-filter_complex", ";".join(fcs), "-map", f"[{cur}]",
+           *lim, "-an", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
     card = spec.get("card")
     if card:
@@ -148,7 +212,7 @@ def render(spec, name, out_dir, tmp):
         segs.append(s)
     if spec.get("outro", True):
         s = tmp / f"{name}_outro.mp4"; l1, l2, l3 = outro_pngs(name, tmp, spec.get("outro_minimal", False))
-        sec = spec.get("outro_seconds", B["outro"]["seconds"]); k = sec / 5  # fade timings scale with length
+        sec = spec.get("outro_seconds", B["outro"]["seconds"]); k = spec.get('outro_k', sec / 5)  # fade timings scale with length; outro_k=1 animates at normal speed then holds
         bgsrc = globe
         if bgsrc is None:
             raise SystemExit('the outro needs a "globe" image or an intro file to take the backdrop from')
@@ -161,14 +225,15 @@ def render(spec, name, out_dir, tmp):
            "-t", sec, "-an", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
     # chain crossfades with exact offsets
-    ds = [dur(s) for s in segs]; fades = [B["xfade"]] * (len(segs) - 1)
+    ds = [dur(s) for s in segs]; fades = [spec.get("xfade", B["xfade"])] * (len(segs) - 1)
     if spec.get("outro", True) and fades:
-        fades[-1] = B["outro_xfade"]
+        fades[-1] = spec.get("outro_xfade", B["outro_xfade"])
+    trans = spec.get("transitions", [])
     inputs, fc, cur, acc = [], [], "[0:v]", ds[0]
     for i, s in enumerate(segs):
         inputs += ["-i", s]
     for i in range(1, len(segs)):
-        fc.append(f"{cur}[{i}:v]xfade=transition=fade:duration={fades[i-1]}:offset={acc - fades[i-1]:.3f}[x{i}]")
+        fc.append(f"{cur}[{i}:v]xfade=transition={trans[i - 1] if i - 1 < len(trans) else "fade"}:duration={fades[i-1]}:offset={acc - fades[i-1]:.3f}[x{i}]")
         cur = f"[x{i}]"; acc += ds[i] - fades[i - 1]
     total = acc
     fc = ";".join(fc) if fc else "[0:v]null[x1]"; cur = cur if len(segs) > 1 else "[x1]"
