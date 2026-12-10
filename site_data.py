@@ -49,8 +49,8 @@ PADDLE = {
 # teacher) to a Paddle discount id (dsc_...) created in the Paddle dashboard. The banner and the checkout discount switch on
 # only for plans that have an id, so nothing is advertised that Paddle will not apply. Note: 2027 end date is an assumption.
 SALE = [
-    {"until": "2026-12-31", "pct": 50, "ids": {}},
-    {"until": "2027-06-30", "pct": 25, "ids": {}},
+    {"until": "2027-02-06", "pct": 50, "ids": {"basic": "dsc_01m9f5y5pr7ch55c7602cc73v0", "full": "dsc_01m9f5y5pr7ch55c7602cc73v0", "all": "dsc_01m9f5y5pr7ch55c7602cc73v0", "teacher": "dsc_01m9f5y5pr7ch55c7602cc73v0", "teacher1": "dsc_01m9f5y5pr7ch55c7602cc73v0"}},
+    {"until": "2027-07-14", "pct": 25, "ids": {"basic": "dsc_01m9f5y622n97119gwsf2hy776", "full": "dsc_01m9f5y622n97119gwsf2hy776", "all": "dsc_01m9f5y622n97119gwsf2hy776", "teacher": "dsc_01m9f5y622n97119gwsf2hy776", "teacher1": "dsc_01m9f5y622n97119gwsf2hy776"}},
 ]
 
 
