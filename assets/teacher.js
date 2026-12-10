@@ -22,6 +22,10 @@
       ? `Students in this ${classWord} can take topic tests and assessments for <b>${esc(catalog.courses[subject]?.title || subject)}</b> only.`
       : `Students in this ${classWord} can take topic tests and assessments for <b>every course on your plan</b>. Choose a subject to limit them.`;
     const $ = (sel, el = root) => el.querySelector(sel);
+    // Syllabus number of a topic test from its id ("a-econ/as/s2-3" -> "2.3", "ig-cs/ch-04" -> "4"), and an order that follows it.
+    const testNo = (id) => { const m = id.match(/\/s(\d+)-(\d+)$/), c = id.match(/\/ch-(\d+)$/); return m ? `${+m[1]}.${+m[2]}` : c ? String(+c[1]) : ""; };
+    const byTestNo = (a, b) => testNo(a).localeCompare(testNo(b), undefined, { numeric: true });
+    const testName = (id) => { const n = testNo(id), t = catalog.tests[id].title.replace(/: topic test$/, ""); return n ? `${n} ${t}` : t; };
     const hasData = school || admin;           // co-teachers get tests and mark schemes only
     const courseKeys = me.subjects.filter((k) => catalog.courses[k]);
     let st = { students: [], classes: [], progress: new Map(), assess: [], tests: [], taught: new Map(), sent: [], hw: [], schemaMissing: false, hwMissing: false, stale: new Set() };
@@ -208,9 +212,9 @@
       const groups = subjects.filter((k) => catalog.courses[k]).map((k) => {
         const course = catalog.courses[k];
         const as = Object.keys(catalog.assessed || {}).filter((x) => course.slugs.includes(x) && catalog.artifacts[x]);
-        const ts = Object.keys(catalog.tests || {}).filter((id) => id.split("/")[0] === k).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        const ts = Object.keys(catalog.tests || {}).filter((id) => id.split("/")[0] === k).sort(byTestNo);
         return `${as.length ? `<optgroup label="${esc(course.title)}: assessments">${as.map((x) => `<option value="a:${esc(x)}">${esc(catalog.artifacts[x].title)}</option>`).join("")}</optgroup>` : ""}
-          ${ts.length ? `<optgroup label="${esc(course.title)}: topic tests">${ts.map((id) => `<option value="t:${esc(id)}">${esc(catalog.tests[id].title.replace(/: topic test$/, ""))}</option>`).join("")}</optgroup>` : ""}`;
+          ${ts.length ? `<optgroup label="${esc(course.title)}: topic tests">${ts.map((id) => `<option value="t:${esc(id)}">${esc(testName(id))}</option>`).join("")}</optgroup>` : ""}`;
       }).join("");
       return `<section class="card block remind" data-emails="${esc(emails.join(","))}"><h3>Send a reminder</h3>
         <p class="hint">Choose an assessment or topic test. Anyone who has not taken it is listed. A reminder appears on their dashboard until they take it.</p>
@@ -456,13 +460,13 @@
     function viewTests() {
       const tests = catalog.tests || {};
       const groups = courseKeys.map((k) => {
-        const ids = Object.keys(tests).filter((id) => id.split("/")[0] === k).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        const ids = Object.keys(tests).filter((id) => id.split("/")[0] === k).sort(byTestNo);
         return { k, ids };
       }).filter((g) => g.ids.length);
       root.innerHTML = header("tests") + `<section class="card block"><h3>Topic tests and mark schemes</h3>
         <p class="hint">Each test has ten multiple choice questions and written questions. Open one to see the answer key, mark points and model answers, then print it as a mark scheme or a student copy.</p>
         ${groups.length ? groups.map((g) => `<details class="tsub"><summary><b>${esc(catalog.courses[g.k].title)}</b> <span class="hint">${plural(g.ids.length, "test")}</span></summary>
-          <ul class="plain tlist">${g.ids.map((id) => `<li><a class="lnk" href="${S.base}tests/?t=${encodeURIComponent(id)}">${esc(tests[id].title.replace(/: topic test$/, ""))}</a> <span class="hint">${tests[id].marks} marks</span></li>`).join("")}</ul></details>`).join("")
+          <ul class="plain tlist">${g.ids.map((id) => `<li><a class="lnk" href="${S.base}tests/?t=${encodeURIComponent(id)}">${esc(testName(id))}</a> <span class="hint">${tests[id].marks} marks</span></li>`).join("")}</ul></details>`).join("")
           : '<p class="hint">No topic tests for your subjects yet.</p>'}</section>
         ${courseKeys.length ? `<h2 class="dash-h2" style="margin-top:28px">Course maps</h2><div class="grid two">${courseKeys.map((k) => { const c = catalog.courses[k];
           return `<section class="card block" data-accent="${c.accent}"><h3><a href="${S.base}${c.url}">${esc(c.title)}</a></h3>${K.chapterMap(c, new Map(), S.base)}</section>`; }).join("")}</div>` : ""}`;
