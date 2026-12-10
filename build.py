@@ -1280,6 +1280,7 @@ def lesson_chrome(root, active, crumbs):
 
 SVGFIX = '<script>' + (ROOT / 'tools' / 'artifact-kit' / 'svgfix.js').read_text(encoding='utf-8') + '</script>'
 TOC = '<script>' + (ROOT / 'tools' / 'artifact-kit' / 'toc.js').read_text(encoding='utf-8') + '</script>'
+SLIDERFIX = '<script>' + (ROOT / 'tools' / 'artifact-kit' / 'sliderfix.js').read_text(encoding='utf-8') + '</script>'
 
 
 # Breathing room on kit-made lessons. Injected at build so hand-edited pages get it without reassembly.
@@ -1317,7 +1318,7 @@ def inject_pill(text, back_href, back_label, home_href, slug, courses, active, r
     done_btn = f'<button data-done-slug="{slug}" hidden></button><button data-role-toggle="{slug}" hidden></button><button data-role-delete="{slug}" hidden></button><button data-role-restore="{slug}" hidden></button>'
     pill = (f'{PILL_CSS}<div class="site-pill"><button type="button" class="pill-more" aria-label="Menu" onclick="this.parentNode.classList.toggle(&#39;open&#39;)">☰</button><a href="{back_href}">← {esc(back_label)}</a>'
             f'{done_btn}</div><script src="{home_href}assets/site.js"></script>'
-            f'{auth_scripts(home_href, courses)}{TAB_SCROLL}{PILL_JS}{TOP_RESET}{LESSON_SPACE}{SVGFIX}{TOC}' + (public_cta(home_href) if public else ''))
+            f'{auth_scripts(home_href, courses)}{TAB_SCROLL}{PILL_JS}{TOP_RESET}{LESSON_SPACE}{SVGFIX}{TOC}{SLIDERFIX}' + (public_cta(home_href) if public else ''))
     head = favicon_links(home_href) + THEME_HEAD + GATE_HEAD
     text = text.replace("<head>", "<head>" + head, 1) if "<head>" in text else head + text
     bar = lesson_chrome(home_href, active, crumbs)
