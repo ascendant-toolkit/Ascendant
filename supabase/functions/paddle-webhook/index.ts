@@ -191,6 +191,18 @@ async function fulfil(txn: any) {
     if (!known.length) return;
   }
 
+  // A teacher or admin login has no student profile to attach a plan to: hold it (and alert) instead of failing on the insert.
+  const [ad, co, st] = await Promise.all([
+    db.from("admins").select("email").eq("email", cust.email).maybeSingle(),
+    db.from("teachers").select("email").eq("email", cust.email).maybeSingle(),
+    db.from("school_teachers").select("email").eq("email", cust.email).maybeSingle(),
+  ]);
+  if (ad.data || co.data || st.data) {
+    await needsSetup({ ...base, email: cust.email, price_id: ids.join(","), note: "Student plan bought with a teacher or admin login. Grant access by hand or refund" });
+    return;
+  }
+
+  // A student who signed up free already has a profile: ensureAccount reuses it, so the plan attaches to the same login.
   const email = await ensureAccount(cust.email, cust.name);
   console.log("account ok");
   const ends = txn.billing_period?.ends_at ? new Date(txn.billing_period.ends_at).getTime() : Date.now() + 31 * 24 * 3600 * 1000;
