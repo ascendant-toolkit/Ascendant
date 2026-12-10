@@ -622,15 +622,15 @@ if SINGLE_LIVE:
                       "Yes. Teacher Pro Single covers Economics or Computer Science at IGCSE and A-Level, with up to 30 students joining free."))
 
 
-def sale_banner(root):
+def sale_banner(root, link=True):
     """Hidden banner; assets/sale.js shows it while a sale window with Paddle discount ids is running."""
     wins = [{"until": w["until"], "pct": w["pct"], "ids": {k: v for k, v in w["ids"].items() if v}} for w in SALE]
     wins = [w for w in wins if w["ids"]]
     if not wins:
         return ""
     data = json.dumps({"wins": wins, "names": PLAN_NAMES}, separators=(",", ":")).replace("'", "&#39;")
-    return (f'<div class="sale-banner" id="sale-banner" data-sale=\'{data}\' hidden><b></b> <span></span> '
-            f'<a href="{root}pricing/">See plans</a></div><script src="{root}assets/sale.js"></script>')
+    return (f'<div class="sale-banner" id="sale-banner" data-sale=\'{data}\' hidden><b></b> <span></span> ' +
+            (f'<a href="{root}pricing/">See plans</a>' if link else '') + f'</div><script src="{root}assets/sale.js"></script>')
 
 
 NOTIFY = """<section class="sec" id="notify" aria-labelledby="nf"><div class="free-card"><h2 id="nf">Get news and offers</h2>
@@ -989,7 +989,7 @@ def build_pricing():
         '<p class="lead">The full syllabus as interactive lessons, with assessments, model answers, exam practice and '
         "progress tracking in one place: the explaining, practising and marking, built for "
         'popular Cambridge subjects.</p><p><a href="#which">Not sure? Find the plan that fits you &darr;</a></p></section>'
-        f"{sale_banner('../')}{WORTH}{cycle}"
+        f"{sale_banner('../', False)}{WORTH}{cycle}"
         '<p id="paid" class="paid" hidden role="status"><strong>Payment successful.</strong> New here? Open the email we sent you and choose '
         '<strong>Create your account</strong> (check spam or junk). Already have an account? <a href="../profile/">Sign in</a>.</p>'
         # Shown over the page the moment checkout completes, so a new buyer cannot miss the next step.
