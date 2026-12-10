@@ -93,7 +93,7 @@
     const me = await S.whoami();
     if (!me) {
       try { sessionStorage.setItem("site.next", location.href); } catch (e) {}
-      return deny("Sign in to open this lesson", "This lesson is part of a plan. Sign in if you already have one, or <a href=\"../../pricing/\" style=\"color:#2b5d7c;font-weight:700\">see the plans</a>. You can also <a href=\"../../#free\" style=\"color:#2b5d7c;font-weight:700\">try a free lesson</a>, no account needed.", "Sign in");
+      return deny("Sign in to open this lesson", "This lesson is part of a plan. Sign in if you already have one, or <a href=\"../../pricing/\" style=\"color:#2b5d7c;font-weight:700\">see the plans</a>. You can also <a href=\"../../#samples\" style=\"color:#2b5d7c;font-weight:700\">try a free lesson</a>, no account needed.", "Sign in");
     }
     const { data, error } = await S.sb.rpc("artifact_key", { _slug: slug });
     if (error) return deny("Could not open this lesson", "Please check your connection and try again.", "Go to Profile");
