@@ -140,6 +140,104 @@ def pain_segment(p, name, tmp, globe):
     return out
 
 
+def _hexc(h, a=255):
+    h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
+
+
+def _ease(x):
+    x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+
+def journey_segment(j, name, tmp, globe):
+    """Animated climb (the About page's mountain): path draws stop by stop, flag at the top,
+    with a pain / fix / outcome caption under it that changes at each stop."""
+    from cover import wrap
+    f = FORMATS[name]; W, H = f["W"], f["H"]; sec = j.get("seconds", 11)
+    stages = j["stages"]
+    HILL = [(0, 200), (95, 95), (135, 130), (220, 35), (320, 165), (320, 200)]
+    PATH = [(20, 188), (80, 165), (110, 135), (160, 125), (195, 82), (220, 38)]
+    STOPS = [(80, 165), (160, 125), (195, 82)]
+    sc = min(W * 0.88 / 320, H * 0.44 / 200); ss = 2
+    mw, mh = 320 * sc, 200 * sc; mx, my = (W - mw) / 2, H * (0.22 if name != "wide" else 0.06)
+    bg = Image.open(globe).convert("RGB")
+    k = max(W / bg.width, H / bg.height); bg = bg.resize((int(bg.width * k) + 1, int(bg.height * k) + 1))
+    bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
+    from PIL import ImageFilter, ImageEnhance
+    bg = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(22))).enhance(.32).convert("RGBA")
+    # cumulative path length
+    seg = [((PATH[i][0] - PATH[i - 1][0]) ** 2 + (PATH[i][1] - PATH[i - 1][1]) ** 2) ** .5 for i in range(1, len(PATH))]
+    cum = [0]
+    for q in seg: cum.append(cum[-1] + q)
+    total = cum[-1]; stop_at = [cum[1], cum[3], cum[4]]          # path length at each numbered stop
+    # timeline (seconds): reach time of each stop, then the flag
+    t_stop = [j.get("t1", 1.6), j.get("t2", 4.8), j.get("t3", 7.8)]; t_flag = j.get("t_flag", 9.0)
+    keys = [(0.5, 0.0)] + [(t, l) for t, l in zip(t_stop, stop_at)] + [(t_flag, total)]
+
+    def drawn(t):
+        for (t0, l0), (t1, l1) in zip(keys, keys[1:]):
+            if t < t1: return l0 + (l1 - l0) * _ease((t - t0) / (t1 - t0)) if t > t0 else l0
+        return total
+
+    def point_at(L):
+        for i in range(1, len(cum)):
+            if L <= cum[i]:
+                u = (L - cum[i - 1]) / seg[i - 1]
+                return (PATH[i - 1][0] + (PATH[i][0] - PATH[i - 1][0]) * u, PATH[i - 1][1] + (PATH[i][1] - PATH[i - 1][1]) * u)
+        return PATH[-1]
+
+    pad = 30
+    bw, bh = int(mw + 2 * pad), int(mh + 2 * pad)
+    fnum = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", int(13 * sc * ss), index=1)
+    ftag = font("body", int(40 * min(W, H) / 1080), True)
+    fbig = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", int(70 * min(W, H) / 1080))
+    max_w = min(W - 140, 940 if name != "wide" else 1300)
+    st_bounds = [(0.0, t_stop[1] - 0.2), (t_stop[1] - 0.2, t_stop[2] - 0.2), (t_stop[2] - 0.2, 99)]
+    frames = tmp / f"{name}_journey"; frames.mkdir(exist_ok=True)
+    for n in range(int(sec * FPS)):
+        t = n / FPS
+        L = Image.new("RGBA", (bw * ss, bh * ss)); d = ImageDraw.Draw(L)
+        P = lambda x, y: ((x * sc + pad) * ss, (y * sc + pad) * ss)
+        a = int(255 * _ease(t / 0.8))
+        d.polygon([P(*p) for p in HILL], fill=(255, 255, 255, int(a * 0.13)))
+        cur = drawn(t); step = 12.0; x = 0.0
+        while x < cur:
+            e = min(x + 7.0, cur); (x0, y0), (x1, y1) = point_at(x), point_at(e)
+            d.line([P(x0, y0), P(x1, y1)], fill=_hexc("#34d37a"), width=int(2.6 * sc * ss))
+            x += step
+        for i, (sx, sy) in enumerate(STOPS):
+            u = _ease((t - t_stop[i] + 0.25) / 0.35)
+            if u <= 0: continue
+            r = 11 * sc * ss * (0.6 + 0.4 * u) * (1 + 0.18 * max(0, 1 - abs(t - t_stop[i]) / 0.5))
+            cx, cy = P(sx, sy); col = _hexc(stages[i]["color"])
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=col)
+            d.text((cx, cy), str(i + 1), font=fnum, fill=(23, 32, 42, 255), anchor="mm")
+        fu = _ease((t - t_flag) / 0.7)
+        if fu > 0:
+            d.line([P(220, 38), P(220, 38 - 30 * fu)], fill=(255, 255, 255, 255), width=int(2.4 * sc * ss))
+            wf = 34 * fu
+            d.polygon([P(220, 8), P(220 + wf, 8), P(220 + wf - 9 * fu, 17), P(220 + wf, 26), P(220, 26)], fill=(212, 135, 60, 255)) if fu > 0.15 else None
+        L = L.resize((bw, bh), Image.LANCZOS)
+        fr = bg.copy(); fr.alpha_composite(L, (int(mx - pad), int(my - pad)))
+        for i, stg in enumerate(stages):
+            t0, t1 = st_bounds[i]
+            al = _ease((t - t0 - 0.25) / 0.35) * (1 - _ease((t - (t1 - 0.2)) / 0.3) if i < len(stages) - 1 else 1)
+            if al <= 0: continue
+            tl = Image.new("RGBA", (W, H)); td = ImageDraw.Draw(tl)
+            y = my + mh + 70; col = _hexc(stg["color"])
+            l_, t_, r_, b_ = td.textbbox((W / 2, y), stg["tag"].upper(), font=ftag, anchor="mm")
+            td.rounded_rectangle((l_ - 34, t_ - 16, r_ + 34, b_ + 16), radius=36, fill=col)
+            td.text((W / 2, y), stg["tag"].upper(), font=ftag, fill=(23, 32, 42, 255), anchor="mm")
+            y += 100
+            for ln in wrap(stg["text"], fbig, max_w):
+                td.text((W / 2, y), ln, font=fbig, fill=C["white"], anchor="mm"); y += 88
+            r_, g_, b_, a_ = tl.split(); tl.putalpha(a_.point(lambda v: int(v * al)))
+            fr.alpha_composite(tl)
+        fr.convert("RGB").save(frames / f"{n:04d}.png")
+    out = tmp / f"{name}_journey.mp4"
+    sh("ffmpeg", "-y", "-v", "error", "-framerate", FPS, "-i", frames / "%04d.png", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18", out)
+    return out
+
+
 def render(spec, name, out_dir, tmp):
     f = FORMATS[name]; W, H = f["W"], f["H"]; paper = "0x" + C["paper"][1:]
     bw, bh, top = f["box"]
@@ -162,6 +260,10 @@ def render(spec, name, out_dir, tmp):
         sh("ffmpeg", "-y", "-v", "error", "-loop", "1", "-t", spec.get("cover_seconds", 1.2), "-i", png, "-vf",
            f"scale={W}:{H}:flags=lanczos,fps={FPS},format=yuv420p", "-an", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
+    if spec.get("journey"):
+        if not globe:
+            raise SystemExit('a "journey" section needs a "globe" image for its backdrop')
+        segs.append(journey_segment(spec["journey"], name, tmp, globe))
     if spec.get("pain"):
         if not globe:
             raise SystemExit('a "pain" section needs a "globe" image for its backdrop')
