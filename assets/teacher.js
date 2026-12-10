@@ -152,8 +152,8 @@
       }));
     }
     // The class's units in the order its teacher chose; any not mentioned follow in syllabus order.
-    function orderedUnits(c) {
-      const units = courseUnits(c.subject), pos = new Map((c.order || []).map((id, i) => [String(id), i]));
+    function orderedUnits(c, ord = c.order) {
+      const units = courseUnits(c.subject), pos = new Map((ord || []).map((id, i) => [String(id), i]));
       const key = (u) => (pos.has(u.id) ? pos.get(u.id) : 1e6 + units.indexOf(u));
       return [...units].sort((a, b) => key(a) - key(b));
     }
@@ -295,39 +295,44 @@
       const nx = cv.next && catalog.artifacts[cv.next];
       return `<section class="card block" data-accent="${cv.course.accent}"><div class="row"><h3>What you have taught</h3><span class="big">${cv.pct}%</span></div>
         <div class="bar2"><i style="width:${cv.pct}%"></i></div><p class="hint">${cv.n} of ${cv.total} lessons in ${esc(cv.course.title)}. Tick "Mark taught" on a lesson page and choose this ${classWord}.</p>
-        ${K.chapterMap(cv.course, cv.t, S.base)}
+        ${K.chapterMap(cv.course, cv.t, S.base, c.order)}
         ${nx ? `<p style="margin-top:14px"><b>Next lesson:</b> <a class="lnk" href="${S.base}${nx.url}">${esc(nx.title)}</a> <span class="hint">${esc(nx.chapterTitle)}</span></p>` : '<p class="hint" style="margin-top:14px">Every lesson in this subject is marked taught.</p>'}
         ${cv.recent.length ? `<p class="hint" style="margin-top:10px">Recently taught: ${cv.recent.map(([s, d]) => `<a class="lnk" href="${S.base}${catalog.artifacts[s].url}">${esc(catalog.artifacts[s].title)}</a> <span class="hint">${fmt(d)}</span>`).join(" · ")}</p>` : ""}</section>`;
     }
 
     // Teachers choose which unit a group starts with, and what follows; "Next lesson" and "Next to teach" follow it.
-    let ordOpen = false;
+    let ordOpen = false, ordDraft = null, ordDraftFor = null;   // a draft stays unsaved until the teacher confirms it
+    const draftOf = (c) => (ordDraftFor === c.id && ordDraft ? ordDraft : null);
     function orderCard(c) {
       if (!school || !c.subject || !catalog.courses[c.subject]) return "";
-      const units = orderedUnits(c), custom = (c.order || []).length > 0;
-      return `<details class="card block tsub" id="teach-order" ${ordOpen ? "open" : ""}><summary><b>Teaching order</b> <span class="hint">${custom ? "your order" : "syllabus order"}</span></summary>
-        <p class="hint">Move a unit up to teach it earlier. "Next lesson" follows this order, one unit at a time, with the lessons inside a unit in syllabus order.</p>
+      const draft = draftOf(c), ord = draft || c.order || [], units = orderedUnits(c, ord);
+      const changed = !!draft && JSON.stringify(draft) !== JSON.stringify(c.order || []);
+      return `<details class="card block tsub" id="teach-order" ${ordOpen ? "open" : ""}><summary><b>Teaching order</b> <span class="hint">${changed ? "changes not confirmed" : ord.length ? "your order" : "syllabus order"}</span></summary>
+        <p class="hint">Move a unit up to teach it earlier, then confirm. "Next lesson" and the lesson map above follow the confirmed order, one unit at a time, with the lessons inside a unit in syllabus order.</p>
         <ol class="ordl">${units.map((u, i) => `<li data-u="${esc(u.id)}"><span><b>${esc(u.title)}</b> <span class="hint">${esc(u.sub)}</span></span>
           <span class="ordbtn"><button class="mini" data-mv="first" ${i ? "" : "disabled"}>Teach first</button><button class="mini" data-mv="up" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button class="mini" data-mv="down" aria-label="Move down" ${i < units.length - 1 ? "" : "disabled"}>↓</button></span></li>`).join("")}</ol>
-        <p><button class="mini" id="ord-reset" ${custom ? "" : "disabled"}>Back to syllabus order</button> <span class="msg" id="ord-msg" hidden></span></p></details>`;
+        <p class="ordact"><button class="btn" id="ord-ok" ${changed ? "" : "disabled"}>Confirm order</button> <button class="mini" id="ord-cancel" ${changed ? "" : "disabled"}>Cancel changes</button>
+          <button class="mini" id="ord-reset" ${ord.length ? "" : "disabled"}>Back to syllabus order</button> <span class="msg" id="ord-msg" hidden></span></p></details>`;
     }
     function wireOrder(c) {
       const box = $("#teach-order");
       if (!box) return;
       box.addEventListener("toggle", () => { ordOpen = box.open; });
-      const save = async (ids) => {
-        const m = $("#ord-msg");
-        const { error } = await sb.rpc("teacher_set_order", { _id: c.id, _order: ids });
-        if (error) return msg(m, /teacher_set_order|schema cache/.test(error.message) ? "The database needs its latest update before the order can be saved." : error.message, false);
-        c.order = ids; ordOpen = true; viewClass(c.id);
-      };
+      const stage = (ids) => { ordDraft = ids; ordDraftFor = c.id; ordOpen = true; viewClass(c.id); };
       box.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", () => {
-        const ids = orderedUnits(c).map((u) => u.id), id = b.closest("li").dataset.u, i = ids.indexOf(id);
+        const ids = orderedUnits(c, draftOf(c) || c.order).map((u) => u.id), id = b.closest("li").dataset.u, i = ids.indexOf(id);
         ids.splice(i, 1);
         ids.splice(b.dataset.mv === "first" ? 0 : b.dataset.mv === "up" ? Math.max(0, i - 1) : i + 1, 0, id);
-        save(ids);
+        stage(ids);
       }));
-      $("#ord-reset", box)?.addEventListener("click", () => save([]));
+      $("#ord-reset", box)?.addEventListener("click", () => stage([]));
+      $("#ord-cancel", box)?.addEventListener("click", () => { ordDraft = null; ordOpen = true; viewClass(c.id); });
+      $("#ord-ok", box)?.addEventListener("click", async () => {
+        const m = $("#ord-msg"), ids = draftOf(c) || [];
+        const { error } = await sb.rpc("teacher_set_order", { _id: c.id, _order: ids });
+        if (error) return msg(m, /teacher_set_order|schema cache/.test(error.message) ? "The database needs its latest update before the order can be saved." : error.message, false);
+        c.order = ids; ordDraft = null; ordOpen = true; viewClass(c.id);
+      });
     }
 
     function viewClass(id) {

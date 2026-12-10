@@ -56,13 +56,24 @@
   }
 
   // Chapter squares for one course: filled = every activity done, half = started, grey = nothing yet.
-  function chapterMap(course, done, base) {
+  // With unitOrder (a teacher's chosen order of unit numbers) the squares run in that order in one block, a gap between units.
+  function chapterMap(course, done, base, unitOrder) {
+    const tile = (ch) => {
+      const total = ch.slugs.length, n = ch.slugs.filter((s) => done.has(s)).length;
+      const st = !total ? "empty" : n === total ? "full" : n ? "part" : "none";
+      return `<a class="tile ${st}" href="${base}${ch.url}" title="${esc(ch.title)}${total ? ` (${n}/${total} done)` : " (nothing yet)"}">${esc(ch.label)}</a>`;
+    };
+    if (unitOrder && unitOrder.length) {
+      const unit = (ch) => { const n = parseInt(ch.label, 10); return Number.isNaN(n) ? null : String(n); };
+      const all = course.groups.flatMap((g) => g.chapters), pos = new Map(unitOrder.map((id, i) => [String(id), i]));
+      const key = (ch) => { const u = unit(ch); return u === null ? 2e6 : pos.has(u) ? pos.get(u) : 1e6 + parseInt(u, 10); };
+      const sorted = all.map((ch, i) => [ch, i]).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
+      let last, out = "";
+      sorted.forEach((ch) => { const u = unit(ch); if (last !== undefined && u !== last) out += '<span class="tgap"></span>'; last = u; out += tile(ch); });
+      return `<div class="mapgroup"><h4>In your teaching order</h4><div class="tiles">${out}</div></div>`;
+    }
     return course.groups.map((g) => `<div class="mapgroup"><h4>${esc(g.title)}</h4><div class="tiles">
-      ${g.chapters.map((ch) => {
-        const total = ch.slugs.length, n = ch.slugs.filter((s) => done.has(s)).length;
-        const st = !total ? "empty" : n === total ? "full" : n ? "part" : "none";
-        return `<a class="tile ${st}" href="${base}${ch.url}" title="${esc(ch.title)}${total ? ` (${n}/${total} done)` : " (nothing yet)"}">${esc(ch.label)}</a>`;
-      }).join("")}</div></div>`).join("");
+      ${g.chapters.map(tile).join("")}</div></div>`).join("");
   }
 
   window.TrackerKit = { esc, fmt, short, chart, weekly, byTopic, chapterMap };
