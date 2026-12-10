@@ -126,8 +126,12 @@ def render(spec, name, out_dir, tmp):
         s = tmp / f"{name}_clip{i}.mp4"; cap = tmp / f"{name}_cap{i}.png"
         caption_png(c["caption"], f, cap)
         trim = f"trim=start={c.get('trim_start', 0)},setpts=(PTS-STARTPTS)/{c.get('speed', 1)}"
+        cfit = fit
+        if c.get("tall") and name == "vertical":   # portrait recording: use the height above the caption
+            cfit = (f"scale=1040:1210:force_original_aspect_ratio=decrease,"
+                    f"pad={W}:{H}:(ow-iw)/2:110+(1210-ih)/2:{paper},fps={FPS},format=yuv420p")
         sh("ffmpeg", "-y", "-v", "error", "-i", ROOT / c["file"], "-loop", "1", "-i", cap, "-filter_complex",
-           f"[0:v]{trim},{fit}[v];[v][1:v]overlay=shortest=1,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "18", s)
+           f"[0:v]{trim},{cfit}[v];[v][1:v]overlay=shortest=1,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
     card = spec.get("card")
     if card:
