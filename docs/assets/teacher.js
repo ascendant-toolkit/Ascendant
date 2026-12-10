@@ -134,10 +134,44 @@
 
     // ---------- classes ----------
     // What a class has been taught: ticks from the lesson pages, against the lessons in the class's subject.
+    // Units of a course: a syllabus topic or unit number (A Level, IGCSE Economics) or a whole chapter (IGCSE Computer Science).
+    function courseUnits(key) {
+      const course = catalog.courses[key], units = new Map();
+      course.groups.forEach((g) => g.chapters.forEach((ch) => {
+        const n = parseInt(ch.label, 10), id = Number.isNaN(n) ? String(ch.label) : String(n);
+        if (!units.has(id)) units.set(id, { id, chapters: [], group: g.title });
+        units.get(id).chapters.push(ch);
+      }));
+      // Roman-numbered sections (exam technique, skills clinic) are not syllabus units: they follow the numbered ones.
+      const isNum = (u) => /^\d+$/.test(u.id);
+      const list = [...units.values()];
+      return [...list.filter(isNum), ...list.filter((u) => !isNum(u))].map((u) => ({
+        ...u,
+        title: !isNum(u) ? `Exam section ${u.id}` : key === "ig-cs" ? `Chapter ${u.id}` : key === "ig-econ" ? u.group.replace(/:.*$/, "") : `Unit ${u.id}`,
+        sub: key === "ig-econ" && isNum(u) ? u.group.replace(/^[^:]*:\s*/, "") : u.chapters.map((ch) => ch.title).join(" · "),
+      }));
+    }
+    // The class's units in the order its teacher chose; any not mentioned follow in syllabus order.
+    function orderedUnits(c) {
+      const units = courseUnits(c.subject), pos = new Map((c.order || []).map((id, i) => [String(id), i]));
+      const key = (u) => (pos.has(u.id) ? pos.get(u.id) : 1e6 + units.indexOf(u));
+      return [...units].sort((a, b) => key(a) - key(b));
+    }
+    // Every lesson of the subject in teaching order: unit by unit, syllabus order inside a unit, lessons outside any unit last.
+    function teachSeq(c) {
+      const course = catalog.courses[c.subject], seen = new Set(), seq = [];
+      orderedUnits(c).forEach((u) => {
+        const own = new Set(u.chapters.flatMap((ch) => ch.slugs || []));
+        course.slugs.forEach((s) => { if (own.has(s) && !seen.has(s)) { seen.add(s); seq.push(s); } });
+      });
+      course.slugs.forEach((s) => { if (!seen.has(s)) seq.push(s); });
+      return seq;
+    }
+
     function coverage(c) {
       if (!c.subject || !catalog.courses[c.subject]) return null;
       const course = catalog.courses[c.subject], t = taughtOf(c), n = course.slugs.filter((s) => t.has(s)).length;
-      const next = course.slugs.find((s) => !t.has(s));   // syllabus order: a course lists its lessons from the first section on
+      const next = teachSeq(c).find((s) => !t.has(s));
       const recent = [...t.entries()].filter(([s]) => catalog.artifacts[s]).sort((a, b) => (b[1] || "").localeCompare(a[1] || "")).slice(0, 5);
       return { course, t, n, total: course.slugs.length, pct: pct(n, course.slugs.length), next, recent };
     }
@@ -266,6 +300,36 @@
         ${cv.recent.length ? `<p class="hint" style="margin-top:10px">Recently taught: ${cv.recent.map(([s, d]) => `<a class="lnk" href="${S.base}${catalog.artifacts[s].url}">${esc(catalog.artifacts[s].title)}</a> <span class="hint">${fmt(d)}</span>`).join(" · ")}</p>` : ""}</section>`;
     }
 
+    // Teachers choose which unit a group starts with, and what follows; "Next lesson" and "Next to teach" follow it.
+    let ordOpen = false;
+    function orderCard(c) {
+      if (!school || !c.subject || !catalog.courses[c.subject]) return "";
+      const units = orderedUnits(c), custom = (c.order || []).length > 0;
+      return `<details class="card block tsub" id="teach-order" ${ordOpen ? "open" : ""}><summary><b>Teaching order</b> <span class="hint">${custom ? "your order" : "syllabus order"}</span></summary>
+        <p class="hint">Move a unit up to teach it earlier. "Next lesson" follows this order, one unit at a time, with the lessons inside a unit in syllabus order.</p>
+        <ol class="ordl">${units.map((u, i) => `<li data-u="${esc(u.id)}"><span><b>${esc(u.title)}</b> <span class="hint">${esc(u.sub)}</span></span>
+          <span class="ordbtn"><button class="mini" data-mv="first" ${i ? "" : "disabled"}>Teach first</button><button class="mini" data-mv="up" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button class="mini" data-mv="down" aria-label="Move down" ${i < units.length - 1 ? "" : "disabled"}>↓</button></span></li>`).join("")}</ol>
+        <p><button class="mini" id="ord-reset" ${custom ? "" : "disabled"}>Back to syllabus order</button> <span class="msg" id="ord-msg" hidden></span></p></details>`;
+    }
+    function wireOrder(c) {
+      const box = $("#teach-order");
+      if (!box) return;
+      box.addEventListener("toggle", () => { ordOpen = box.open; });
+      const save = async (ids) => {
+        const m = $("#ord-msg");
+        const { error } = await sb.rpc("teacher_set_order", { _id: c.id, _order: ids });
+        if (error) return msg(m, /teacher_set_order|schema cache/.test(error.message) ? "The database needs its latest update before the order can be saved." : error.message, false);
+        c.order = ids; ordOpen = true; viewClass(c.id);
+      };
+      box.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", () => {
+        const ids = orderedUnits(c).map((u) => u.id), id = b.closest("li").dataset.u, i = ids.indexOf(id);
+        ids.splice(i, 1);
+        ids.splice(b.dataset.mv === "first" ? 0 : b.dataset.mv === "up" ? Math.max(0, i - 1) : i + 1, 0, id);
+        save(ids);
+      }));
+      $("#ord-reset", box)?.addEventListener("click", () => save([]));
+    }
+
     function viewClass(id) {
       const c = st.classes.find((x) => String(x.id) === String(id));
       if (!c) { location.hash = "classes"; return; }
@@ -294,6 +358,7 @@
           ${tile("amber", show(tl.length ? Math.max(...tl.map((t) => t.pct)) : null), "Best score", "highest attempt")}</div>
         ${codeCard(c)}
         ${coverageCard(c)}
+        ${orderCard(c)}
         ${st.hwMissing ? "" : `<section class="card block"><div class="row"><h3>Homework</h3><button class="mini ok" id="classhw">Set homework</button></div>
           ${hwListFor(st.hw.filter((h) => h.class === String(c.id)).sort((a, b) => b.due.localeCompare(a.due)).slice(0, 6), `No homework set for this ${classWord} yet.`)}</section>`}
         ${remindCard(c.members, c.subject ? [c.subject] : courseKeys)}
@@ -306,6 +371,7 @@
         <dialog id="dlg" class="wide"><form method="dialog" id="f-dlg"></form></dialog>`;
       wireRemind();
       wireCode(c);
+      wireOrder(c);
       $("#classhw")?.addEventListener("click", () => hwEditor(null, c.id));
       $("#editclass")?.addEventListener("click", () => classEditor(c));
       $("#delclass")?.addEventListener("click", async () => {

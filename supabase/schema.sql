@@ -1910,3 +1910,30 @@ begin
 end $$;
 revoke execute on function public.school_stale_passwords() from public, anon;
 grant execute on function public.school_stale_passwords() to authenticated;
+
+-- ========== v20: teaching order per group ==========
+-- The units of the group's subject in the order its teacher wants to teach them; null or empty = syllabus order.
+alter table public.teacher_classes add column if not exists teach_order text[];
+
+create or replace function public.teacher_classes() returns json
+language plpgsql security definer set search_path = public as $$
+declare sid text := my_school(); e text := lower(auth.jwt() ->> 'email');
+begin
+  if sid is null then raise exception 'Licence teachers only'; end if;
+  return coalesce((select json_agg(json_build_object('id', c.id, 'name', c.name, 'subject', c.subject, 'code', c.join_code,
+            'order', coalesce(to_json(c.teach_order), '[]'::json),
+            'members', coalesce((select json_agg(m.email order by m.email) from teacher_class_members m where m.class_id = c.id), '[]'::json)) order by c.name)
+          from teacher_classes c where c.school_id = sid and c.teacher_email = e), '[]'::json);
+end $$;
+
+create or replace function public.teacher_set_order(_id bigint, _order text[]) returns void
+language plpgsql security definer set search_path = public as $$
+declare sid text := my_school(); e text := lower(auth.jwt() ->> 'email');
+begin
+  if sid is null then raise exception 'Licence teachers only'; end if;
+  update teacher_classes set teach_order = case when coalesce(cardinality(_order), 0) = 0 then null else _order end
+   where id = _id and school_id = sid and teacher_email = e;
+  if not found then raise exception 'Group not found'; end if;
+end $$;
+revoke execute on function public.teacher_set_order(bigint, text[]) from public, anon;
+grant execute on function public.teacher_set_order(bigint, text[]) to authenticated;
