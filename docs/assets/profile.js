@@ -342,7 +342,10 @@
   // A student's subjects: their own plus their school's while its licence runs.
   const subjectsOf = (state, p) => {
     const sc = p.school_id && state.schools.find((x) => x.id === p.school_id);
-    return sc && isLive(sc) ? union(p.subjects, schoolSubs(sc, p)) : p.subjects;
+    const own = sc && isLive(sc) ? union(p.subjects, schoolSubs(sc, p)) : p.subjects;
+    // Plans they pay for (or are gifted) count too, so a paid subject shows beside the school's.
+    const bought = (state.ents || []).filter((e) => e.email === p.email && activeEnt(e)).flatMap((e) => (e.product === "school-all" ? COURSE_KEYS : COURSE_KEYS.includes(e.product) ? [e.product] : []));
+    return union(own, bought);
   };
 
   const subjectBoxes = (chosen = []) => COURSE_KEYS.map((k) =>
