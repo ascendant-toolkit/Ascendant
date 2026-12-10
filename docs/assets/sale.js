@@ -11,6 +11,6 @@
   const list = names.length >= Object.keys(d.names).length ? "All" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.slice(-1) : names[0];
   const end = new Date(w.until + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   el.querySelector("b").textContent = w.pct + "% off";
-  el.querySelector("span").textContent = list + " plans until " + end + ", taken off automatically at checkout.";
+  el.querySelector("span").textContent = list + " plans until " + end + ", discount applied automatically at checkout.";
   el.hidden = false;
 })();
