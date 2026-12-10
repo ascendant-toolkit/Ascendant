@@ -598,7 +598,12 @@
     }
 
     // Set or edit homework. Pick a class (its students are ticked; untick anyone absent), a due date, and items from any chapter.
-    function hwEditor(h, presetClass) {
+    // Re-read students and classes first: someone may have joined with the code since this page was opened.
+    async function hwEditor(h, presetClass) {
+      try { await load(); } catch (e) { /* keep what is already on screen */ }
+      hwForm(h, presetClass);
+    }
+    function hwForm(h, presetClass) {
       if (!$("#dlg")) root.insertAdjacentHTML("beforeend", DLG);
       const f = $("#f-dlg"), items = h ? h.items.map((x) => ({ ...x })) : [];
       const biggest = [...st.classes].sort((a, b) => b.members.length - a.members.length)[0];
