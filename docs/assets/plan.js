@@ -84,7 +84,7 @@
     }).join("");
     const left = sc.expires_at ? Math.ceil((new Date(sc.expires_at) - Date.now()) / 864e5) : null;
     root.innerHTML = `<h2 class="plan-h">${sc.kind === "tutor" ? "Your plan" : "School licence"}</h2>
-        <p class="hint">${active ? '<span class="pill soft">Active</span>' : '<span class="pill soft">Ended</span>'} ${sc.expires_at ? (active ? "Runs until " + fmt(sc.expires_at) + (left <= 60 ? ` (${plural(left, "day")} left)` : "") : "Ended " + fmt(sc.expires_at)) : "No end date"}</p>
+        <p class="hint plan-status">${active ? '<span class="pill soft">Active</span>' : '<span class="pill soft">Ended</span>'} ${sc.expires_at ? (active ? "Runs until " + fmt(sc.expires_at) + (left <= 60 ? ` (${plural(left, "day")} left)` : "") : "Ended " + fmt(sc.expires_at)) : "No end date"}</p>
       ${active ? "" : `<section class="card block attn"><h3>This licence has ended</h3><p>Your students cannot open lessons until it is renewed. Their progress is kept.</p></section>`}
       <div class="grid two">
         <section class="card block"><h3>What is included</h3>
