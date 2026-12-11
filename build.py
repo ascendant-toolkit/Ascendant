@@ -147,9 +147,9 @@ def site_header(root, active):
         items = "".join(link(k, SUBJECT_NAMES[k.removeprefix(prefix)], h) for k, _, h in NAV if k in COURSES and k.startswith(prefix))
         on = " class=on" if active in COURSES and active.startswith(prefix) else ""
         nav += f'<details class="drop" name="navdrop"><summary{on}>{NAV_DROPS[prefix]}</summary><div>{items}</div></details>'
+    nav += f'<a class="admin-nav" data-admin-only href="{root}marketing/"{" aria-current=page" if active == "marketing" else ""} hidden>Marketing</a>'
     # The account button: "Sign in" until site.js finds a saved session, then the user's first name. Both go to the profile page.
     nav += f'<a class="join{" on" if active == "profile" else ""}" href="{root}profile/"{" aria-current=page" if active == "profile" else ""}>Sign in</a>'
-    nav += f'<a class="admin-nav" data-admin-only href="{root}marketing/"{" aria-current=page" if active == "marketing" else ""} hidden>Marketing</a>'
     return f"""<header class="site">
 <div class="bar">
 <a class="brand" href="{root}"><img class="mark" src="{root}assets/logo.svg" alt="" width="34" height="34"><span>{esc(SITE_TITLE)}</span></a>
