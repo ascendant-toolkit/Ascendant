@@ -39,8 +39,9 @@ def font(kind, size, bold=False):
     return ImageFont.truetype(B["fonts"][kind], size, index=1 if bold else 0) if kind == "body" else ImageFont.truetype(B["fonts"][kind], size)
 
 
-def caption_png(text, f, out):
+def caption_png(text, f, out, y=None):
     size, y0, h = f["cap"]; W, H = f["W"], f["H"]
+    if y is not None: y0 = y
     ft = font("heading", size)
     while ft.getlength(text) + 80 > W - 40:
         size -= 2; ft = font("heading", size)
@@ -291,16 +292,18 @@ def render(spec, name, out_dir, tmp):
     for i, c in enumerate(spec["clips"]):
         s = tmp / f"{name}_clip{i}.mp4"
         # "captions": [{"text", "from", "to"}] show one at a time; a plain "caption" shows throughout
+        tall = c.get("tall"); tall = tall if isinstance(tall, dict) else ({"h": 1260, "top": 70} if tall else None)
+        tall_cap_y = tall.get("cap_y") if tall else None   # {"h", "top", "cap_y"} centres a tall clip and its caption
         caps = c.get("captions") or [{"text": c["caption"], "from": 0, "to": 999}]
         cpaths = []
         for j, cp in enumerate(caps):
-            pth = tmp / f"{name}_cap{i}_{j}.png"; caption_png(cp["text"], f, pth); cpaths.append(pth)
+            pth = tmp / f"{name}_cap{i}_{j}.png"; caption_png(cp["text"], f, pth, tall_cap_y if name == "vertical" else None); cpaths.append(pth)
         trim = f"trim=start={c.get('trim_start', 0)},setpts=(PTS-STARTPTS)/{c.get('speed', 1)}"
         cfit = fit; frame_box = (bw, bh, top)
-        if c.get("tall") and name == "vertical":   # portrait recording: use the height above the caption
-            frame_box = (1040, 1260, 70)
-            cfit = (f"scale=1040:1260:force_original_aspect_ratio=decrease,"
-                    f"pad={W}:{H}:(ow-iw)/2:70+(1260-ih)/2:{paper},fps={FPS},format=yuv420p")
+        if tall and name == "vertical":   # portrait recording: use the height above the caption
+            th, tt = tall["h"], tall["top"]; frame_box = (1040, th, tt)
+            cfit = (f"scale=1040:{th}:force_original_aspect_ratio=decrease,"
+                    f"pad={W}:{H}:(ow-iw)/2:{tt}+({th}-ih)/2:{paper},fps={FPS},format=yuv420p")
         ins, fcs, cur = [], [], "b0"
         if c.get("freeze_at") is not None:
             # still of the starting state, then the moving part, then a held last frame
