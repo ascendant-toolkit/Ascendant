@@ -51,7 +51,7 @@ def caption_png(text, f, out):
     im.save(out)
 
 
-def outro_pngs(name, tmp, minimal=False):
+def outro_pngs(name, tmp, minimal=False, logo_mode=False):
     W, H = name_f = FORMATS[name]["W"], FORMATS[name]["H"]
     o = B["outro"]; email = LOCAL.get("email", "")
     layers = [Image.new("RGBA", (W, H)) for _ in range(3)]
@@ -69,10 +69,17 @@ def outro_pngs(name, tmp, minimal=False):
     d[0].text((cx, y_head), o["headline"], font=font("heading", hs), fill=C["white"], anchor="mm")
     for y, t in zip(y_sub, sub_lines):
         d[0].text((cx, y), t, font=font("body", ss), fill=C["soft"], anchor="mm")
-    fu = font("body", us, True)
-    l, t, r, b = d[1].textbbox((cx, y_url), B["url"], font=fu, anchor="mm")
-    d[1].rounded_rectangle((l - 50, t - 34, r + 50, b + 34), radius=24, outline=C["green"], width=4, fill=(10, 22, 34, 170))
-    d[1].text((cx, y_url), B["url"], font=fu, fill=C["green"], anchor="mm")
+    if logo_mode:
+        from cover import logo
+        fw = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", 100)
+        ls = 118; tw = d[1].textlength("Ascendant", font=fw); x0 = (W - (ls + 26 + tw)) / 2
+        logo(d[1], x0, y_url - ls / 2, ls)
+        d[1].text((x0 + ls + 26, y_url), "Ascendant", font=fw, fill=C["white"], anchor="lm")
+    else:
+        fu = font("body", us, True)
+        l, t, r, b = d[1].textbbox((cx, y_url), B["url"], font=fu, anchor="mm")
+        d[1].rounded_rectangle((l - 50, t - 34, r + 50, b + 34), radius=24, outline=C["green"], width=4, fill=(10, 22, 34, 170))
+        d[1].text((cx, y_url), B["url"], font=fu, fill=C["green"], anchor="mm")
     fb, fr = font("body", 38, True), font("body", 38)
     socials = [] if minimal else B["socials"]
     groups = [socials[i:i + cols] for i in range(0, len(socials), cols)]
@@ -83,6 +90,10 @@ def outro_pngs(name, tmp, minimal=False):
             d[2].text((x, y), p + "  ", font=fb, fill=C["white"], anchor="lm")
             d[2].text((x + d[2].textlength(p + "  ", font=fb), y), h, font=fr, fill=C["soft"], anchor="lm")
             x += w + 70
+    if logo_mode:   # full address as plain text under the socials, then the email, same size
+        ly = {"vertical": 1290, "square": 950, "wide": 920}[name]
+        d[2].text((cx, ly), "https://" + B["url"], font=fr, fill=C["green"], anchor="mm")
+        email_y = ly + 60
     if email and not minimal:
         d[2].text((cx, email_y), email, font=fr, fill=C["white"], anchor="mm")
     paths = []
@@ -285,15 +296,38 @@ def render(spec, name, out_dir, tmp):
         for j, cp in enumerate(caps):
             pth = tmp / f"{name}_cap{i}_{j}.png"; caption_png(cp["text"], f, pth); cpaths.append(pth)
         trim = f"trim=start={c.get('trim_start', 0)},setpts=(PTS-STARTPTS)/{c.get('speed', 1)}"
-        cfit = fit
+        cfit = fit; frame_box = (bw, bh, top)
         if c.get("tall") and name == "vertical":   # portrait recording: use the height above the caption
+            frame_box = (1040, 1260, 70)
             cfit = (f"scale=1040:1260:force_original_aspect_ratio=decrease,"
                     f"pad={W}:{H}:(ow-iw)/2:70+(1260-ih)/2:{paper},fps={FPS},format=yuv420p")
-        ins, fcs, cur = [], [f"[0:v]{trim},{cfit}[b0]"], "b0"
+        ins, fcs, cur = [], [], "b0"
+        if c.get("freeze_at") is not None:
+            # still of the starting state, then the moving part, then a held last frame
+            fa, ps, pe = c["freeze_at"], c.get("freeze_seconds", 3), c.get("hold_seconds", 4)
+            end = f":end={c['trim_end']}" if c.get("trim_end") else ""
+            fcs.append("[0:v]split=2[fa][fb]")
+            fcs.append(f"[fa]trim=start={fa}:end={fa + 0.1},setpts=PTS-STARTPTS,fps={FPS},tpad=stop_mode=clone:stop_duration={ps}[f1]")
+            fcs.append(f"[fb]trim=start={c.get('trim_start', 0)}{end},setpts=(PTS-STARTPTS)/{c.get('speed', 1)},fps={FPS},tpad=stop_mode=clone:stop_duration={pe}[f2]")
+            fcs.append(f"[f1][f2]concat=n=2:v=1:a=0,{cfit}[b0]")
+        else:
+            fcs.append(f"[0:v]{trim},{cfit}[b0]")
+        # green frames over parts of the recording, given in the recording's own pixels
+        boxes = c.get("boxes", [])
+        if boxes:
+            pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(ROOT / c["file"])],
+                                capture_output=True, text=True, check=True).stdout.strip().split(",")
+            cw, ch = int(pr[0]), int(pr[1]); fbw, fbh, ftop = frame_box
+            sf = min(fbw / cw, fbh / ch); dx = (W - cw * sf) / 2; dy = ftop + (fbh - ch * sf) / 2
+            for n_, bx in enumerate(boxes):
+                x, y, w, h = bx["x"] * sf + dx, bx["y"] * sf + dy, bx["w"] * sf, bx["h"] * sf
+                fcs.append(f"[{cur}]drawbox=x={x:.0f}:y={y:.0f}:w={w:.0f}:h={h:.0f}:color=0x34d37a:t=7:"
+                           f"enable='between(t,{bx['from']},{bx['to']})'[bx{n_}]")
+                cur = f"bx{n_}"
         for j, (cp, pth) in enumerate(zip(caps, cpaths)):
             ins += ["-loop", "1", "-i", pth]
             fcs.append(f"[{j + 1}:v]format=rgba,fade=t=in:st={cp['from']}:d=0.3:alpha=1[c{j}]")
-            fcs.append(f"[{cur}][c{j}]overlay=enable='between(t,{cp['from']},{cp['to']})':format=auto[b{j + 1}]")
+            fcs.append(f"[{cur}][c{j}]overlay=enable='between(t,{cp['from']},{cp['to']})':shortest=1:format=auto[b{j + 1}]")
             cur = f"b{j + 1}"
         lim = ["-t", c["seconds"]] if c.get("seconds") else []
         sh("ffmpeg", "-y", "-v", "error", "-i", ROOT / c["file"], *ins, "-filter_complex", ";".join(fcs), "-map", f"[{cur}]",
@@ -313,7 +347,7 @@ def render(spec, name, out_dir, tmp):
            "-t", card.get("seconds", 6), "-an", "-c:v", "libx264", "-crf", "18", s)
         segs.append(s)
     if spec.get("outro", True):
-        s = tmp / f"{name}_outro.mp4"; l1, l2, l3 = outro_pngs(name, tmp, spec.get("outro_minimal", False))
+        s = tmp / f"{name}_outro.mp4"; l1, l2, l3 = outro_pngs(name, tmp, spec.get("outro_minimal", False), spec.get("outro_logo", False))
         sec = spec.get("outro_seconds", B["outro"]["seconds"]); k = spec.get('outro_k', sec / 5)  # fade timings scale with length; outro_k=1 animates at normal speed then holds
         bgsrc = globe
         if bgsrc is None:
