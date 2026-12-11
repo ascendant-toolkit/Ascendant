@@ -1997,7 +1997,7 @@ revoke execute on function public.admin_signup_sources(int) from public, anon;
 grant execute on function public.admin_signup_sources(int) to authenticated;
 
 
--- ========== v18: the admin's own teaching order per group ==========
+-- ========== v21: the admin's own teaching order per group ==========
 -- Same idea as a school teacher's "Teaching order" (v20 teach_order), for the admin dashboard's fixed groups
 -- (ig1-cs, ig2-cs, ig2-econ, a-cs, a-econ). One row per group; units not listed follow in syllabus order.
 create table if not exists public.admin_teach_order (
