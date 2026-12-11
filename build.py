@@ -723,11 +723,11 @@ def build_about():
 def build_marketing():
     """Admin-only weekly marketing checklist. The menu link and the page only appear for a signed-in admin;
     the files are noindex and not in the sitemap. They hold no secrets (no names, emails or keys)."""
-    page = (ROOT / "tools" / "marketing_rhythm.html").read_text().replace("<head>", '<head><meta name="robots" content="noindex">', 1)
+    page = (ROOT / "tools" / "marketing_rhythm.html").read_text().replace("<head>", '<head><meta name="robots" content="noindex"><style>body{background:transparent!important}.wrap{max-width:none!important;padding:28px 0 60px!important}</style>', 1)
     write("marketing/rhythm.html", page)
     body = (head("Marketing", "The weekly rhythm: the Big Idea, the daily posts and the daily engagement.", "Admin")
             + '<section class="sec" id="mk-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
-            '<section class="sec" id="mk-src" hidden><div class="mk-card"><div class="mk-head"><span class="tag">Marketing</span><h2>Free sign-ups by source</h2><p class="hint">Last 90 days. Source is the campaign tag on the link, else the site they came from, else direct.</p></div><div id="mk-src-body" class="hint">Loading&hellip;</div></div></section>'
+            '<section class="sec" id="mk-src" hidden><div class="mk-card"><div class="mk-head"><h2>Free sign-ups by source</h2><p class="hint">Last 90 days. Source is the campaign tag on the link, else the site they came from, else direct.</p></div><div id="mk-src-body" class="hint">Loading&hellip;</div></div></section>'
             '<iframe id="mk-frame" title="Weekly marketing rhythm" style="display:none;width:100%;border:0" data-src="rhythm.html"></iframe>')
     script = ("<script>(function(){var f=document.getElementById('mk-frame'),g=document.getElementById('mk-gate');"
               "function go(){Site.whoami().then(function(){if(Site.me&&Site.me.is_admin){f.src=f.dataset.src;f.style.display='block';g.hidden=true;"
