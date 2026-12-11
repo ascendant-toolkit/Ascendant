@@ -100,7 +100,7 @@ mc_exam = [
 ]
 
 exam = exam_page("policies to reduce inflation and the monetary transmission mechanism",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Inflation policy and the transmission mechanism appear as 12 and 13 mark Paper 4 questions and in 20 mark essays on monetary policy. Reworded questions are below, with a practice question and six Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Inflation policy and the transmission mechanism appear in 20 mark essays on monetary policy, and in earlier papers as 12 and 13 mark Paper 4 questions. Reworded questions are below, with a practice question and six Paper 3 multiple choice questions.",
   [("Essay parts, 12 and 13 marks", "3", "May/June 2020 (41) Q6(b); May/June 2021 (43) Q7(b); May/June 2022 (41, 43) Q6(a)"), ("Practice question", "1", "Policies for cost-push inflation"), ("Multiple choice (Paper 3)", "6 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2022 · 9708/41 and 43 · Q6(a)", "12 marks", "Explain what is meant by a transmission mechanism of monetary policy and consider why it might not work in practice.",

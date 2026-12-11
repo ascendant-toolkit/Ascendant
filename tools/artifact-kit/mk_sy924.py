@@ -81,7 +81,7 @@ rw("Attracting multinational investment", "Countries such as Vietnam and Ireland
 )
 
 exam = exam_page("policies to promote economic growth",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Growth policy questions are common in Paper 4, often as 12, 13 or 20 mark questions, and are reworded below. The multiple choice questions are from Paper 3. Questions on fiscal and monetary policy tools in detail are in later chapters.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Growth policy questions are common in Paper 4: 20 mark essays since 2023, and 12 or 13 mark parts in earlier papers. They are reworded below. The multiple choice questions are from Paper 3. Questions on fiscal and monetary policy tools in detail are in later chapters.",
   [("Essay, 20 marks", "3", "May/June 2024 (41, 43); Oct/Nov 2024 (42); May/June 2025 (44)"), ("Essay, 12 or 13 marks", "3", "Feb/March 2021 (42); May/June 2021 (42); Oct/Nov 2021 (41)"), ("Multiple choice (Paper 3)", "7 shown below", "2020 to 2024")],
   [
   eq("Based on May/June 2025 · 9708/44 · Q5", "20 marks", "Evaluate how a country could raise its potential economic growth.",

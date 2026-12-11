@@ -121,13 +121,13 @@ real = NOTE + S.b((146, 147)) + '''  <div class="rw"><h3>Choosing a meal deal</h
 '''
 exam = '''
   <h2>Past paper questions on consumer equilibrium</h2>
-  <p>We searched the A Level Economics papers in the folder (2020 to 2025). Below are the 12 mark questions on the equilibrium of a consumer and the equi-marginal rule, and Paper 3 multiple choice questions. Mark scheme points are summarised in our own words, not copied.</p>
+  <p>We searched the A Level Economics papers in the folder (2020 to 2025). Below are the 12 mark questions (earlier format) on the equilibrium of a consumer and the equi-marginal rule, and Paper 3 multiple choice questions. Mark scheme points are summarised in our own words, not copied.</p>
   <div class="tw"><table class="t">
     <tr><th>Type</th><th>Examples found</th><th>Where</th></tr>
     <tr><td>Essay, 12 marks (Paper 4)</td><td>3</td><td>Feb/March 2020 (42); May/June 2021 (41, 43); Oct/Nov 2021 (43)</td></tr>
     <tr><td>Multiple choice (Paper 3)</td><td>4 shown below</td><td>2020 to 2025</td></tr>
   </table></div>
-  <h2>A · 12 mark questions</h2>
+  <h2>A · 12 mark questions (earlier format)</h2>
 ''' + KEYL + S.b((201, 204), (225, 228), (230, 233)) + '''
   <h2>B · Multiple choice questions (Paper 3)</h2>
   <p>Choose an answer, then read the reason. Source: paper code and question number.</p>

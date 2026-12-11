@@ -106,7 +106,7 @@ mc_exam = [
 ]
 
 exam = exam_page("employment, full employment and types of unemployment",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). The types and causes of unemployment appear regularly in Paper 4 as 12 mark questions, usually followed by a 13 mark question on policy (see the 9.3.7 page). Reworded questions are below, with a practice question on hysteresis and eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). The types and causes of unemployment appeared regularly in Paper 4 up to 2022 as 12 mark questions, usually followed by a 13 mark question on policy (see the 9.3.7 page); since 2023 they sit inside 20 mark essays. Reworded questions are below, with a practice question on hysteresis and eight Paper 3 multiple choice questions.",
   [("Essay part, 12 marks", "4", "Oct/Nov 2020 (42, 43); May/June 2021 (42); Oct/Nov 2021 (42)"), ("Data response parts, 3 to 6 marks", "2", "May/June 2025 (41, 43) 1(a); Oct/Nov 2022 (42) 1(b)"), ("Practice question", "1", "Hysteresis"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2025 · 9708/41 and 43 · Q1(a)", "3 marks", "Explain what is meant by structural unemployment and whether it is the same as the natural rate of unemployment.",

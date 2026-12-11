@@ -361,10 +361,10 @@ exam = '''
     <tr><td>Data response parts</td><td>2</td><td>May/June 2020 (not sat); Oct/Nov 2021</td></tr>
     <tr><td>Multiple choice (Paper 3)</td><td>7 shown below</td><td>2022 to 2025</td></tr>
   </table></div>
-  <h2>A · 20 and 25 mark essays</h2>
+  <h2>A · 20 and 25 mark essays (25 marks: earlier format)</h2>
   <div class="key"><span class="k"><i></i>Knowledge (K)</span><span class="a"><i></i>Application (A)</span><span class="n"><i></i>Analysis (N)</span><span class="e"><i></i>Evaluation (E)</span></div>
 ''' + S.b((175, 187), (189, 192), (194, 197), (199, 202), (204, 207), (209, 212)) + '''
-  <h2>B · A 13 mark question</h2>
+  <h2>B · A 13 mark question (earlier format)</h2>
 ''' + S.b((237, 240)) + '''
   <h2>C · Data response parts</h2>
   <details class="eq"><summary>Data response parts on reducing externalities</summary><div class="body"><ul>

@@ -56,13 +56,13 @@ real = NOTE + S.b((155, 155)) + '''  <div class="rw"><h3>Cinema or a meal out</h
 '''
 exam = '''
   <h2>Past paper questions on indifference curves and budget lines</h2>
-  <p>We searched the A Level Economics papers in the folder (2020 to 2025). The June 2020 papers were published but not sat, so they are marked "not sat". Below are the 12 mark question on indifference curves and budget lines and ten Paper 3 multiple choice questions on their properties. Mark scheme points are summarised in our own words, not copied.</p>
+  <p>We searched the A Level Economics papers in the folder (2020 to 2025). The June 2020 papers were published but not sat, so they are marked "not sat". Below is the 12 mark question (earlier format) on indifference curves and budget lines and ten Paper 3 multiple choice questions on their properties. Mark scheme points are summarised in our own words, not copied.</p>
   <div class="tw"><table class="t">
     <tr><th>Type</th><th>Examples found</th><th>Where</th></tr>
     <tr><td>Essay part, 12 marks</td><td>1</td><td>Feb/March 2022 (42)</td></tr>
     <tr><td>Multiple choice (Paper 3)</td><td>10 shown below</td><td>2021 to 2025</td></tr>
   </table></div>
-  <h2>A · A 12 mark question</h2>
+  <h2>A · A 12 mark question (earlier format)</h2>
 ''' + KEYL + S.b((229, 232)) + '''
   <h2>B · Practice question with a model answer</h2>
   <details class="eq"><summary>Practice (not a past paper question) <span class="mark">8 marks</span> Explain what is shown by an indifference curve and by a budget line.</summary><div class="body">
@@ -368,7 +368,7 @@ exam = '''
   </table></div>
   <h2>A · Essay questions</h2>
 ''' + KEYL + S.b((178, 191), (208, 215)) + '''
-  <h2>B · 13 mark questions</h2>
+  <h2>B · 13 mark questions (earlier format)</h2>
 ''' + S.b((218, 227), (234, 237), (251, 251)) + '''
   <h2>C · Multiple choice questions (Paper 3)</h2>
   <p>Choose an answer, then read the reason. Source: paper code and question number.</p>

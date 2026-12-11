@@ -107,7 +107,7 @@ mc_exam = [
 ]
 
 exam = exam_page("policies to reduce unemployment",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Questions on policy and unemployment are among the most common in Paper 4, as 12, 13, 20 and 25 mark essays. Reworded questions are below, with eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Questions on policy and unemployment are among the most common in Paper 4: 20 mark essays since 2023, and 12, 13 and 25 mark questions before that. Reworded questions are below, with eight Paper 3 multiple choice questions.",
   [("Essay, 25 marks", "2", "Feb/March 2022 (42) Q6; May/June 2022 (41) Q7 (see the 9.3.4 page)"), ("Essay, 20 marks", "2", "Oct/Nov 2023 (41) Q4; May/June 2023 (41) Q4"), ("Essay part, 13 marks", "4", "Oct/Nov 2020 (42, 43); Oct/Nov 2021 (42); Oct/Nov 2022 (43)"), ("Data response part, 6 marks", "1", "May/June 2025 (41, 43) 1(b)"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2025 · 9708/41 and 43 · Q1(b)", "6 marks", "A government uses fiscal policy to keep unemployment low. Analyse how this policy can affect the unemployment rate.",

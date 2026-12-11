@@ -80,7 +80,7 @@ mc_exam = [
 ]
 
 exam = exam_page("classifying economies by development and income",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Comparing developed and developing economies is a regular 12 mark question, and the classification of economies by income and development appears in data response questions on countries such as Bangladesh. Reworded questions are below, with a practice question and six Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Comparing developed and developing economies is a regular essay question (12 marks up to 2022), and the classification of economies by income and development appears in data response questions on countries such as Bangladesh. Reworded questions are below, with a practice question and six Paper 3 multiple choice questions.",
   [("Essay parts, 12 marks", "3", "May/June 2020 (42) Q6(a); May/June 2022 (42) Q6(a); May/June 2020 (41) Q7(a)"), ("Multiple choice (Paper 3)", "6 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2020 · 9708/42 · Q6(a) and May/June 2022 · 9708/42 · Q6(a)", "12 marks", "Compare the characteristics of developed and developing countries.",

@@ -24,12 +24,12 @@ body = '''
 <header class="top">
   <div class="eyebrow">A Level Economics · 9708 · Syllabus 9.1 · Paper 4 worked essays</div>
   <h1>Two Paper 4 Essays on 9.1, Marked in Depth</h1>
-  <p class="lead">A 13-mark question on monetary policy and the inflationary gap (May/June 2020) and a 20-mark question on the multiplier and fiscal policy (May/June 2026). Each comes with a plan, diagrams, a colour-coded model answer and a line-by-line account of where the marks come from.</p>
+  <p class="lead">A 13-mark question on monetary policy and the inflationary gap (May/June 2020, the earlier Paper 4 format) and a 20-mark question on the multiplier and fiscal policy (May/June 2026, the current format). Each comes with a plan, diagrams, a colour-coded model answer and a line-by-line account of where the marks come from.</p>
 </header>
 
 <nav class="tablist" role="tablist" aria-label="Sections">
   <button role="tab" data-p="start">The two questions</button>
-  <button role="tab" data-p="q1">Question 1 · 13 marks</button>
+  <button role="tab" data-p="q1">Question 1 · 13 marks (earlier format)</button>
   <button role="tab" data-p="q2">Question 2 · 20 marks</button>
   <button role="tab" data-p="prac">Practise</button>
   <button role="tab" data-p="tips">Tips &amp; keywords</button>
@@ -41,7 +41,7 @@ body = '''
 
   <h2>How the two questions are marked</h2>
   <div class="tw"><table class="t">
-    <tr><th></th><th>Question 1 · 13 marks</th><th>Question 2 · 20 marks</th></tr>
+    <tr><th></th><th>Question 1 · 13 marks (earlier format)</th><th>Question 2 · 20 marks (current format)</th></tr>
     <tr><td><b>Paper</b></td><td>9708/41, May/June 2020, Q6(b)</td><td>9708/41, May/June 2026, Q4</td></tr>
     <tr><td><b>Command</b></td><td>"How far would you agree that…"</td><td>"Evaluate this statement."</td></tr>
     <tr><td><b>Mark scheme format</b></td><td>Four levels: L1 1–4, L2 5–6, L3 7–8, L4 9–13. The 2020 papers were never sat because of the pandemic; the scheme was published to support teaching.</td><td>Two scales: <b>14 marks</b> for knowledge, application and analysis (Table A: L1 1–5, L2 6–10, L3 11–14) and <b>6 marks</b> for evaluation (Table B: E1 1–3, E2 4–6).</td></tr>
@@ -63,7 +63,7 @@ body = '''
 </section>
 
 <section id="q1" role="tabpanel" hidden>
-  <div class="qbox"><b>Question 1 · 13 marks · 9708/41 May/June 2020 Q6(b).</b> How far would you agree that the use of monetary policy is the most effective way to solve the problem of an inflationary gap?</div>
+  <div class="qbox"><b>Question 1 · 13 marks (earlier format) · 9708/41 May/June 2020 Q6(b).</b> How far would you agree that the use of monetary policy is the most effective way to solve the problem of an inflationary gap?</div>
 
   <h2>1 · Decode the question</h2>
   <div class="tw"><table class="t">

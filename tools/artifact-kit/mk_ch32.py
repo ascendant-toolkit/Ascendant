@@ -216,9 +216,9 @@ exam = '''
     <tr><td>Essay parts, 12 or 13 marks</td><td>3</td><td>May/June 2021 (42); May/June 2022 (41, 43); Oct/Nov 2020 (42)</td></tr>
     <tr><td>Multiple choice (Paper 3)</td><td>3 shown below</td><td>2020 to 2022</td></tr>
   </table></div>
-  <h2>A · 20 and 25 mark essays</h2>
+  <h2>A · 20 and 25 mark essays (25 marks: earlier format)</h2>
 ''' + KEYL + S.b((178, 181), (188, 192), (194, 197), (199, 202), (204, 204)) + '''
-  <h2>B · 12 and 13 mark questions</h2>
+  <h2>B · 12 and 13 mark questions (earlier format)</h2>
 ''' + S.b((213, 213), (240, 243), (245, 245)) + '''
 ''' + MCQTAIL.format("C · Multiple choice questions (Paper 3)")
 tips = mktips(S, (263, 264, 265), '', (274, 275)) + cmd(CW["explain"], CW["discuss"], CW["evaluate"]) + FC

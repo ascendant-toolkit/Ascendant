@@ -101,7 +101,7 @@ mc_exam = [
 ]
 
 exam = exam_page("external debt, the IMF and the World Bank",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). The IMF appears in a 25 mark discussion of conditions on loans and in data response on debt and growth. Reworded past questions are below, with one practice question and six Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). The IMF appeared in a 25 mark discussion (the format up to 2022) of conditions on loans and in data response on debt and growth. Reworded past questions are below, with one practice question and six Paper 3 multiple choice questions.",
   [("Essay, 25 marks", "1", "Oct/Nov 2021 (43) Q7"), ("Data response, 8 marks", "1", "Oct/Nov 2022 (43) Q1(d)"), ("Multiple choice (Paper 3)", "6 shown below", "2021 to 2025")],
   [
   eq("Based on Oct/Nov 2021 · 9708/43 · Q7", "25 marks", "The IMF lends money to developing countries but requires that these countries reduce restrictions on imports, focus on the export of primary goods and accept a devaluation of their currencies. Based on this, assess whether developing countries should continue to borrow from the IMF.",

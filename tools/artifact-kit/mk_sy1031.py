@@ -104,7 +104,7 @@ mc_exam = [
 ]
 
 exam = exam_page("the effectiveness of macroeconomic policies",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). These are some of the most important Paper 4 questions: 12, 13, 20 and 25 mark essays on fiscal, monetary, supply-side, exchange rate and trade policy. Reworded questions are below, with eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). These are some of the most important Paper 4 questions: essays on fiscal, monetary, supply-side, exchange rate and trade policy. They are 20 marks since 2023; papers up to 2022 used 12, 13 and 25 mark versions. Reworded questions are below, with eight Paper 3 multiple choice questions.",
   [("Essay, 25 marks", "1", "Oct/Nov 2020 (43) Q7"), ("Essay, 20 marks", "3", "May/June 2023 (42) Q4, Q5; Oct/Nov 2024 (43) Q5"), ("Essay part, 12 marks", "1", "Feb/March 2020 (42) Q7(a)"), ("Practice question", "1", "Exchange rate policy and the J curve"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on Feb/March 2020 · 9708/42 · Q7(a)", "12 marks", "With the help of a diagram, explain Laffer curve analysis and consider its link to supply-side policies.",

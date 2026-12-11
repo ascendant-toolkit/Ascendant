@@ -98,7 +98,7 @@ mc_exam = [
 ]
 
 exam = exam_page("economic structure, primary exports and export-led growth",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Reliance on primary products and export-led growth appear in 12 and 25 mark essays, and the changing structure of employment is tested in Paper 3. Reworded past questions are below, with six Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Reliance on primary products and export-led growth appear in essays (12 and 25 marks up to 2022, 20 marks since), and the changing structure of employment is tested in Paper 3. Reworded past questions are below, with six Paper 3 multiple choice questions.",
   [("Essays, 25 marks", "2", "Feb/March 2022 (42) Q5; May/June 2022 (41) Q5(a)"), ("Essay part, 12 marks", "1", "Oct/Nov 2022 (43) Q5(a)"), ("Multiple choice (Paper 3)", "6 shown below", "2020 to 2025")],
   [
   eq("Based on Feb/March 2022 · 9708/42 · Q5", "25 marks", "Many developing countries rely heavily on the production and export of primary products. This is the main cause of low growth in developing countries and therefore the main explanation for their low standard of living. Discuss the extent to which you agree.",

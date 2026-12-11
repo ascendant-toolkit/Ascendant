@@ -98,7 +98,7 @@ mc_exam = [
 ]
 
 exam = exam_page("international aid: forms, reasons, effects and importance",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). No full Paper 4 question was set on aid in these papers, although aid appears in 25 mark discussions of development and trade, and in Paper 3 multiple choice every year. Below are two practice questions in the Paper 4 style with model answers, and eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). No full Paper 4 question was set on aid in these papers, although aid appeared in 25 mark discussions (the format up to 2022) of development and trade, and in Paper 3 multiple choice every year. Below are two practice questions in the Paper 4 style with model answers, and eight Paper 3 multiple choice questions.",
   [("Paper 4 (no stand-alone question found)", "0", "Practice questions below"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Practice question · modelled on the 12 mark style (no past paper)", "12 marks", "Explain the main forms of aid and consider whether aid is likely to promote development in a low-income country.",

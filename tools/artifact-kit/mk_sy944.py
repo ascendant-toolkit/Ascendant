@@ -117,7 +117,7 @@ mc_exam = [
 ]
 
 exam = exam_page("commercial banks, credit creation and the money supply",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). The roles of banks and the effects of quantitative easing appear as 12, 13 and 25 mark Paper 4 questions. Reworded questions are below, with a practice question and seven Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). The roles of banks and the effects of quantitative easing appear in Paper 4 as 20 mark essays since 2023, and as 12, 13 and 25 mark questions before that. Reworded questions are below, with a practice question and seven Paper 3 multiple choice questions.",
   [("Essay, 25 marks", "1", "Oct/Nov 2020 (41) Q6"), ("Essay parts, 12 and 13 marks", "4", "May/June 2020 (42) Q7(b); May/June 2021 (42) Q7(a); May/June 2022 (41, 43) Q6(b); Oct/Nov 2022 (41) Q5(b)"), ("Practice question", "1", "Credit creation"), ("Multiple choice (Paper 3)", "7 shown below", "2020 to 2024")],
   [
   eq("Based on May/June 2022 · 9708/41 and 43 · Q6(b)", "13 marks", "Discuss the role and importance of the commercial banks in a developed economy.",

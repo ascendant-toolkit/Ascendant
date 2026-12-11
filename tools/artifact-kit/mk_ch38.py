@@ -475,7 +475,7 @@ exam = '''
   </table></div>
   <h2>A · 20 mark essays</h2>
 ''' + S.b((173, 184), (186, 189)) + '''
-  <h2>B · A 13 mark question</h2>
+  <h2>B · A 13 mark question (earlier format)</h2>
 ''' + S.b((208, 216)) + '''
   <h2>C · Data response parts</h2>
 ''' + S.b((219, 222)) + '''
@@ -725,7 +725,7 @@ exam = '''
     <tr><td>Multiple choice (Paper 3)</td><td>6 shown below</td><td>2022 to 2025</td></tr>
   </table></div>
 ''' + snip('gp_stems') + '''
-  <h2>A · 20 and 25 mark essays</h2>
+  <h2>A · 20 and 25 mark essays (25 marks: earlier format)</h2>
 ''' + S.b((191, 205)) + '''
   <h2>B · Practice question with a model answer</h2>
   <details class="eq"><summary>Practice (not a past paper question) <span class="mark">12 marks</span> Evaluate the view that government intervention in markets always makes society better off.</summary><div class="body">

@@ -99,7 +99,7 @@ mc_exam = [
 ]
 
 exam = exam_page("the quantity theory of money",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). The quantity theory is a favourite Paper 4 12 mark question and appears as the basis of longer essays on money and inflation. Reworded questions are below, with eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). The quantity theory was a favourite 12 mark Paper 4 question up to 2022 and is the basis of longer essays on money and inflation. Reworded questions are below, with eight Paper 3 multiple choice questions.",
   [("Essay part, 12 marks", "3", "May/June 2021 (41, 43) Q7(a); Oct/Nov 2021 (41) Q5(a); Oct/Nov 2021 (42) Q7(a)"), ("Essay, 20 marks", "1", "Oct/Nov 2024 (43) Q4"), ("Essay, 25 marks", "1", "Feb/March 2020 (42) Q6"), ("Multiple choice (Paper 3)", "7 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2021 · 9708/41 and 43 · Q7(a)", "12 marks", "Explain and critically evaluate the quantity theory of money.",

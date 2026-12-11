@@ -94,7 +94,7 @@ mc_exam = [
 ]
 
 exam = exam_page("policy conflicts and government failure in macroeconomic policy",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Conflicts between aims are tested in 13 and 25 mark Paper 4 essays; government failure in macro policy is usually part of the evaluation. Reworded questions are below, with a practice question on government failure and eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Conflicts between aims are tested in Paper 4 essays (13 and 25 marks up to 2022, 20 marks since); government failure in macro policy is usually part of the evaluation. Reworded questions are below, with a practice question on government failure and eight Paper 3 multiple choice questions.",
   [("Essay, 25 marks", "2", "May/June 2020 (42) Q5; Oct/Nov 2021 (43) Q7"), ("Essay part, 13 marks", "2", "Feb/March 2022 (42) Q7(b); May/June 2022 (42) Q7(b)"), ("Practice question", "1", "Government failure in macroeconomic policy"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2020 · 9708/42 · Q5", "25 marks", "A government cuts taxes at the same time as its central bank announces that it will raise interest rates. Discuss how these policies may cause conflicts for the government in trying to achieve its macroeconomic aims.",

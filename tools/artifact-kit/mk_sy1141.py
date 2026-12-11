@@ -106,7 +106,7 @@ mc_exam = [
 ]
 
 exam = exam_page("population, dependency, optimum population and urbanisation",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Population and dependency questions appear as 2 to 7 mark data response parts, as 12 and 13 mark essay parts and in 25 mark essays. Reworded past questions are below, with nine Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Population and dependency questions appear as 2 to 7 mark data response parts, as 12 and 13 mark essay parts and 25 mark essays in papers up to 2022. Reworded past questions are below, with nine Paper 3 multiple choice questions.",
   [("Data response parts, 2 to 7 marks", "3", "Feb/March 2025 (42) Q1(a), (c), (d)"), ("Essay parts, 12 and 13 marks", "2", "May/June 2020 (41) Q7(a) (see 11.3.1); Feb/March 2021 (42) Q5(b)"), ("Essay, 25 marks", "1", "Oct/Nov 2022 (43) Q6"), ("Multiple choice (Paper 3)", "9 shown below", "2020 to 2025")],
   [
   eq("Based on Feb/March 2025 · 9708/42 · Q1(a)", "2 marks", "Explain what is meant by an optimum population.",

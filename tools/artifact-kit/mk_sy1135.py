@@ -97,7 +97,7 @@ mc_exam = [
 ]
 
 exam = exam_page("composite indicators: the HDI, MEW, MPI and the Kuznets curve",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). The HDI appears in data response parts and in 25 mark essays on alternatives to GNI, and the Kuznets curve and the MPI appear in Paper 3 every year. Reworded past questions are below, with ten Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). The HDI appears in data response parts and in 25 mark essays (the format up to 2022) on alternatives to GNI, and the Kuznets curve and the MPI appear in Paper 3 every year. Reworded past questions are below, with ten Paper 3 multiple choice questions.",
   [("Data response parts", "3", "May/June 2020 (41) Q1(d); May/June 2025 (44) Q1(a) and (d)"), ("Essay parts, 13 marks", "1", "Oct/Nov 2020 (42) Q7(b)"), ("Essay, 25 marks", "1", "May/June 2021 (42) Q5"), ("Multiple choice (Paper 3)", "10 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2025 · 9708/44 · Q1(a)", "3 marks", "Identify what is included in the HDI.",

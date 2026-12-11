@@ -104,7 +104,7 @@ mc_exam = [
 ]
 
 exam = exam_page("GDP and the other monetary measures of living standards",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Whether GDP is a good measure of living standards is among the most frequent Paper 4 questions, in 12, 13, 20 and 25 mark forms, and PPP appears in data response. Reworded past questions are below, with eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Whether GDP is a good measure of living standards is among the most frequent Paper 4 questions, as 20 mark essays since 2023 and as 12, 13 and 25 mark questions up to 2022, and PPP appears in data response. Reworded past questions are below, with eight Paper 3 multiple choice questions.",
   [("Data response, 2 and 6 marks", "1", "May/June 2023 (42) Q1(a) and (c)"), ("Essay parts, 12 and 13 marks", "4", "Oct/Nov 2020 (42) Q7(a) and (b); May/June 2020 (42) Q6(b); May/June 2022 (42) Q6(b)"), ("Essays, 20 and 25 marks", "2", "May/June 2024 (41) Q5; Oct/Nov 2021 (42) Q5"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2023 · 9708/42 · Q1(a)", "2 marks", "Explain what is meant by purchasing power parity (PPP).",

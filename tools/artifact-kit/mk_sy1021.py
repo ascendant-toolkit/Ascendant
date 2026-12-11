@@ -96,7 +96,7 @@ mc_exam = [
 ]
 
 exam = exam_page("the links between macroeconomic problems",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). The internal and external value of money and the links between aims appear in Paper 4 essays, usually as 12 or 13 mark questions. Reworded questions are below, with two practice questions and eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). The internal and external value of money and the links between aims appear in Paper 4 essays. Papers up to 2022 set them as 12 or 13 mark parts; since 2023 they are 20 mark essays. Reworded questions are below, with two practice questions and eight Paper 3 multiple choice questions.",
   [("Essay part, 12 marks", "1", "Oct/Nov 2022 (42) Q6(a)"), ("Essay part, 13 marks", "2", "Feb/March 2021 (42) Q7(b); Oct/Nov 2022 (42) Q6(b)"), ("Practice questions", "2", "Growth and the current account; inflation and the balance of payments"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on Oct/Nov 2022 · 9708/42 · Q6(a)", "12 marks", "Explain how changes in the internal value of a country's currency can affect the external value of that currency.",

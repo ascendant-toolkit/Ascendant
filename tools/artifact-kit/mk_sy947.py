@@ -106,7 +106,7 @@ mc_exam = [
 ]
 
 exam = exam_page("liquidity preference, interest rates and the liquidity trap",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Liquidity preference and interest rate determination are standard 12 mark Paper 4 questions, often paired with a 13 mark policy question. Reworded questions are below, with eight Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Liquidity preference and interest rate determination were standard 12 mark Paper 4 questions up to 2022, often paired with a 13 mark policy question. Reworded questions are below, with eight Paper 3 multiple choice questions.",
   [("Essay parts, 12 marks", "4", "May/June 2020 (42) Q7(a); Oct/Nov 2021 (43) Q5(a); Oct/Nov 2022 (41) Q5(a); Oct/Nov 2022 (42) Q5(a)"), ("Essay parts, 13 marks", "2", "Oct/Nov 2021 (43) Q5(b); Oct/Nov 2022 (42) Q5(b)"), ("Multiple choice (Paper 3)", "8 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2020 · 9708/42 · Q7(a)", "12 marks", "Explain the Keynesian theory of the determination of the rate of interest.",

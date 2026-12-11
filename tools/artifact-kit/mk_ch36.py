@@ -113,7 +113,7 @@ real = RW + '''  <div class="rw"><h3>Supermarket buying power</h3><p>A large sup
 '''
 exam = '''
   <h2>Past paper questions on economies of scale and the limits to growth</h2>
-  <p>We searched the A Level Economics papers in the folder (2020 to 2025). Below are the 13 mark question on economies of scale, a practice question with a model answer, and Paper 3 multiple choice questions. Mark scheme points are summarised in our own words, not copied.</p>
+  <p>We searched the A Level Economics papers in the folder (2020 to 2025). Below is the 13 mark question (earlier format) on economies of scale, a practice question with a model answer, and Paper 3 multiple choice questions. Mark scheme points are summarised in our own words, not copied.</p>
   <div class="tw"><table class="t">
     <tr><th>Type</th><th>Examples found</th><th>Where</th></tr>
     <tr><td>Essay part, 13 marks</td><td>1</td><td>May/June 2022 (42)</td></tr>

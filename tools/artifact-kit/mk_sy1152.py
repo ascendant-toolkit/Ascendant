@@ -92,7 +92,7 @@ mc_exam = [
 ]
 
 exam = exam_page("trade, investment, multinational companies and FDI",
-  "We searched the A Level Economics papers in the folder (2020 to 2025). Multinational companies and FDI are among the most common 20 and 25 mark questions, and FDI also appears as a 13 mark part. Reworded past questions are below, with nine Paper 3 multiple choice questions.",
+  "We searched the A Level Economics papers in the folder (2020 to 2025). Multinational companies and FDI are among the most common essay topics (25 marks up to 2022, 20 marks since), and FDI also appeared as a 13 mark part in earlier papers. Reworded past questions are below, with nine Paper 3 multiple choice questions.",
   [("Essay parts, 13 marks", "1", "May/June 2020 (41) Q7(b)"), ("Essays, 20 and 25 marks", "4", "Oct/Nov 2020 (42) Q6; Oct/Nov 2022 (42) Q7; Oct/Nov 2023 (42) Q4; Oct/Nov 2021 (41) Q6"), ("Multiple choice (Paper 3)", "9 shown below", "2020 to 2025")],
   [
   eq("Based on May/June 2020 · 9708/41 · Q7(b)", "13 marks", "Assess the view that foreign direct investment remains the key to economic growth in developing countries.",
