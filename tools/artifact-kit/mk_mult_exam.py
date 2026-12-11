@@ -180,7 +180,7 @@ def eq(src, marks, q, wants, plan, answer, scores, past=True):
             f'<div class="tip"><b class="h">How this scores</b>{scores}</div>\n</div></details>\n')
 
 
-def build():
+def build(letter="B"):
     d_def = figure(cross_deflationary(), "Diagram A: the Keynesian 45° diagram with a deflationary gap. The vertical distance at Yfe is the gap; the rise in income is the gap multiplied by the multiplier.")
     d_adas = figure(adas(), "Diagram B: the same gap on an AD and AS diagram. The mark scheme also credits this diagram.")
     d_inf = figure(cross_inflationary(), "Diagram C: the Keynesian 45° diagram with an inflationary gap. A fall in injections equal to the vertical gap moves equilibrium back to Yfe.")
@@ -258,12 +258,37 @@ def build():
         + p(mk("e", "E", "Overall, the size of the multiplier is important because it decides how big the injection must be and how much leaks abroad, but it is one of several conditions: it matters most when there is spare capacity and when spending goes to domestic producers, and less when the economy is near full employment.")),
         "<b>Our own practice question.</b> Estimated Level 3 and E2: the formula and determinants, a correct comparison of two AE slopes in Diagram D, and conditions on spare capacity and import content.", past=False)
 
-    return ('\n' + MARK + '\n  <h2>B · Paper 4 essays on the multiplier (20 marks)</h2>\n'
+    return ('\n' + MARK + '\n  <h2>{letter} · Paper 4 essays on the multiplier and the gaps (20 marks)</h2>\n'
             '  <p>Paper 4 essays are 20 marks: 14 for knowledge, application and analysis (Table A) and 6 for evaluation (Table B). The first three questions are real, reworded from June 2025 and June 2026, and the last two are our own practice questions in the same style. Every answer includes the diagram the mark scheme looks for: the Keynesian 45° diagram for inflationary and deflationary gaps, an AD and AS diagram where it is credited, and the injections and withdrawals graph where it is required.</p>\n'
-            + q1 + q2 + q3 + q4 + q5)
+            + q1 + q2 + q3 + q4 + q5).replace("{letter}", letter)
+
+
+GAPS = [ROOT / "artifacts_src/equilibrium-full-employment-gaps/index.html", ROOT / "tools/artifact-kit/sy913.body.html"]
+
+
+def gaps():
+    block = build("A")
+    for f in GAPS:
+        t = f.read_text(encoding="utf-8")
+        if MARK in t:
+            print("already present:", f.name)
+            continue
+        a, b = "  <h2>A · Written questions (reworded)</h2>", "  <h2>B · Multiple choice questions</h2>"
+        assert t.count(a) == 1 and t.count(b) == 1, f
+        t = t.replace(a, block + "  <h2>B · Earlier-format questions (May/June 2020, reworded)</h2>")
+        t = t.replace(b, "  <h2>C · Multiple choice questions</h2>")
+        t = t.replace("tested as a short written explanation on Paper 4 (with a diagram)", "tested in Paper 4 essays (20 marks, with a diagram)")
+        t = t.replace("One Paper 4 essay and one multiple choice question are below, with practice questions of our own.",
+                      "Five Paper 4 essays in the current 20 mark format come first, then the May/June 2020 questions (earlier format), multiple choice questions and practice questions of our own.")
+        row = "    <tr><td>Essay parts, 12 and 13 marks</td>"
+        assert row in t
+        t = t.replace(row, "    <tr><td>Essay, 20 marks (Paper 4)</td><td>3 questions, plus 2 practice</td><td>May/June 2025 (42); May/June 2026 (41, 43, 44)</td></tr>\n" + row)
+        f.write_text(t, encoding="utf-8")
+        print("updated", f.name)
 
 
 def main():
+    gaps()
     block = build()
     for f in FILES:
         t = f.read_text(encoding="utf-8")
