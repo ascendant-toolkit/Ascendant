@@ -1995,3 +1995,17 @@ begin
 end $$;
 revoke execute on function public.admin_signup_sources(int) from public, anon;
 grant execute on function public.admin_signup_sources(int) to authenticated;
+
+
+-- ========== v18: the admin's own teaching order per group ==========
+-- Same idea as a school teacher's "Teaching order" (v20 teach_order), for the admin dashboard's fixed groups
+-- (ig1-cs, ig2-cs, ig2-econ, a-cs, a-econ). One row per group; units not listed follow in syllabus order.
+create table if not exists public.admin_teach_order (
+  group_id    text primary key check (group_id in ('ig1-cs', 'ig2-cs', 'ig2-econ', 'a-cs', 'a-econ')),
+  teach_order text[],
+  updated_at  timestamptz not null default now()
+);
+alter table public.admin_teach_order enable row level security;
+drop policy if exists admin_teach_order_all on public.admin_teach_order;
+create policy admin_teach_order_all on public.admin_teach_order for all using (is_admin()) with check (is_admin());
+grant select, insert, update, delete on public.admin_teach_order to authenticated;

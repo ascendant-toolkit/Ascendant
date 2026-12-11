@@ -47,8 +47,8 @@
         st.tests = t.data || [];
         st.stale = new Set(stale.data || []);
       } else if (admin) {
-        const [p, prog, att, tests, schools] = await Promise.all([sb.from("profiles").select("*").order("name"), sb.rpc("admin_progress"), sb.rpc("admin_attempts"),
-          sb.rpc("admin_test_attempts"), sb.from("schools").select("*")]);
+        const [p, prog, att, tests, schools, ords] = await Promise.all([sb.from("profiles").select("*").order("name"), sb.rpc("admin_progress"), sb.rpc("admin_attempts"),
+          sb.rpc("admin_test_attempts"), sb.from("schools").select("*"), sb.from("admin_teach_order").select("*")]);
         if (p.error) throw p.error;
         const lic = new Map((schools.data || []).map((x) => [x.id, x]));
         st.students = p.data.map((x) => {
@@ -60,7 +60,8 @@
         (prog.data || []).forEach((r) => { if (!st.progress.has(r.email)) st.progress.set(r.email, new Map()); st.progress.get(r.email).set(r.slug, r.done_at); });
         st.assess = (att.data || []).filter((a) => !a.reset_at);
         st.tests = [...(tests.data || [])].reverse().map((r) => ({ ...r, course: r.test.split("/")[0] }));
-        st.classes = S.adminGroups.map((g) => ({ ...g, members: st.students.filter((x) => (x.classes || []).includes(g.id)).map((x) => x.email) })).filter((g) => g.members.length);
+        const adminOrd = new Map((ords.data || []).map((r) => [r.group_id, r.teach_order]));
+        st.classes = S.adminGroups.map((g) => ({ ...g, order: adminOrd.get(g.id) || null, members: st.students.filter((x) => (x.classes || []).includes(g.id)).map((x) => x.email) })).filter((g) => g.members.length);
       }
     }
 
@@ -304,7 +305,7 @@
     let ordOpen = false, ordDraft = null, ordDraftFor = null;   // a draft stays unsaved until the teacher confirms it
     const draftOf = (c) => (ordDraftFor === c.id && ordDraft ? ordDraft : null);
     function orderCard(c) {
-      if (!school || !c.subject || !catalog.courses[c.subject]) return "";
+      if (!(school || admin) || !c.subject || !catalog.courses[c.subject]) return "";
       const draft = draftOf(c), ord = draft || c.order || [], units = orderedUnits(c, ord);
       const changed = !!draft && JSON.stringify(draft) !== JSON.stringify(c.order || []);
       return `<details class="card block tsub" id="teach-order" ${ordOpen ? "open" : ""}><summary><b>Teaching order</b> <span class="hint">${changed ? "changes not confirmed" : ord.length ? "your order" : "syllabus order"}</span></summary>
@@ -329,8 +330,10 @@
       $("#ord-cancel", box)?.addEventListener("click", () => { ordDraft = null; ordOpen = true; viewClass(c.id); });
       $("#ord-ok", box)?.addEventListener("click", async () => {
         const m = $("#ord-msg"), ids = draftOf(c) || [];
-        const { error } = await sb.rpc("teacher_set_order", { _id: c.id, _order: ids });
-        if (error) return msg(m, /teacher_set_order|schema cache/.test(error.message) ? "The database needs its latest update before the order can be saved." : error.message, false);
+        const { error } = admin
+          ? await sb.from("admin_teach_order").upsert({ group_id: c.id, teach_order: ids.length ? ids : null })
+          : await sb.rpc("teacher_set_order", { _id: c.id, _order: ids });
+        if (error) return msg(m, /teacher_set_order|admin_teach_order|schema cache/.test(error.message) ? "The database needs its latest update before the order can be saved." : error.message, false);
         c.order = ids; ordDraft = null; ordOpen = true; viewClass(c.id);
       });
     }
