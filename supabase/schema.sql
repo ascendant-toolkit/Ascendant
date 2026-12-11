@@ -1937,3 +1937,61 @@ begin
 end $$;
 revoke execute on function public.teacher_set_order(bigint, text[]) from public, anon;
 grant execute on function public.teacher_set_order(bigint, text[]) to authenticated;
+
+
+-- ========== v17: where free sign-ups came from ==========
+-- The site remembers the campaign tag (utm_source, utm_medium, utm_campaign) and the referring site from a visitor's
+-- first visit, and free_signup saves them on the profile. Admins read a summary with admin_signup_sources.
+alter table public.profiles add column if not exists utm_source    text check (length(utm_source) <= 60);
+alter table public.profiles add column if not exists utm_medium    text check (length(utm_medium) <= 60);
+alter table public.profiles add column if not exists utm_campaign  text check (length(utm_campaign) <= 60);
+alter table public.profiles add column if not exists first_referrer text check (length(first_referrer) <= 120);
+alter table public.profiles add column if not exists first_landing  text check (length(first_landing) <= 160);
+
+drop function if exists public.free_signup(text, text, text);
+create or replace function public.free_signup(_name text, _email text, _password text, _attr jsonb default null) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare
+  e text := lower(trim(coalesce(_email, ''))); p profiles;
+  s text := nullif(left(lower(trim(coalesce(_attr ->> 's', ''))), 60), '');
+  m text := nullif(left(lower(trim(coalesce(_attr ->> 'm', ''))), 60), '');
+  c text := nullif(left(lower(trim(coalesce(_attr ->> 'c', ''))), 60), '');
+  r text := nullif(left(lower(trim(coalesce(_attr ->> 'r', ''))), 120), '');
+  l text := nullif(left(trim(coalesce(_attr ->> 'l', '')), 160), '');
+begin
+  if length(trim(coalesce(_name, ''))) = 0 then raise exception 'Enter your name'; end if;
+  if e !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Enter a valid email address'; end if;
+  if length(coalesce(_password, '')) < 8 then raise exception 'Choose a password of at least 8 characters'; end if;
+  if exists (select 1 from admins where email = e) or exists (select 1 from teachers where email = e) or exists (select 1 from school_teachers where email = e) then
+    raise exception 'This email already has an account. Sign in, or use Forgot your password.';
+  end if;
+  select * into p from profiles where email = e or email2 = e;
+  if found then
+    if not p.self_signup or p.email <> e or exists (select 1 from auth.users where email = e and email_confirmed_at is not null) then
+      raise exception 'This email already has an account. Sign in, or use Forgot your password.';
+    end if;
+    delete from auth.users where email = e;   -- unconfirmed: start again with the new details
+    update profiles set name = left(trim(_name), 80), password = _password,
+           utm_source = s, utm_medium = m, utm_campaign = c, first_referrer = r, first_landing = l where email = e;
+    return;
+  end if;
+  insert into profiles (email, name, password, self_signup, utm_source, utm_medium, utm_campaign, first_referrer, first_landing)
+  values (e, left(trim(_name), 80), _password, true, s, m, c, r, l);
+end $$;
+
+-- Free sign-ups by source over the last _days days. Source is the campaign tag, else the referring site, else "direct".
+create or replace function public.admin_signup_sources(_days int default 90)
+returns table (source text, medium text, campaign text, signups bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'Admins only'; end if;
+  return query
+    select coalesce(p.utm_source, case when p.first_referrer is not null then 'site: ' || p.first_referrer end, 'direct'),
+           coalesce(p.utm_medium, ''), coalesce(p.utm_campaign, ''), count(*)
+      from profiles p
+     where p.self_signup and p.created_at >= now() - make_interval(days => greatest(1, least(coalesce(_days, 90), 3650)))
+     group by 1, 2, 3
+     order by 4 desc, 1;
+end $$;
+revoke execute on function public.admin_signup_sources(int) from public, anon;
+grant execute on function public.admin_signup_sources(int) to authenticated;

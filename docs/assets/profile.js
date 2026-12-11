@@ -109,7 +109,11 @@
       if (f.website.value) return;   // filled only by bots
       const email = f.email.value.trim().toLowerCase(), password = f.password.value;
       btn.disabled = true; msg(m, "Creating your account…", true);
-      const { error: e1 } = await sb.rpc("free_signup", { _name: f.name.value, _email: email, _password: password });
+      let attr = null; try { attr = JSON.parse(localStorage.getItem("site.attr") || "null"); } catch (e) {}
+      const args = { _name: f.name.value, _email: email, _password: password };
+      let { error: e1 } = await sb.rpc("free_signup", attr ? { ...args, _attr: { s: attr.s, m: attr.m, c: attr.c, r: attr.r, l: attr.l } } : args);
+      // If the v17 SQL has not been applied yet, the extra argument is unknown: sign up without it.
+      if (e1 && /_attr|schema cache|could not find the function/i.test(e1.message)) ({ error: e1 } = await sb.rpc("free_signup", args));
       if (e1) { btn.disabled = false; return msg(m, e1.message, false); }
       const { data, error: e2 } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL(S.base + "profile/", location.href).href } });
       if (e2) {

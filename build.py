@@ -727,10 +727,16 @@ def build_marketing():
     write("marketing/rhythm.html", page)
     body = (head("Marketing", "The weekly rhythm: the Big Idea, the daily posts and the daily engagement.", "Admin")
             + '<section class="sec" id="mk-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
+            '<section class="sec" id="mk-src" hidden><h2>Free sign-ups by source (last 90 days)</h2><div id="mk-src-body" class="hint">Loading&hellip;</div></section>'
             '<iframe id="mk-frame" title="Weekly marketing rhythm" style="display:none;width:100%;border:0" data-src="rhythm.html"></iframe>')
     script = ("<script>(function(){var f=document.getElementById('mk-frame'),g=document.getElementById('mk-gate');"
               "function go(){Site.whoami().then(function(){if(Site.me&&Site.me.is_admin){f.src=f.dataset.src;f.style.display='block';g.hidden=true;"
-              "f.onload=function(){try{f.style.height=f.contentDocument.documentElement.scrollHeight+'px'}catch(e){}}}})}"
+              "f.onload=function(){try{f.style.height=f.contentDocument.documentElement.scrollHeight+'px'}catch(e){}};src()}})}"
+              "function src(){var box=document.getElementById('mk-src'),b=document.getElementById('mk-src-body');box.hidden=false;"
+              "Site.sb.rpc('admin_signup_sources',{_days:90}).then(function(r){if(r.error){b.textContent='Not available yet: run the v17 SQL in Supabase.';return}"
+              "var d=r.data||[];if(!d.length){b.textContent='No free sign-ups in this period yet.';return}"
+              "var e=function(x){return String(x||'').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};"
+              "b.innerHTML='<table><tr><th>Source</th><th>Medium</th><th>Campaign</th><th>Sign-ups</th></tr>'+d.map(function(x){return '<tr><td>'+e(x.source)+'</td><td>'+e(x.medium)+'</td><td>'+e(x.campaign)+'</td><td>'+x.signups+'</td></tr>'}).join('')+'</table>'})}"
               "if(window.Site&&Site.whoami)go();else window.addEventListener('load',go)})()</script>")
     write("marketing/index.html", layout("Marketing", body, "marketing/", "marketing", [("Home", ""), ("Marketing", None)], extra=script))
 
@@ -777,7 +783,7 @@ LEGAL = {
         ("What we collect", "Your name, email address, the subjects you study, your progress and assessment attempts, any message you send through the contact form, and your email and role (student, parent or teacher) if you join the launch-news list. If you buy a plan, Paddle collects your payment details and billing address; we receive your email, the plan and the payment status, but never your card number."),
         ("Why we use it", "To run your account, unlock the lessons you have paid for, show your progress, reply to your messages and send account emails such as password resets. If you join the launch-news list, we use your email only to tell you about paid plans, launch offers and new content, and you can ask to be removed at any time. We do not sell your data and we do not use it for advertising."),
         ("Who handles it", "Supabase hosts our database and logins. Paddle processes payments as merchant of record. Resend delivers our account emails. GitHub hosts the website. Each handles data only to provide its service."),
-        ("Cookies and storage", "We use your browser's local storage to keep you signed in and remember your progress. We do not use advertising or cross-site tracking cookies." + (" To see which pages are used, we use Cloudflare Web Analytics, which does not use cookies or local storage and does not build profiles of individual visitors." if CF_BEACON_TOKEN else "")),
+        ("Cookies and storage", "We use your browser's local storage to keep you signed in and remember your progress. We do not use advertising or cross-site tracking cookies. If you arrive from a link with a campaign tag, such as utm_source, we keep that tag and the name of the site you came from in local storage on your device for up to 90 days. If you then create a free account, we save them with it, so we can see which of our posts brought people to the site. Nothing is shared with anyone else." + (" To see which pages are used, we use Cloudflare Web Analytics, which does not use cookies or local storage and does not build profiles of individual visitors." if CF_BEACON_TOKEN else "")),
         ("How long we keep it", "While your account exists. Payment records are kept as long as tax and accounting rules require. Ask us to delete your account and we will remove your data, except records we are legally required to keep."),
         ("Your rights", "You can ask to see, correct or delete the personal data we hold about you, or to object to how we use it. Use the <a href=\"../contact/\">contact form</a> and choose the topic that fits, or email <a href=\"mailto:support@ascendant.academy\">support@ascendant.academy</a>. Students in a school may also be able to ask their teacher to correct details."),
         ("Children", "Many of our students are under 18. Younger students should use the site with a parent or guardian's agreement, and any purchase should be made by an adult."),

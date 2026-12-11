@@ -75,3 +75,19 @@ document.addEventListener("keydown", (e) => {
   if (box) box.focus(); else location.href = find.href;
 });
 })();
+
+// First-touch attribution: remember the campaign tag (utm_*) and referring site from a visitor's first visit, in local
+// storage only, so a free sign-up can record which post brought them. No cookies, nothing is sent until they sign up.
+(function () {
+  try {
+    const clean = (v, n) => String(v || "").toLowerCase().replace(/[^a-z0-9._ -]/g, "").trim().slice(0, n);
+    const q = new URLSearchParams(location.search);
+    const now = { s: clean(q.get("utm_source"), 60), m: clean(q.get("utm_medium"), 60), c: clean(q.get("utm_campaign"), 60) };
+    let r = "";
+    try { const h = new URL(document.referrer).hostname.replace(/^www\./, ""); if (h && h !== location.hostname.replace(/^www\./, "")) r = h.slice(0, 120); } catch (e) {}
+    const old = JSON.parse(localStorage.getItem("site.attr") || "null");
+    const fresh = !old || Date.now() - old.t > 90 * 864e5;
+    const upgrade = old && !old.s && now.s;   // a later tagged link beats an earlier untagged visit
+    if (fresh || upgrade) localStorage.setItem("site.attr", JSON.stringify({ ...now, r: now.s ? "" : r, l: location.pathname.slice(0, 160), t: Date.now() }));
+  } catch (e) {}
+})();
