@@ -31,6 +31,7 @@ import alevel_cs_extra  # noqa: E402
 import reword  # noqa: E402
 import split_full  # noqa: E402
 import about_page  # noqa: E402
+import social_links  # noqa: E402
 import home_cards  # noqa: E402
 
 from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, TEACHER_SINGLE_ON, LANDING_PAGE, LIVE_SUBJECTS, SOON_SUBJECTS, SITE_TAGLINE, SITE_TITLE
@@ -185,7 +186,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 {crumb_html}
 {body}
 </main>
-<footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
+<footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="foot-social">{social_links.html()}</p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
 {auth_scripts(root, gate)}{extra}{CF_BEACON}
 </body></html>
 """
@@ -734,7 +735,8 @@ def build_contact():
             f'<label>Topic<select name="topic">{opt(topics)}</select></label>'
             '<label>Message<textarea name="message" rows="6" maxlength="4000" required></textarea></label>'
             '<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">'
-            '<button class="btn" type="submit">Send message</button><p class="msg" id="contactmsg" hidden></p></form></div></section>')
+            '<button class="btn" type="submit">Send message</button><p class="msg" id="contactmsg" hidden></p></form></div></section>'
+            + '<section class="sec"><h2>Follow us</h2><p class="hint">Short lessons, worked examples and revision tips.</p>' + social_links.html(True) + '</section>')
     write("contact/index.html", layout("Contact", body, "contact/", "contact", [("Home", ""), ("Contact", None)],
                                        extra='<script src="../assets/contact.js"></script>'))
 

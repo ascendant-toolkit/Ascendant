@@ -1,5 +1,6 @@
 """Body of the About us page (/about/). Short, visual panels behind tabs; assets/about.js does the switching.
 No personal names or photos: the repo and the page are public."""
+import social_links
 
 # 24x24 line icons, drawn with the current text colour.
 ICONS = {
@@ -71,7 +72,8 @@ def body(chapter_tabs, faq, contact_school):
         '<h2>Our story</h2><div class="ab-story">'
         '<p>Ascendant began when our founder took two years out of the classroom to try tutoring online. It quickly became clear that there was a serious lack of '
         'visual, engaging resources for teaching Cambridge International courses, so they set about building a full suite of materials to help tutors and teachers facing the same problem.</p>'
-        '<p>Now back in full-time teaching, our founder has passed the project to a team of educators, who are ready to expand the site into other subjects.</p></div>')
+        '<p>Now back in full-time teaching, our founder has passed the project to a team of educators, who are ready to expand the site into other subjects.</p></div>'
+        + '<h2>Follow us</h2><p class="hint">Short lessons, worked examples and revision tips.</p>' + social_links.html(True))
 
     audience = (
         '<h2>Who it is for</h2>'
