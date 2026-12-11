@@ -257,7 +257,11 @@ table.stk td,table.stk th{min-width:34px;text-align:center;padding:2px 8px}
     <tr><td class="mono">LSL #n</td><td>Logical shift left n places; zeros enter on the right; bits shifted off the left are lost</td><td class="mono">0001 1110 LSL #2 = 0111 1000</td></tr>
     <tr><td class="mono">LSR #n</td><td>Logical shift right n places; zeros enter on the left</td><td class="mono">0001 0111 LSR #3 = 0000 0010</td></tr>
   </table></div>
-  <p>A shift left by n multiplies an unsigned value by 2<sup>n</sup> (if no bits are lost); a shift right by n divides by 2<sup>n</sup> and discards the remainder. LSL #4 on 0110 1101 gives 1101 0000: the leading 0110 is lost. The 2026 instruction set also lists <b>arithmetic</b> shifts (ASL, ASR: the sign bit is preserved on a right shift) and <b>cyclic</b> shifts (CSL, CSR: bits pushed off one end re-enter at the other); logical shifts are the ones asked for in the calculations in 2021 to 2025.</p>
+  <p>A shift left by n multiplies an unsigned value by 2<sup>n</sup> (if no bits are lost); a shift right by n divides by 2<sup>n</sup> and discards the remainder. LSL #4 on 0110 1101 gives 1101 0000: the leading 0110 is lost. The syllabus also names <b>arithmetic</b> and <b>cyclic</b> shifts, so you need to know what they do. The instruction set printed in the exam lists LSL and LSR, and the past-paper calculations (2021 to 2026) use logical shifts.</p>
+  <div class="grid2">
+    <div class="card"><h3>Arithmetic shift</h3><p>Used on signed (two's complement) numbers. The <b>sign bit is kept</b>. In a right shift, copies of the sign bit enter on the left, so the value is still divided by 2<sup>n</sup>.</p><p class="mono">1110 0000 (&minus;32) arithmetic right 1 = 1111 0000 (&minus;16)</p></div>
+    <div class="card"><h3>Cyclic shift (rotate)</h3><p>No bits are lost. A bit pushed off one end <b>re-enters at the other end</b>.</p><p class="mono">1011 0010 cyclic left 1 = 0110 0101</p><p class="mono">1011 0010 cyclic right 1 = 0101 1001</p></div>
+  </div>
 
   <h2>2 · Bit masks</h2>
   <div class="tw"><table class="t">
@@ -279,6 +283,17 @@ table.stk td,table.stk th{min-width:34px;text-align:center;padding:2px 8px}
     <li>Using AND to set bits or OR to clear them. Remember: AND clears, OR sets, XOR flips.</li>
     <li>Saying "bit manipulation tests odd numbers" without naming the instruction, or without the comparison with 1.</li>
   </ul>
+
+  <h2>4 · Bit manipulation to monitor and control a device</h2>
+  <p>A device can be controlled through a <b>control register</b> in which each bit is a flag: 1 means on, 0 means off. Bit masks change one flag without touching the others. Suppose bit 0 is the motor, bit 1 the heater, bit 2 the alarm and bit 3 a door sensor (1 = open).</p>
+  <div class="tw"><table class="t">
+    <tr><th>Task</th><th>Instruction</th><th>Why</th></tr>
+    <tr><td>Switch the heater on</td><td class="mono">OR #2</td><td>OR with a 1 sets that bit and leaves the rest alone</td></tr>
+    <tr><td>Switch the alarm off</td><td class="mono">AND B11111011</td><td>AND with a 0 clears that bit; the 1s keep the other bits</td></tr>
+    <tr><td>Toggle the motor</td><td class="mono">XOR #1</td><td>XOR with a 1 flips that bit</td></tr>
+    <tr><td>Monitor the door</td><td class="mono">AND #8, then CMP #0</td><td>The result is 0 only if the door bit is 0 (closed), so a jump can act on it</td></tr>
+  </table></div>
+  <p class="note">Monitoring reads the flags to see what the device is doing. Controlling writes the flags to change it. Both use masks.</p>
 </section>
 
 <section id="watch" role="tabpanel" hidden>
@@ -406,7 +421,12 @@ table.stk td,table.stk th{min-width:34px;text-align:center;padding:2px 8px}
   </div></details>
   <h2>2. Review questions</h2>
   <p>Written for practice and revision, not taken from past papers. Use them to check your understanding before attempting the real questions above.</p>
-  <details class="eq"><summary><span class="cmd">State</span> <span class="mark">2 marks</span> State the instruction that flips every bit of the ACC.</summary><div class="body">
+    <details class="eq"><summary><span class="cmd">Describe</span> <span class="mark">3 marks</span> Describe how bit manipulation could be used to switch off the alarm (bit 2) of a device without changing any other bits of its control register.</summary><div class="body">
+    <div class="tip"><b class="h">Reminder</b>Use AND with a mask of 1s and a single 0.</div>
+    <div class="ans"><p><span class="mk k" data-t="1">Use an AND instruction (with the register value in the ACC)</span> <span class="mk k" data-t="2">with a mask in which bit 2 is 0 and all other bits are 1, for example B11111011</span> <span class="mk k" data-t="3">so bit 2 is cleared and the other bits keep their values</span></p></div>
+    <div class="warn"><b class="h">Common mistake</b>Using OR or a mask with all other bits 0. That would clear the other bits too.</div>
+  </div></details>
+<details class="eq"><summary><span class="cmd">State</span> <span class="mark">2 marks</span> State the instruction that flips every bit of the ACC.</summary><div class="body">
     <div class="tip"><b class="h">Reminder</b>XOR with all ones.</div>
     <div class="ans"><p><span class="mk k" data-t="1">XOR</span> <span class="mk k" data-t="2">#255 (or B11111111 or &FF)</span></p></div>
   </div></details>
@@ -833,6 +853,10 @@ Lib.calc($("#c1"), { qs: [
   {"q": "What is &F1 in denary?", "a": 241, "unit": "", "tol": 0.01, "hint": "15 × 16 + 1.", "sol": "<b>241</b>."},
 ] });
 Lib.quiz($("#qz1"), { qs: [
+  { q: "A control register holds 0000 0100. Which instruction switches on bit 1 and leaves the other bits unchanged?", opts: ["AND #2", "OR #2", "XOR #4", "LSL #2"], a: 1, why: "OR with a mask that has a 1 in the bit sets that bit and leaves the others as they were." },
+  { q: "Which kind of shift keeps the sign bit of a two's complement number?", opts: ["Logical", "Arithmetic", "Cyclic", "None of them"], a: 1, why: "An arithmetic right shift copies the sign bit in, so negative numbers stay negative." },
+  { q: "What is 1011 0010 after a cyclic left shift of 1 place?", opts: ["0110 0100", "0110 0101", "1101 1001", "0101 1001"], a: 1, why: "The leading 1 is not lost: it re-enters on the right, giving 0110 0101." },
+  { q: "A door sensor is bit 3 (value 8). Which instruction isolates that bit so it can be tested?", opts: ["OR #8", "AND #8", "XOR #8", "LSR #8"], a: 1, why: "AND with 8 clears every bit except bit 3, so the result is 0 or 8." },
   { q: "Which instruction clears bits?", opts: ["AND", "OR", "XOR", "LSL"], a: 0, why: "AND with 0." },
   { q: "Which sets bits?", opts: ["OR", "AND", "LSR", "CMP"], a: 0, why: "OR with 1." },
   { q: "LSL #1 on an unsigned number:", opts: ["Doubles it", "Halves it", "Adds 1", "Clears it"], a: 0, why: "×2." },
@@ -841,6 +865,9 @@ Lib.quiz($("#qz1"), { qs: [
   { q: "The operand &12 is:", opts: ["Hexadecimal", "Binary", "Denary", "An address"], a: 0, why: "& = hex." },
 ] });
 Lib.cards($("#fc1"), { cards: [
+  ["Arithmetic shift", "A shift that keeps the sign bit of a two's complement number."],
+  ["Cyclic shift", "A shift where the bit pushed off one end re-enters at the other end."],
+  ["Control register", "A register in which each bit is a flag that monitors or controls part of a device."],
   ["LSL / LSR", "Logical shifts; zeros enter."],
   ["AND", "Clear or test bits."],
   ["OR", "Set bits."],
