@@ -1358,6 +1358,73 @@ def inject_pill(text, back_href, back_label, home_href, slug, courses, active, r
     return text + pill
 
 
+
+# A Level Economics Paper 4 essays were 12 or 13 mark parts and 25 mark essays until 2022 and have been 20 marks since 2023.
+# Questions from the old format are tucked into one collapsed "Earlier Paper 4 format" group after the current ones, each
+# with a badge, and the "examples found" tables say which rows are the earlier format. Done at build time, on every page
+# that cites 9708/4x questions, so the lesson sources stay as they are.
+_OLD_EQ = re.compile(r'(?:Oct/Nov|May/June|Feb/March) (?:2019|2020|2021|2022) \u00b7 9708/4\d[^<]*<span class="mark">(?:12|13|25) marks</span>')
+_OLD_NOTE = ("These questions come from papers before 2023, when Paper 4 essays were set as 12 or 13 mark parts or 25 mark essays. "
+             "Since 2023 an essay is 20 marks (14 for knowledge and analysis, 6 for evaluation). The content and mark scheme points still help, "
+             "but the answer is structured differently, so use the 20 mark questions above as your model for length and layout.")
+
+
+def _eq_blocks(text):
+    """Yield (start, end) of each <details class="eq"> block, matching nested <details>."""
+    pos = 0
+    while True:
+        a = text.find('<details class="eq">', pos)
+        if a < 0:
+            return
+        depth, i = 0, a
+        for m in re.finditer(r"<details\b|</details>", text[a:]):
+            depth += 1 if m.group(0).startswith("<details") else -1
+            if depth == 0:
+                i = a + m.end()
+                break
+        yield a, i
+        pos = i
+
+
+def label_old_format(text):
+    if "9708/4" not in text or 'details class="eq"' not in text:
+        return text
+    blocks = list(_eq_blocks(text))
+    runs, cur = [], []
+    for b in blocks:
+        if cur and text[cur[-1][1]:b[0]].strip() == "":
+            cur.append(b)
+        else:
+            if cur:
+                runs.append(cur)
+            cur = [b]
+    if cur:
+        runs.append(cur)
+    out, last = [], 0
+    for run in runs:
+        parts = [(text[a:b], bool(_OLD_EQ.search(text[a:b].split("</summary>", 1)[0]))) for a, b in run]
+        old = [p for p, o in parts if o]
+        if not old:
+            continue
+        new = [p for p, o in parts if not o]
+        badge = ' <span class="mark" style="opacity:.7">earlier format</span>'
+        old = [p.replace("</span>", "</span>" + badge, 1) for p in old]
+        group = ('<details class="eq"><summary>Earlier Paper 4 format <span class="mark">%d question%s</span> '
+                 '<span style="font-weight:400;opacity:.8">12, 13 and 25 mark essays, 2020 to 2022</span></summary><div class="body">'
+                 '<p class="hint">%s</p>%s</div></details>') % (len(old), "" if len(old) == 1 else "s", _OLD_NOTE, "\n".join(old))
+        out.append((run[0][0], run[-1][1], "\n".join(new + [group])))
+    for a, b, rep in reversed(out):
+        text = text[:a] + rep + text[b:]
+
+    def row(m):
+        nums = re.findall(r"\d+", m.group(1))
+        if nums and all(n in ("12", "13", "25") for n in nums):
+            tail = m.group(2).rstrip()
+            tail = tail[:-1] + ", earlier format)" if tail.endswith(")") else tail + " (earlier format)"
+            return ">" + m.group(1) + tail + "<"
+        return m.group(0)
+    return re.sub(r">(Essay(?: parts?)?, [\d ,andor]+ marks)([^<]*)<", row, text)
+
 # Locked lessons: every artifact that belongs to a course is published as an encrypted payload plus a small shell page
 # that fetches its key from Supabase (artifact_key). See README "Locked lessons". GATE=off builds plain, open pages.
 GATE_SECRET = ROOT / ".gate_secret"
@@ -1485,6 +1552,7 @@ def build_artifacts():
                 content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, ckey0, is_review(a), crumbs, False))
             elif f.suffix == ".html":
                 page = lesson_page(a) if rel.name == "index.html" else f.read_text(encoding="utf-8")
+                page = label_old_format(page)
                 content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, ckey0, is_review(a), crumbs, bool(a.get("public"))))
                 if a.get("public") and rel.name == "index.html":
                     content = public_lesson_seo(content, a)
