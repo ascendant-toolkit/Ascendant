@@ -334,6 +334,7 @@
     } catch (e) {}
   };
   Site.adaptNav = () => {
+    navRoot().querySelectorAll("nav.main [data-admin-only]").forEach((x) => { x.hidden = !(Site.me && Site.me.is_admin); });
     if (Site.me) navRoot().querySelectorAll("nav.main a.join").forEach((j) => { j.textContent = firstName(Site.me.name) || "Account"; });
     const a = navRoot().querySelector('nav.main a[href$="pricing/"]:not(.join)');
     if (!a || !Site.me) return;

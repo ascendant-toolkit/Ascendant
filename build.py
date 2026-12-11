@@ -89,8 +89,9 @@ def rel_root(path):
 
 
 SITE_URL = "https://ascendant.academy/"
+HOME_TITLE = "Ascendant: interactive Cambridge IGCSE and A-Level Economics and Computer Science lessons"
 SITE_DESC = "Interactive Cambridge IGCSE and A-Level lessons for popular subjects, starting with Economics and Computer Science, with marked assessments."
-PRIVATE = {"dashboard", "profile", "plan", "progress", "assess", "tests"}
+PRIVATE = {"marketing", "dashboard", "profile", "plan", "progress", "assess", "tests"}
 SITEMAP = []
 
 
@@ -148,6 +149,7 @@ def site_header(root, active):
         nav += f'<details class="drop" name="navdrop"><summary{on}>{NAV_DROPS[prefix]}</summary><div>{items}</div></details>'
     # The account button: "Sign in" until site.js finds a saved session, then the user's first name. Both go to the profile page.
     nav += f'<a class="join{" on" if active == "profile" else ""}" href="{root}profile/"{" aria-current=page" if active == "profile" else ""}>Sign in</a>'
+    nav += f'<a class="admin-nav" data-admin-only href="{root}marketing/"{" aria-current=page" if active == "marketing" else ""} hidden>Marketing</a>'
     return f"""<header class="site">
 <div class="bar">
 <a class="brand" href="{root}"><img class="mark" src="{root}assets/logo.svg" alt="" width="34" height="34"><span>{esc(SITE_TITLE)}</span></a>
@@ -171,7 +173,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
     crumb_html = breadcrumbs(crumbs, root)
     acc = f' data-accent="{accent}"' if accent else ""
     gate = []  # course and chapter pages only list lesson titles; the lessons themselves are gated by their own shells
-    full_title = SITE_TITLE if title == SITE_TITLE else f"{title} · {SITE_TITLE}"
+    full_title = title if title.startswith(SITE_TITLE) else f"{title} · {SITE_TITLE}"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -398,7 +400,7 @@ def chapter_page(ckey, key):
             '<div class="tabpanel" data-p="del" hidden><p class="hint">Deleted: hidden from students and progress. Only you can see this tab.</p><div class="grid arts"></div></div>')
     crumbs = [("Home", ""), (c["title"], f"{ckey}/")] + [(l, h) for l, h in info["parents"]] + [(f"{label}", None)]
     write(info["path"] + "index.html",
-          layout(f"{ch['title']}", head(ch["title"], ch.get("cb", ""), f"{c['title']} · {label}") + body,
+          layout(f"{ch['title']} · {c['title']}", head(ch["title"], ch.get("cb", ""), f"{c['title']} · {label}") + body,
                  info["path"], ckey, crumbs, c["accent"], auth=True, extra=f'<script src="{rel_root(info["path"])}assets/chapter.js"></script>'))
     return info
 
@@ -419,7 +421,7 @@ def build_courses():
                 sub_crumbs = [("Home", ""), (c["title"], f"{ckey}/"), (sec["title"] if sec.get("extra") else f"Topic {sec['n']}", None)]
                 grid = chapter_grid(ckey, ckey, sec["chapters"], extra=sampler_card(ckey) if sec["id"] == "section-7" else "")
                 write(f"{ckey}/{sec['id']}/index.html",
-                      layout(sec["title"], head(sec["title"], sec.get("lead") or f"Topic {sec['n']} of the {c['title']} syllabus.", c["title"]) + grid,
+                      layout(f"{sec['title']} · {c['title']}", head(sec["title"], sec.get("lead") or f"Topic {sec['n']} of the {c['title']} syllabus.", c["title"]) + grid,
                              f"{ckey}/{sec['id']}/", ckey, sub_crumbs, c["accent"]))
                 for ch in sec["chapters"]:
                     chapter_page(ckey, ch["id"])
@@ -434,7 +436,7 @@ def build_courses():
                 grid = chapter_grid_levels(ckey, lv, grouped)
                 sub_crumbs = [("Home", ""), (c["title"], f"{ckey}/"), (lv["title"], None)]
                 write(f"{ckey}/{lv['id']}/index.html",
-                      layout(f"{lv['title']}", head(f"{c['title']}: {lv['title']}", lv["blurb"] + ".", c["title"]) + grid,
+                      layout(f"{lv['title']} · {c['title']}", head(f"{c['title']}: {lv['title']}", lv["blurb"] + ".", c["title"]) + grid,
                              f"{ckey}/{lv['id']}/", ckey, sub_crumbs, c["accent"]))
                 for ch in lv["chapters"]:
                     chapter_page(ckey, f"{lv['id']}/{ch['id']}")
@@ -708,13 +710,28 @@ def build_home():
 
 {NOTIFY}
 <p class="hint">Interested in using Ascendant in your school? <a href="contact/?topic=school&amp;role=school">Contact us</a>.</p>"""
-    write("index.html", layout(SITE_TITLE, body, "", "home", extra='<script src="assets/home.js"></script><script src="assets/notify.js"></script>'))
+    write("index.html", layout(HOME_TITLE, body, "", "home", extra='<script src="assets/home.js"></script><script src="assets/notify.js"></script>'))
 
 
 def build_about():
     body = about_page.body(TABS, ABOUT_FAQ, "../contact/?topic=school&amp;role=school")
     write("about/index.html", layout("About us", body, "about/", "about", [("Home", ""), ("About us", None)],
                                      extra='<script src="../assets/about.js"></script>'))
+
+
+def build_marketing():
+    """Admin-only weekly marketing checklist. The menu link and the page only appear for a signed-in admin;
+    the files are noindex and not in the sitemap. They hold no secrets (no names, emails or keys)."""
+    page = (ROOT / "tools" / "marketing_rhythm.html").read_text().replace("<head>", '<head><meta name="robots" content="noindex">', 1)
+    write("marketing/rhythm.html", page)
+    body = (head("Marketing", "The weekly rhythm: the Big Idea, the daily posts and the daily engagement.", "Admin")
+            + '<section class="sec" id="mk-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
+            '<iframe id="mk-frame" title="Weekly marketing rhythm" style="display:none;width:100%;border:0" data-src="rhythm.html"></iframe>')
+    script = ("<script>(function(){var f=document.getElementById('mk-frame'),g=document.getElementById('mk-gate');"
+              "function go(){Site.whoami().then(function(){if(Site.me&&Site.me.is_admin){f.src=f.dataset.src;f.style.display='block';g.hidden=true;"
+              "f.onload=function(){try{f.style.height=f.contentDocument.documentElement.scrollHeight+'px'}catch(e){}}}})}"
+              "if(window.Site&&Site.whoami)go();else window.addEventListener('load',go)})()</script>")
+    write("marketing/index.html", layout("Marketing", body, "marketing/", "marketing", [("Home", ""), ("Marketing", None)], extra=script))
 
 
 def build_contact():
@@ -1065,7 +1082,7 @@ def build_pricing():
               "try{var ses=window.Site&&await Site.session();if(ses&&ses.user.email)o.customer={email:ses.user.email};}catch(e){}"
               "Paddle.Checkout.open(o);});});sync();}"
               "})();</script>")
-    write("pricing/index.html", layout("Plans", body, "pricing/", "pricing", [("Home", ""), ("Plans", None)], extra=script + '<script src="../assets/notify.js"></script>'))
+    write("pricing/index.html", layout("Plans and pricing", body, "pricing/", "pricing", [("Home", ""), ("Plans", None)], extra=script + '<script src="../assets/notify.js"></script>'))
 
 
 def build_catalog():
@@ -1406,6 +1423,28 @@ def bank_slug(ckey):
     return f"{ckey}-exam-bank"
 
 
+def public_lesson_seo(page, a):
+    """The free sample lessons are the only lesson pages search engines can read, so give them a description,
+    canonical URL, social tags and LearningResource markup like the rest of the site."""
+    place = next((c for c, _ in a["places"] if c in COURSES), None)
+    course = COURSES[place]["title"] if place else ""
+    title = f'{a["title"]} · {course} · {SITE_TITLE}' if course else f'{a["title"]} · {SITE_TITLE}'
+    url = f'{SITE_URL}artifacts/{a["slug"]}/'
+    SITEMAP.append(url)
+    d = esc(a.get("desc") or SITE_DESC); t = esc(title)
+    org = {"@type": "Organization", "name": SITE_TITLE, "url": SITE_URL}
+    ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": a["title"], "description": html.unescape(a.get("desc") or SITE_DESC),
+          "url": url, "inLanguage": "en", "isAccessibleForFree": True, "learningResourceType": a.get("kind", "Interactive"),
+          "educationalLevel": course, "provider": org}
+    tags = (f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>'
+            f'<meta name="description" content="{d}"><link rel="canonical" href="{url}">'
+            f'<meta property="og:type" content="article"><meta property="og:site_name" content="{esc(SITE_TITLE)}"><meta property="og:title" content="{t}">'
+            f'<meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}assets/og.jpg">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}">')
+    page = re.sub(r"<title>.*?</title>", lambda m: f"<title>{t}</title>", page, count=1, flags=re.S)
+    return page.replace("</head>", tags + "</head>", 1)
+
+
 def build_artifacts():
     master = gate_master()
     seed = []
@@ -1438,6 +1477,8 @@ def build_artifacts():
             elif f.suffix == ".html":
                 page = lesson_page(a) if rel.name == "index.html" else f.read_text(encoding="utf-8")
                 content = bust(inject_pill(page, back, label, depth_root, a["slug"], courses, ckey0, is_review(a), crumbs, bool(a.get("public"))))
+                if a.get("public") and rel.name == "index.html":
+                    content = public_lesson_seo(content, a)
             elif f.suffix in TEXT_EXT:
                 content = f.read_text(encoding="utf-8")
             else:
@@ -1535,6 +1576,7 @@ def build_site():
     build_courses()
     build_other_profile()
     build_contact()
+    build_marketing()
     build_legal()
     build_schools()
     build_dashboard()
