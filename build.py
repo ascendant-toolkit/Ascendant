@@ -727,7 +727,7 @@ def build_marketing():
     write("marketing/rhythm.html", page)
     body = (head("Marketing", "The weekly rhythm: the Big Idea, the daily posts and the daily engagement.", "Admin")
             + '<section class="sec" id="mk-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
-            '<section class="sec" id="mk-src" hidden><h2>Free sign-ups by source (last 90 days)</h2><div id="mk-src-body" class="hint">Loading&hellip;</div></section>'
+            '<section class="sec" id="mk-src" hidden><div class="mk-card"><div class="mk-head"><span class="tag">Marketing</span><h2>Free sign-ups by source</h2><p class="hint">Last 90 days. Source is the campaign tag on the link, else the site they came from, else direct.</p></div><div id="mk-src-body" class="hint">Loading&hellip;</div></div></section>'
             '<iframe id="mk-frame" title="Weekly marketing rhythm" style="display:none;width:100%;border:0" data-src="rhythm.html"></iframe>')
     script = ("<script>(function(){var f=document.getElementById('mk-frame'),g=document.getElementById('mk-gate');"
               "function go(){Site.whoami().then(function(){if(Site.me&&Site.me.is_admin){f.src=f.dataset.src;f.style.display='block';g.hidden=true;"
@@ -736,7 +736,9 @@ def build_marketing():
               "Site.sb.rpc('admin_signup_sources',{_days:90}).then(function(r){if(r.error){b.textContent='Not available yet: run the v17 SQL in Supabase.';return}"
               "var d=r.data||[];if(!d.length){b.textContent='No free sign-ups in this period yet.';return}"
               "var e=function(x){return String(x||'').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};"
-              "b.innerHTML='<table><tr><th>Source</th><th>Medium</th><th>Campaign</th><th>Sign-ups</th></tr>'+d.map(function(x){return '<tr><td>'+e(x.source)+'</td><td>'+e(x.medium)+'</td><td>'+e(x.campaign)+'</td><td>'+x.signups+'</td></tr>'}).join('')+'</table>'})}"
+              "var tot=d.reduce(function(a,x){return a+Number(x.signups)},0),max=Math.max.apply(null,d.map(function(x){return Number(x.signups)}));"
+              "var dash=function(x){return x?e(x):'<span class=\\'mk-dim\\'>&ndash;</span>'};"
+              "b.className='';b.innerHTML='<div class=\\'mk-total\\'><b>'+tot+'</b><span>free sign-up'+(tot===1?'':'s')+'</span></div><table class=\\'mk-table\\'><thead><tr><th>Source</th><th>Medium</th><th>Campaign</th><th>Sign-ups</th></tr></thead><tbody>'+d.map(function(x){return '<tr><td><span class=\\'mk-pill\\'>'+e(x.source)+'</span></td><td>'+dash(x.medium)+'</td><td>'+dash(x.campaign)+'</td><td class=\\'mk-n\\'><span class=\\'mk-bar\\' style=\\'width:'+Math.max(6,Math.round(100*Number(x.signups)/max))+'%\\'></span><b>'+x.signups+'</b></td></tr>'}).join('')+'</tbody></table>'})}"
               "if(window.Site&&Site.whoami)go();else window.addEventListener('load',go)})()</script>")
     write("marketing/index.html", layout("Marketing", body, "marketing/", "marketing", [("Home", ""), ("Marketing", None)], extra=script))
 
