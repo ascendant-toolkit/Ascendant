@@ -103,3 +103,4 @@ Shared components for the AS Economics artifacts (stepper animations, sliders, d
 - `mva` = A Level Econ 9.1 multiplier and accelerator compared (`assemble.py mva "The Multiplier and the Accelerator Compared" multiplier-vs-accelerator`).
 - `ck91` = A Level Econ 9.1 one-page checklist (`assemble.py ck91 "9.1 Key Ideas Checklist" checklist-9-1`).
 - `fs91` = A Level Econ 9.1 one-page formula sheet (`assemble.py fs91 "9.1 Formula Sheet" formula-sheet-9-1`).
+- `sm1`..`sm5` = IGCSE CS 7.3 resources (totalling, counting, max/min/average, linear search, bubble sort), shared `smk.py`. Run `python3 tools/artifact-kit/sm1.py`, then `assemble.py sm1 "Totalling" ig-cs-totalling`.

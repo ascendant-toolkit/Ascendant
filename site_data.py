@@ -457,6 +457,22 @@ ARTIFACTS = [
      "desc": "7.2 Pseudocode REPEAT loops: run first and test last, validation, menus and reversing conditions, with flowchart animations, structure drills, labs, trace tables and exam questions.",
      "places": [("ig-cs", "ch-07")]},
 
+    {"src": "ig-cs-totalling", "at": "7.3.1", "title": "Totalling: Lots of Simple Examples", "kind": "Interactive",
+     "desc": "7.3 Running totals: worked examples in pseudocode and Python, animations, practice and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-counting", "at": "7.3.2", "title": "Counting: Lots of Simple Examples", "kind": "Interactive",
+     "desc": "7.3 Counting with a condition: worked examples in pseudocode and Python, animations, practice and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-max-min-average", "at": "7.3.3", "title": "Maximum, Minimum and Average: Lots of Simple Examples", "kind": "Interactive",
+     "desc": "7.3 Finding the highest, lowest and average: worked examples in pseudocode and Python, animations, practice and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-linear-search", "at": "7.3.4", "title": "Linear Search: Lots of Simple Examples", "kind": "Interactive",
+     "desc": "7.3 Searching a list one item at a time: worked examples in pseudocode and Python, animations, practice and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+    {"src": "ig-cs-bubble-sort", "at": "7.3.5", "title": "Bubble Sort: Lots of Simple Examples", "kind": "Interactive",
+     "desc": "7.3 Swapping, one pass and the full sort: worked examples in pseudocode and Python, animations, practice and exam questions.",
+     "places": [("ig-cs", "ch-07")]},
+
     # IGCSE CS exam technique
     {"src": "ig-cs-command-words", "tier": "full", "role": "review", "title": "Command Words and Mark Allocation: Answering What Is Asked", "kind": "Interactive",
      "desc": "How the command word and the mark tell you what to write: describe versus explain, technical terms, using the context, and fourteen real questions with what the mark scheme wanted. Animations, labs and practice.",

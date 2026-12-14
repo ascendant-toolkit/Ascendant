@@ -11,8 +11,6 @@ function chooser(el, v, opts, items, ph) {
   v.textContent = "Choose an answer for each row.";
   $$(".r", el).forEach((r) => $("select", r).addEventListener("change", (e) => { r.classList.remove("ok", "no"); if (e.target.value) r.classList.add(e.target.value === r.dataset.a ? "ok" : "no"); v.textContent = `${$$(".r.ok", el).length} of ${$$(".r", el).length} correct. Red means a different answer fits better.`; }));
 }
-const TOT_PS = ["Total ← 0", "Count ← 0", "Max ← Marks[1]", "FOR Index ← 1 TO 5", "    Total ← Total + Marks[Index]", "    IF Marks[Index] >= 50", "      THEN", "        Count ← Count + 1", "    ENDIF", "    IF Marks[Index] > Max", "      THEN", "        Max ← Marks[Index]", "    ENDIF", "NEXT Index", "Average ← Total / 5", "OUTPUT Total, Count, Max, Average"];
-const TOT_PY = ["total = 0", "count = 0", "maximum = marks[0]", "for index in range(5):", "    total = total + marks[index]", "    if marks[index] >= 50:", "        count = count + 1", "    if marks[index] > maximum:", "        maximum = marks[index]", "average = total / 5", "print(total, count, maximum, average)"];
 const LIN_PS = ["Found ← FALSE", "Index ← 1", "WHILE Index <= 8 AND Found = FALSE DO", "    IF Data[Index] = Target", "      THEN", "        Found ← TRUE", "      ELSE", "        Index ← Index + 1", "    ENDIF", "ENDWHILE", "IF Found = TRUE", "  THEN", "    OUTPUT \"Found at \", Index", "  ELSE", "    OUTPUT \"Not found\"", "ENDIF"];
 const LIN_PY = ["found = False", "index = 0", "while index < 8 and not found:", "    if data[index] == target:", "        found = True", "    else:", "        index = index + 1", "if found:", "    print(\"Found at\", index + 1)", "else:", "    print(\"Not found\")"];
 const BUB_PS = ["FOR Pass ← 1 TO N - 1", "    FOR Index ← 1 TO N - Pass", "        IF Data[Index] > Data[Index + 1]", "          THEN", "            Temp ← Data[Index]", "            Data[Index] ← Data[Index + 1]", "            Data[Index + 1] ← Temp", "        ENDIF", "    NEXT Index", "NEXT Pass"];
@@ -29,27 +27,32 @@ function vw(data, W, o) {
   return s;
 }
 
-/* ---------- 1. totalling, counting, max ---------- */
-const MARKS = [62, 45, 78, 50, 91];
-function totFrames() {
-  const F = [], n = MARKS.length; let tot = 0, cnt = 0, mx = MARKS[0];
-  const V = () => `Total = ${tot}   Count = ${cnt}   Max = ${mx}`;
-  const f = (cap, ps, py, o) => F.push({ cap, ps, py, svg: vw(MARKS, 640, { title: "Marks", vars: V(), ...o }) });
-  f("Set <b>Total</b> and <b>Count</b> to 0, and <b>Max</b> to the first mark (62), not 0.", [0, 1, 2], [0, 1, 2], { ptr: {} });
-  const done = {};
-  for (let i = 0; i < n; i++) {
-    const m = MARKS[i];
-    tot += m; done[i] = "cur";
-    f(`Index = ${i + 1}. <b>Total</b> ← Total + ${m} = <b>${tot}</b>.`, [3, 4], [3, 4], { cls: { ...done }, ptr: { [i]: "Index" } });
-    if (m >= 50) { cnt++; f(`${m} >= 50, so <b>Count</b> goes up by 1 to <b>${cnt}</b>.`, [5, 6, 7], [5, 6], { cls: { ...done }, ptr: { [i]: "Index" } }); }
-    else f(`${m} is not >= 50, so Count stays at <b>${cnt}</b>.`, [5], [5], { cls: { ...done }, ptr: { [i]: "Index" } });
-    if (m > mx) { mx = m; f(`${m} is bigger than the old Max, so <b>Max</b> ← ${m}.`, [9, 10, 11], [7, 8], { cls: { ...done }, ptr: { [i]: "Index" } }); }
+/* ---------- 1-3. totalling, counting, maximum (typed values, no arrays) ---------- */
+function oneFrames(vals, o) {
+  const F = []; let v = 0; const done = {};
+  const f = (cap, ps, py, x) => F.push({ cap, ps, py, svg: vw(vals, 640, { title: o.title, vars: `${o.name} = ${v}`, cls: { ...done }, ...x }) });
+  f(`<b>${o.name}</b> starts at <b>0</b>, before the loop.`, [0], [0], { ptr: {} });
+  vals.forEach((n, i) => {
+    done[i] = "cur";
+    f(`The loop reads the next value: <b>${n}</b>.`, [2], [2], { ptr: { [i]: "now" } });
+    const r = o.step(v, n);
+    v = r.v;
+    f(r.cap, r.ps, r.py, { ptr: { [i]: "now" } });
     done[i] = "ok";
-  }
-  F.push({ cap: `The loop ends. <b>Average</b> ← ${tot} / 5 = <b>${tot / 5}</b>. Output: Total ${tot}, Count ${cnt}, Max ${mx}, Average ${tot / 5}.`, ps: [14, 15], py: [9, 10], svg: vw(MARKS, 640, { title: "Marks", vars: V(), cls: { 0: "ok", 1: "ok", 2: "ok", 3: "ok", 4: "ok" }, note: `Average = ${tot / 5}`, nc: "t3" }) });
+  });
+  F.push({ cap: `The loop has finished. <b>Output ${v}</b>.`, ps: o.end[0], py: o.end[1], svg: vw(vals, 640, { title: o.title, vars: `${o.name} = ${v}`, cls: { ...done }, note: `Output: ${v}`, nc: "t3" }) });
   return F;
 }
-Lib.algo($("#aT"), { w: 640, h: 260, label: "Totalling, counting and maximum", pseudo: TOT_PS, py: TOT_PY, dwell: 2200, frames: totFrames() });
+const one = (id, o) => Lib.algo($(id), { w: 640, h: 260, label: o.label, pseudo: o.pseudo, py: o.py, dwell: 1700, frames: oneFrames(o.vals, o) });
+one("#aT", { label: "Totalling animation", title: "Prices typed in", name: "Total", vals: [3, 5, 2, 4, 1], end: [[5], [4]],
+  pseudo: ["Total ← 0", "FOR Snack ← 1 TO 5", "    INPUT Price", "    Total ← Total + Price", "NEXT Snack", "OUTPUT Total"], py: ["total = 0", "for snack in range(5):", "    price = int(input())", "    total = total + price", "print(total)"],
+  step: (v, n) => ({ v: v + n, cap: `Total ← ${v} + ${n} = <b>${v + n}</b>`, ps: [3], py: [3] }) });
+one("#aC", { label: "Counting animation", title: "Temperatures typed in", name: "HotDays", vals: [28, 32, 31, 29, 34], end: [[8], [5]],
+  pseudo: ["HotDays ← 0", "FOR Day ← 1 TO 5", "    INPUT Temperature", "    IF Temperature > 30", "      THEN", "        HotDays ← HotDays + 1", "    ENDIF", "NEXT Day", "OUTPUT HotDays"], py: ["hot_days = 0", "for day in range(5):", "    temperature = int(input())", "    if temperature > 30:", "        hot_days = hot_days + 1", "print(hot_days)"],
+  step: (v, n) => n > 30 ? { v: v + 1, cap: `${n} &gt; 30 is true, so HotDays goes up by <b>1</b> to <b>${v + 1}</b>.`, ps: [3, 5], py: [3, 4] } : { v, cap: `${n} &gt; 30 is false, so HotDays stays at <b>${v}</b>.`, ps: [3], py: [3] } });
+one("#aM", { label: "Maximum animation", title: "Scores typed in", name: "Highest", vals: [14, 9, 21, 17, 25], end: [[8], [5]],
+  pseudo: ["Highest ← 0", "FOR Turn ← 1 TO 5", "    INPUT Score", "    IF Score > Highest", "      THEN", "        Highest ← Score", "    ENDIF", "NEXT Turn", "OUTPUT Highest"], py: ["highest = 0", "for turn in range(5):", "    score = int(input())", "    if score > highest:", "        highest = score", "print(highest)"],
+  step: (v, n) => n > v ? { v: n, cap: `${n} &gt; ${v}, so <b>Highest</b> ← ${n}.`, ps: [3, 5], py: [3, 4] } : { v, cap: `${n} is not bigger than ${v}, so Highest does not change.`, ps: [3], py: [3] } });
 
 /* ---------- 2. linear search ---------- */
 const LIST = [14, 7, 22, 9, 31, 18, 5, 26];
@@ -97,9 +100,9 @@ function bubFrames(src) {
 Lib.algo($("#aB"), { w: 640, h: 260, label: "Bubble sort animation", pseudo: BUB_PS, py: BUB_PY, dwell: 1500, frames: bubFrames([5, 3, 8, 1, 4]) });
 
 /* ---------- Learn code ---------- */
-Lib.codePanel($("#cdTot"), { pseudo: ["Total ← 0", "FOR Index ← 1 TO 5", "    Total ← Total + Marks[Index]", "NEXT Index", "OUTPUT Total"], py: ["total = 0", "for index in range(5):", "    total = total + marks[index]", "print(total)"] });
-Lib.codePanel($("#cdCnt"), { pseudo: ["Count ← 0", "FOR Index ← 1 TO 5", "    IF Marks[Index] >= 50", "      THEN", "        Count ← Count + 1", "    ENDIF", "NEXT Index", "OUTPUT Count"], py: ["count = 0", "for index in range(5):", "    if marks[index] >= 50:", "        count = count + 1", "print(count)"] });
-Lib.codePanel($("#cdMax"), { pseudo: ["Max ← Marks[1]", "Min ← Marks[1]", "FOR Index ← 2 TO 5", "    IF Marks[Index] > Max", "      THEN", "        Max ← Marks[Index]", "    ENDIF", "    IF Marks[Index] < Min", "      THEN", "        Min ← Marks[Index]", "    ENDIF", "NEXT Index", "Average ← Total / 5"], py: ["maximum = marks[0]", "minimum = marks[0]", "for index in range(1, 5):", "    if marks[index] > maximum:", "        maximum = marks[index]", "    if marks[index] < minimum:", "        minimum = marks[index]", "average = total / 5"] });
+Lib.codePanel($("#cdTot"), { pseudo: ["Total ← 0", "FOR Snack ← 1 TO 5", "    INPUT Price", "    Total ← Total + Price", "NEXT Snack", "OUTPUT Total"], py: ["total = 0", "for snack in range(5):", "    price = float(input())", "    total = total + price", "print(total)"] });
+Lib.codePanel($("#cdCnt"), { pseudo: ["HotDays ← 0", "FOR Day ← 1 TO 7", "    INPUT Temperature", "    IF Temperature > 30", "      THEN", "        HotDays ← HotDays + 1", "    ENDIF", "NEXT Day", "OUTPUT HotDays"], py: ["hot_days = 0", "for day in range(7):", "    temperature = int(input())", "    if temperature > 30:", "        hot_days = hot_days + 1", "print(hot_days)"] });
+Lib.codePanel($("#cdMax"), { pseudo: ["Highest ← 0", "Lowest ← 100", "Total ← 0", "FOR Student ← 1 TO 5", "    INPUT Mark", "    Total ← Total + Mark", "    IF Mark > Highest", "      THEN", "        Highest ← Mark", "    ENDIF", "    IF Mark < Lowest", "      THEN", "        Lowest ← Mark", "    ENDIF", "NEXT Student", "OUTPUT Highest, Lowest, Total / 5"], py: ["highest = 0", "lowest = 100", "total = 0", "for student in range(5):", "    mark = int(input())", "    total = total + mark", "    if mark > highest:", "        highest = mark", "    if mark < lowest:", "        lowest = mark", "print(highest, lowest, total / 5)"] });
 Lib.codePanel($("#cdLin"), { pseudo: LIN_PS, py: LIN_PY });
 Lib.codePanel($("#cdBub"), { pseudo: BUB_PS, py: BUB_PY });
 
