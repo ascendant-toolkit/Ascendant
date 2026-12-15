@@ -16,7 +16,7 @@ function barterDraw(s) {
   let o = ""; const box = (x, y, w, l, c, v = 1) => SV.rect(x, y, w, 48, c, op(v)) + SV.text(x + w / 2, y + 29, l, "lbl bd", { "text-anchor": "middle", ...op(v) });
   o += box(40, 40, 140, "Farmer: has wheat", "f4") + box(580, 40, 140, "Tailor: has cloth", "f1") + box(310, 250, 140, "Cobbler: has shoes", "f3");
   if (s.a > 0) o += arrow(185, 64, 575, 64, "r", "c4", s.a) + arrow(575, 90, 185, 90, "l", "c1", s.a) + tag(380, 56, "wheat for cloth?", "t4", s.a, "middle");
-  if (s.b > 0) o += tag(380, 118, "Tailor wants shoes, not wheat: no deal", "t2", s.b, "middle") + SV.line(300, 110, 460, 136, "c2", op(s.b));
+  if (s.b > 0) o += tag(380, 118, "Tailor wants shoes, not wheat: no deal", "t2", s.b, "middle") + `<g style="opacity:${s.b}">${SV.line(370, 80, 390, 100, "c2", { "stroke-width": 4 })}${SV.line(390, 80, 370, 100, "c2", { "stroke-width": 4 })}</g>`;
   if (s.c > 0) o += box(310, 140, 140, "MONEY", "f3", s.c) + arrow(185, 76, 305, 160, "r", "c3", s.c) + arrow(455, 160, 575, 76, "r", "c3", s.c) + arrow(380, 190, 380, 245, "d", "c3", s.c);
   if (s.d > 0) o += tag(380, 330, "Money is accepted by everyone, so each trade is separate and simple", "t3", s.d, "middle");
   return o;

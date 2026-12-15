@@ -24,6 +24,7 @@ import igcs_past  # noqa: E402
 import extra_lessons  # noqa: E402
 import keywords  # noqa: E402
 import flashcards  # noqa: E402
+import declutter  # noqa: E402
 import ig_exam_extra  # noqa: E402
 import ig_cs_extra  # noqa: E402
 import alevel_econ_extra  # noqa: E402
@@ -1478,7 +1479,7 @@ def transform_page(page, src):
     page = alevel_cs_extra.apply(page, src)
     page = extra_lessons.apply(page, src)
     page = keywords.apply(page, src)
-    return flashcards.apply(reword.apply(page))
+    return declutter.apply(flashcards.apply(reword.apply(page)))
 
 
 _LESSONS = {}

@@ -12,12 +12,20 @@ window.__chk = null; (async () => {
     const vb = sv.viewBox.baseVal, ts = [...sv.querySelectorAll("text")].filter((t) => t.textContent.trim() && op(t) > 0.15 && !t.closest("[transform],[style*=transform]") && !t.getAttribute("transform")).map((t) => ({ el: t, t: t.textContent.trim(), b: t.getBBox() }));
     const shapes = [...sv.querySelectorAll("circle,rect")].filter((e) => !e.closest("[transform],[style*=transform]") && op(e) > 0.95 && getComputedStyle(e).fill !== "none" && !/^rgba\(.*, 0\)$/.test(getComputedStyle(e).fill));
     const ls = [...sv.querySelectorAll("line")].filter((l) => op(l) > 0.5).map((l) => ({ l, c: ["x1", "y1", "x2", "y2"].map((a) => +l.getAttribute(a)) }));
+    // curves and polylines, cut into short segments
+    [...sv.querySelectorAll("path,polyline")].forEach((e) => {
+      const cs = getComputedStyle(e);
+      if (op(e) <= 0.5 || e.closest("defs,marker,[transform],[style*=transform]") || cs.stroke === "none" || +cs.strokeOpacity <= 0.5 || !(cs.fill === "none" || /, 0\)$/.test(cs.fill))) return;
+      const len = e.getTotalLength(), n = Math.min(400, Math.ceil(len / 6));
+      let a = n && e.getPointAtLength(0);
+      for (let i = 1; i <= n; i++) { const b = e.getPointAtLength((len * i) / n); if (Math.hypot(b.x - a.x, b.y - a.y) <= (len / n) * 1.05) ls.push({ l: e, c: [a.x, a.y, b.x, b.y] }); a = b; }
+    });
     const covered = (l, x, y) => shapes.some((e) => (l.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && (e.tagName === "circle" ? Math.hypot(x - +e.getAttribute("cx"), y - +e.getAttribute("cy")) < +e.getAttribute("r") : x > +e.getAttribute("x") && x < +e.getAttribute("x") + +e.getAttribute("width") && y > +e.getAttribute("y") && y < +e.getAttribute("y") + +e.getAttribute("height")));
     const add = (m) => { if (!seen.has(m)) { seen.add(m); issues.push(m); } };
     ts.forEach((o, i) => {
       const A = o.b;
       for (let j = i + 1; j < ts.length; j++) { const B = ts[j].b; if (A.x < B.x + B.width - 1 && B.x < A.x + A.width - 1 && A.y < B.y + B.height - 2 && B.y < A.y + A.height - 2) add(`${name}: text "${o.t.slice(0, 24)}" overlaps text "${ts[j].t.slice(0, 24)}"`); }
-      ls.forEach((o2) => { if (!o.el.style.stroke && hit(covered, A, o2.l, ...o2.c)) add(`${name}: text "${o.t.slice(0, 24)}" crossed by a line`); });
+      ls.forEach((o2) => { if ((!o.el.style.stroke || (o.el.compareDocumentPosition(o2.l) & Node.DOCUMENT_POSITION_FOLLOWING)) && hit(covered, A, o2.l, ...o2.c)) add(`${name}: text "${o.t.slice(0, 24)}" crossed by a line`); });
       const cx = A.x + A.width / 2, cy = A.y + A.height / 2, rc = shapes.filter((e) => e.tagName === "rect" && cx > +e.getAttribute("x") && cx < +e.getAttribute("x") + +e.getAttribute("width") && cy > +e.getAttribute("y") && cy < +e.getAttribute("y") + +e.getAttribute("height")).sort((p, q) => +p.getAttribute("width") - +q.getAttribute("width"))[0];
       if (rc && A.width < 1.5 * +rc.getAttribute("width") && (A.x < +rc.getAttribute("x") - 1 || A.x + A.width > +rc.getAttribute("x") + +rc.getAttribute("width") + 1)) add(`${name}: text "${o.t.slice(0, 24)}" runs outside its box`);
       if (A.x < vb.x - 2 || A.x + A.width > vb.x + vb.width + 2 || A.y < vb.y - 1 || A.y + A.height > vb.y + vb.height + 2) add(`${name}: text "${o.t.slice(0, 24)}" off the canvas`);
