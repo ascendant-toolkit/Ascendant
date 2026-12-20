@@ -1836,6 +1836,6 @@ A_CS_MOVED.update({"a-level/ch-%d" % n: "a-level/s%d-1" % n for n in range(13, 2
 
 # Blog posts, newest first: (slug, date, title, description). The body of each is blog/<slug>.html.
 BLOG = [
-    ("track-syllabus-coverage-igcse-a-level", "20 December 2026", "How to track syllabus coverage across several IGCSE and A-Level classes",
+    ("track-syllabus-coverage-igcse-a-level", "20 December 2026", "Lessons, coverage, homework and assessment for IGCSE and A-Level classes",
      "A simple way for IGCSE and A-Level teachers to record what each class has covered, spot gaps and set homework that matches the lessons taught."),
 ]
