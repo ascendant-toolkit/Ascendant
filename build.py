@@ -35,7 +35,7 @@ import about_page  # noqa: E402
 import social_links  # noqa: E402
 import home_cards  # noqa: E402
 
-from site_data import A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, TEACHER_SINGLE_ON, LANDING_PAGE, LIVE_SUBJECTS, SOON_SUBJECTS, SITE_TAGLINE, SITE_TITLE
+from site_data import BLOG, A_CS_MOVED, A_ECON_MOVED, EXAM_MOVED, ARTIFACTS, COURSES, PADDLE, SALE, TEACHER_SINGLE_ON, LANDING_PAGE, LIVE_SUBJECTS, SOON_SUBJECTS, SITE_TAGLINE, SITE_TITLE
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -189,7 +189,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 {crumb_html}
 {body}
 </main>
-<footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="foot-social">{social_links.html()}</p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
+<footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}blog/">Blog</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="foot-social">{social_links.html()}</p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
 {auth_scripts(root, gate)}{extra}{CF_BEACON}
 </body></html>
 """
@@ -800,6 +800,19 @@ LEGAL = {
         ("Your legal rights", "This policy does not affect any rights you have under consumer law."),
     ]),
 }
+
+
+def build_blog():
+    """Teacher articles at /blog/. Listed in site_data.BLOG, newest first."""
+    items = ""
+    for slug, date, title, lead in BLOG:
+        post = (ROOT / "blog" / f"{slug}.html").read_text()
+        body = head(title, lead, "Blog") + f'<section class="sec" style="max-width:720px"><p class="hint">{date}</p>{post}</section>'
+        write(f"blog/{slug}/index.html", layout(title, body, f"blog/{slug}/", "blog", [("Home", ""), ("Blog", "blog/"), (title, None)]))
+        items += f'<h2><a href="{slug}/">{esc(title)}</a></h2><p class="hint">{date}</p><p>{esc(lead)}</p>'
+    body = (head("Blog", "Practical notes for teachers and tutors of IGCSE and A-Level Economics and Computer Science.")
+            + f'<section class="sec" style="max-width:720px">{items}</section>')
+    write("blog/index.html", layout("Blog", body, "blog/", "blog", [("Home", ""), ("Blog", None)]))
 
 
 def build_legal():
@@ -1655,6 +1668,7 @@ def build_site():
     build_other_profile()
     build_contact()
     build_marketing()
+    build_blog()
     build_legal()
     build_schools()
     build_dashboard()
