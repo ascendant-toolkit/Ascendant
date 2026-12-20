@@ -92,7 +92,7 @@ def rel_root(path):
 SITE_URL = "https://ascendant.academy/"
 HOME_TITLE = "Ascendant: interactive Cambridge IGCSE and A-Level Economics and Computer Science lessons"
 SITE_DESC = "Interactive Cambridge IGCSE and A-Level lessons for popular subjects, starting with Economics and Computer Science, with marked assessments."
-PRIVATE = {"marketing", "dashboard", "profile", "plan", "progress", "assess", "tests"}
+PRIVATE = {"blog", "marketing", "dashboard", "profile", "plan", "progress", "assess", "tests"}
 SITEMAP = []
 
 
@@ -189,7 +189,7 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
 {crumb_html}
 {body}
 </main>
-<footer class="site"><p><a href="{root}about/">About us</a> · <a href="{root}blog/">Blog</a> · <a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="foot-social">{social_links.html()}</p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
+<footer class="site"><p><a href="{root}about/">About us</a> · <span data-teacher-only hidden><a href="{root}blog/">Blog</a> · </span><a href="{root}contact/">Contact</a> · <a href="{root}contact/?topic=school&amp;role=school">Schools: contact us</a> · <a href="{root}terms/">Terms</a> · <a href="{root}privacy/">Privacy</a> · <a href="{root}refunds/">Refunds</a> · <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></p><p class="foot-social">{social_links.html()}</p><p>Independent revision resource for Cambridge IGCSE and A-Level. Not affiliated with or endorsed by Cambridge University Press &amp; Assessment.</p></footer>
 {auth_scripts(root, gate)}{extra}{CF_BEACON}
 </body></html>
 """
@@ -803,16 +803,25 @@ LEGAL = {
 
 
 def build_blog():
-    """Teacher articles at /blog/. Listed in site_data.BLOG, newest first."""
+    """Teacher articles at /blog/, listed in site_data.BLOG, newest first. Shown only to a signed-in teacher or admin.
+    This hides the page rather than securing it: the text is still in the page source."""
+    # The article sits in a <template> until the signed-in user turns out to be a teacher.
+    def gated(inner):
+        return ('<section class="sec" id="bl-gate" style="max-width:720px"><p class="hint">This page is for teacher accounts. '
+                f'Sign in to see it.</p></section><template id="bl-body">{inner}</template>')
+    script = ("<script>(function(){function go(){Site.whoami().then(function(){var m=Site.me;"
+              "if(m&&(m.is_admin||m.is_teacher||m.is_school_teacher)){var g=document.getElementById('bl-gate');"
+              "g.replaceWith(document.getElementById('bl-body').content)}})}"
+              "if(window.Site&&Site.whoami)go();else window.addEventListener('load',go)})()</script>")
     items = ""
     for slug, date, title, lead in BLOG:
         post = (ROOT / "blog" / f"{slug}.html").read_text()
-        body = head(title, lead, "Blog") + f'<section class="sec" style="max-width:720px"><p class="hint">{date}</p>{post}</section>'
-        write(f"blog/{slug}/index.html", layout(title, body, f"blog/{slug}/", "blog", [("Home", ""), ("Blog", "blog/"), (title, None)]))
+        body = head(title, lead, "Blog") + gated(f'<section class="sec" style="max-width:720px"><p class="hint">{date}</p>{post}</section>')
+        write(f"blog/{slug}/index.html", layout(title, body, f"blog/{slug}/", "blog", [("Home", ""), ("Blog", "blog/"), (title, None)], extra=script))
         items += f'<h2><a href="{slug}/">{esc(title)}</a></h2><p class="hint">{date}</p><p>{esc(lead)}</p>'
     body = (head("Blog", "Practical notes for teachers and tutors of IGCSE and A-Level Economics and Computer Science.")
-            + f'<section class="sec" style="max-width:720px">{items}</section>')
-    write("blog/index.html", layout("Blog", body, "blog/", "blog", [("Home", ""), ("Blog", None)]))
+            + gated(f'<section class="sec" style="max-width:720px">{items}</section>'))
+    write("blog/index.html", layout("Blog", body, "blog/", "blog", [("Home", ""), ("Blog", None)], extra=script))
 
 
 def build_legal():
