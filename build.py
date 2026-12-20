@@ -969,7 +969,7 @@ def build_pricing():
                    ["Monthly: your first month is half price, $25",
                     "Everything in Full, for all four courses", "Mark schemes, model answers and answer keys for every topic test",
                     "Up to 60 students join free with a class code to take topic tests and assessments*",
-                    "Set homework and track each class: who has done it, test scores, what you have taught"],
+                    "Set homework and track each class: who has done it, test scores, what you have taught", "See how much of the course each class has covered, and set your own teaching order"],
                    buy("teacher", "Choose Teacher Pro"), cls="featured", accent="indigo")
     single = ""
     if SINGLE_LIVE:
@@ -977,7 +977,7 @@ def build_pricing():
                       ["Economics or Computer Science, IGCSE and A-Level", "Everything in Full for that subject",
                        "Mark schemes, model answers and answer keys for every topic test",
                        "Up to 30 students join free with a class code to take topic tests and assessments*",
-                       "Set homework and track each class"],
+                       "Set homework and track each class", "See how much of the course each class has covered, and set your own teaching order"],
                       buy("teacher1", "Choose Single", True, {"econ": "Economics", "cs": "Computer Science"}))
         single = single.replace('id="plan-teacher"', 'id="plan-single"')
 
