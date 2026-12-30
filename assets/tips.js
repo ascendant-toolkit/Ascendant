@@ -104,52 +104,84 @@
   const stamp = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   let dlg;
 
-  // A course page decides the course; then the account's subjects; a visitor alternates between the two.
-  async function pickCourse() {
-    const here = location.pathname.match(/\/(ig-econ|ig-cs|a-econ|a-cs)\//);
-    if (here) return here[1];
-    let mine = [];
-    try {
-      const me = await Promise.race([window.Site.whoami(), new Promise((r) => setTimeout(r, 3000))]);
-      mine = ((me && me.subjects) || []).filter((c) => COURSE[c]);
-    } catch (e) {}
-    const pool = mine.length ? mine : ["ig-econ", "ig-cs", "a-econ", "a-cs"];
-    return pool[((day % pool.length) + pool.length) % pool.length];
+  const PREF = "site.tip.course", ALL = Object.keys(COURSE);
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  // The account's own subjects (or the ones it has asked for); visitors and new accounts have none yet.
+  async function account() {
+    let me = null;
+    try { me = await Promise.race([window.Site.whoami(), new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+    const own = (me && me.subjects) || [], asked = (me && me.requested) || [];
+    return { signedIn: !!me, mine: (own.length ? own : asked).filter((c) => COURSE[c]) };
   }
 
-  function build(course) {
-    const list = TIPS[course.endsWith("cs") ? "cs" : "econ"];
-    const [title, tip, mistake, fix, q, opts, right, why, paths] = list[((day % list.length) + list.length) % list.length];
+  // Only ever one of the account's subjects. The page you are on wins, then your last choice. null means "ask".
+  function pickCourse(mine) {
+    const here = (location.pathname.match(/\/(ig-econ|ig-cs|a-econ|a-cs)\//) || [])[1], saved = get(PREF);
+    const allowed = mine.length ? mine : ALL;
+    if (allowed.includes(here)) return here;
+    if (allowed.includes(saved)) return saved;
+    return mine.length ? mine[((day % mine.length) + mine.length) % mine.length] : null;
+  }
+
+  function show(label, accent, html) {
     const date = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" });
     dlg?.remove();
     dlg = document.createElement("dialog");
     dlg.className = "tip-pop";
-    dlg.dataset.accent = { "ig-econ": "amber", "a-econ": "plum", "ig-cs": "teal", "a-cs": "indigo" }[course];
-    dlg.setAttribute("aria-labelledby", "tip-title");
-    dlg.innerHTML = `<div class="tip-head"><span>Daily tip · ${esc(date)}</span><button type="button" class="tip-x" aria-label="Close">✕</button></div>
-      <div class="tip-body"><p class="tip-kicker">${COURSE[course]} · 40 seconds</p><h2 id="tip-title">${esc(title)}</h2><p>${esc(tip)}</p>
-      <p class="tip-box"><b>Common mistake:</b> ${esc(mistake)}</p><p class="tip-box"><b>Try this:</b> ${esc(fix)}</p>
-      <p class="tip-q">${esc(q)}</p><div class="tip-opts">${opts.map((o, i) => `<button type="button" data-i="${i}">${esc(o)}</button>`).join("")}</div>
-      <p class="tip-why" aria-live="polite"></p>
-      <a class="tip-link" href="${root}${course}/${paths[course.startsWith("ig") ? 0 : 1]}/">Open the lessons for this topic →</a></div>`;
-    dlg.addEventListener("click", (e) => {
-      if (e.target === dlg || e.target.closest(".tip-x")) return dlg.close();
-      const b = e.target.closest("[data-i]");
-      if (!b) return;
-      dlg.querySelectorAll("[data-i]").forEach((x) => x.removeAttribute("aria-pressed"));
-      b.setAttribute("aria-pressed", "true");
-      dlg.querySelector(".tip-why").textContent = (Number(b.dataset.i) === right ? "Yes. " : "Not quite. ") + why;
-    });
+    if (accent) dlg.dataset.accent = accent;
+    dlg.setAttribute("aria-label", label);
+    dlg.innerHTML = `<div class="tip-head"><span>Daily tip · ${esc(date)}</span><button type="button" class="tip-x" aria-label="Close">✕</button></div><div class="tip-body">${html}</div>`;
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest(".tip-x")) dlg.close(); });
     document.body.appendChild(dlg);
     dlg.showModal();
   }
 
+  function ask(mine) {
+    show("Choose your subject", "", `<h2>What do you study or teach?</h2><p>Your tips will match it.</p>
+      <div class="tip-opts">${ALL.map((c) => `<button type="button" data-course="${c}">${COURSE[c]}</button>`).join("")}</div>`);
+    dlg.querySelectorAll("[data-course]").forEach((b) => b.addEventListener("click", () => {
+      put(PREF, b.dataset.course);
+      build(b.dataset.course, mine);
+    }));
+  }
+
+  function build(course, mine) {
+    const list = TIPS[course.endsWith("cs") ? "cs" : "econ"];
+    const [title, tip, mistake, fix, q, opts, right, why, paths] = list[((day % list.length) + list.length) % list.length];
+    const choices = mine.length ? mine : ALL;
+    const subject = choices.length > 1
+      ? `<select class="tip-subject" aria-label="Subject for tips">${choices.map((c) => `<option value="${c}"${c === course ? " selected" : ""}>${COURSE[c]}</option>`).join("")}</select>`
+      : COURSE[course];
+    show(title, { "ig-econ": "amber", "a-econ": "plum", "ig-cs": "teal", "a-cs": "indigo" }[course],
+      `<p class="tip-kicker">${subject} · 40 seconds</p><h2>${esc(title)}</h2><p>${esc(tip)}</p>
+      <p class="tip-box"><b>Common mistake:</b> ${esc(mistake)}</p><p class="tip-box"><b>Try this:</b> ${esc(fix)}</p>
+      <p class="tip-q">${esc(q)}</p><div class="tip-opts">${opts.map((o, i) => `<button type="button" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+      <p class="tip-why" aria-live="polite"></p>
+      <a class="tip-link" href="${root}${course}/${paths[course.startsWith("ig") ? 0 : 1]}/">Open the lessons for this topic →</a>`);
+    dlg.querySelector(".tip-subject")?.addEventListener("change", (e) => {
+      put(PREF, e.target.value);
+      build(e.target.value, mine);
+      dlg.querySelector(".tip-subject").focus();
+    });
+    dlg.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => {
+      dlg.querySelectorAll("[data-i]").forEach((x) => x.removeAttribute("aria-pressed"));
+      b.setAttribute("aria-pressed", "true");
+      dlg.querySelector(".tip-why").textContent = (Number(b.dataset.i) === right ? "Yes. " : "Not quite. ") + why;
+    }));
+  }
+
+  // Once a day when signed out, and once more after signing in so the account sees its own subject.
   async function open(auto) {
-    const course = await pickCourse();
+    const { signedIn, mine } = await account();
+    const mark = `${stamp}|${signedIn ? "in" : "out"}`;
+    if (auto && get(KEY) === mark) return;
     // Never on top of another popup; try again on the next page instead.
     if (auto && document.querySelector("dialog[open]")) return;
-    build(course);
-    try { localStorage.setItem(KEY, stamp); } catch (e) {}
+    const course = pickCourse(mine);
+    if (course) build(course, mine); else ask(mine);
+    put(KEY, mark);
   }
 
   const foot = document.querySelector("footer.site p");
@@ -163,7 +195,5 @@
   }
 
   // Links to a section (sign-up, password reset, notify form) are left alone.
-  let seen = stamp;
-  try { seen = localStorage.getItem(KEY); } catch (e) {}
-  if (seen !== stamp && !location.hash) setTimeout(() => open(true), 800);
+  if (!location.hash) setTimeout(() => open(true), 800);
 })();
