@@ -1,4 +1,4 @@
-// Daily tip: one modal, opening by itself once a day for signed-in users only (visitors use the footer link), on the home, dashboard, course and chapter pages (never on lessons or assessments).
+// Daily tip: one modal, opening by itself once a day for signed-in users only (visitors use the footer link), on the pages build.py lists (never on lessons or assessments).
 // TIPS has one Economics and one Computer Science tip per day from START. Links are chapter pages: [IGCSE, A-Level].
 // After the last day the list repeats, so add to it (keep hooks fairly timeless).
 (function () {
@@ -196,4 +196,7 @@
 
   // Email sign-up and password links are left alone. Other #s (dashboard tabs) still get the tip.
   if (!location.hash.includes("type=")) setTimeout(() => open(true), 800);
+  // Signing in does not always load a new page (the admin stays on Profile), so watch for it too.
+  // The delay lets the page move on first, and Supabase must not be called from inside this callback.
+  window.Site?.sb?.auth.onAuthStateChange?.((event) => { if (event === "SIGNED_IN") setTimeout(() => open(true), 1500); });
 })();
