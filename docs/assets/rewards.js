@@ -1,5 +1,5 @@
-// Points, levels, streaks and badges on the student dashboard. Everything is worked out from what the site already saves
-// (lessons ticked, assessment and topic test attempts), so it includes past work and needs no database change.
+// Points, levels, streaks, weekly quests and badges on the student dashboard. Worked out from what the site saves
+// (lessons ticked, assessment and topic test attempts, days a daily tip was answered), so past work counts.
 (function () {
   const LEVELS = [[0, "Starter"], [50, "Explorer"], [150, "Learner"], [300, "Analyst"], [500, "Strategist"], [800, "Specialist"], [1200, "Expert"], [1800, "Master"]];
   const SHARED = "site.shared";
@@ -19,14 +19,32 @@
     return { now: run, best };
   }
 
-  function stats(me, done, attempts, tests, catalog) {
+  // Weeks start on Monday, local time.
+  const weekKey = (x) => { const d = new Date(x); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); };
+  // [label, target, bonus points, the dates that count towards it]
+  const quests = (lessons, tests, tipDates) => [
+    ["Finish 3 lessons", 3, 30, lessons.map(([, d]) => d)],
+    ["Score 70% or more on a topic test", 1, 40, tests.filter((t) => t.pct >= 70).map((t) => t.at)],
+    ["Answer 5 daily tips", 5, 20, tipDates],
+  ];
+
+  function stats(me, done, attempts, tests, catalog, tipDays = []) {
     const lessons = [...done.entries()].filter(([s]) => catalog.artifacts[s]);
     const passed = attempts.filter((a) => catalog.artifacts[a.slug] && a.pct >= (catalog.assessed?.[a.slug]?.pass ?? 80));
     const bestTest = {}; // retaking a test cannot farm points
     tests.forEach((t) => { bestTest[t.test] = Math.max(bestTest[t.test] ?? 0, t.pct); });
     const marks = Object.values(bestTest);
-    const points = lessons.length * 10 + passed.length * 20 + marks.reduce((n, p) => n + (p >= 70 ? 30 : 20), 0);
-    const run = streaks([...lessons.map(([, d]) => d), ...attempts.map((a) => a.at), ...tests.map((t) => t.at)].filter(Boolean));
+    const tipDates = [...new Set(tipDays)].map((d) => `${d}T12:00:00`);
+    const thisWeek = weekKey(new Date());
+    let bonus = 0;
+    const week = quests(lessons, tests, tipDates).map(([label, target, worth, dates]) => {
+      const per = {};
+      dates.filter(Boolean).forEach((d) => { per[weekKey(d)] = (per[weekKey(d)] || 0) + 1; });
+      bonus += worth * Object.values(per).filter((n) => n >= target).length;
+      return { label, target, worth, n: Math.min(target, per[thisWeek] || 0) };
+    });
+    const points = bonus + tipDates.length * 5 + lessons.length * 10 + passed.length * 20 + marks.reduce((n, p) => n + (p >= 70 ? 30 : 20), 0);
+    const run = streaks([...lessons.map(([, d]) => d), ...attempts.map((a) => a.at), ...tests.map((t) => t.at), ...tipDates].filter(Boolean));
     const topic = me.subjects.some((k) => catalog.courses[k]?.groups.some((g) => {
       const slugs = g.chapters.flatMap((c) => c.slugs);
       return slugs.length && slugs.every((s) => done.has(s));
@@ -45,11 +63,20 @@
       ["🏆", "Topic master", "Finish every lesson in one topic", topic],
       ["📣", "Spread the word", "Share Ascendant with a friend", shared],
     ];
-    return { points, run, badges };
+    return { points, run, badges, week };
   }
 
+  let last; // the arguments of the card on screen, so answering a tip can redraw it
+  document.addEventListener("tip-answered", (e) => {
+    const el = document.getElementById("rewards");
+    if (!el || !last) return;
+    last[5] = [...(last[5] || []), e.detail];
+    el.outerHTML = card(...last);
+  });
+
   function card(...args) {
-    const { points, run, badges } = stats(...args);
+    last = args;
+    const { points, run, badges, week } = stats(...args);
     let i = LEVELS.length - 1;
     while (points < LEVELS[i][0]) i--;
     const [from, name] = LEVELS[i], next = LEVELS[i + 1];
@@ -58,7 +85,9 @@
     return `<section class="card block rewards" id="rewards">
       <div class="row"><h3>Level ${i + 1} · ${name}</h3><span class="rw-streak">${run.now ? `🔥 ${run.now} day streak` : "Start a streak today"}</span></div>
       <div class="bar2" role="progressbar" aria-label="Points towards the next level" aria-valuenow="${width}" aria-valuemin="0" aria-valuemax="100"><i style="width:${width}%"></i></div>
-      <p class="hint">${next ? `${points} of ${next[0]} points to level ${i + 2}` : `${points} points, the top level`}. Lesson 10, topic test 20 (30 for 70% or more), assessment pass 20.</p>
+      <p class="hint">${next ? `${points} of ${next[0]} points to level ${i + 2}` : `${points} points, the top level`}. Lesson 10, topic test 20 (30 for 70% or more), assessment pass 20, daily tip 5.</p>
+      <p class="rw-title"><b>This week's quests</b> <span class="hint">new ones every Monday</span></p>
+      <ul class="rw-quests">${week.map((q) => `<li class="${q.n >= q.target ? "on" : ""}"><span><span aria-hidden="true">${q.n >= q.target ? "✓" : "○"}</span> ${q.label}</span><span class="hint">${q.n} / ${q.target} · +${q.worth}</span></li>`).join("")}</ul>
       <p class="rw-title"><b>Badges</b> <span class="hint">${got} of ${badges.length}</span></p>
       <ul class="rw-badges">${badges.map(([icon, label, how, on]) => `<li class="${on ? "on" : ""}" title="${how}"><span aria-hidden="true">${icon}</span><b>${label}</b><small>${on ? "Earned" : how}</small></li>`).join("")}</ul>
       <p class="rw-share"><button type="button" class="btn ghost" data-share>Share Ascendant</button> <span class="hint" aria-live="polite"></span></p></section>`;

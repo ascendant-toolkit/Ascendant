@@ -102,7 +102,19 @@
   const now = new Date();
   const day = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(...START)) / 864e5);
   const stamp = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-  let dlg;
+  let dlg, email = null;
+
+  // A signed-in answer counts once a day towards points and quests (rewards.js). Kept on this device too, per account.
+  function record() {
+    if (!email) return;
+    const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    try {
+      const k = `site.tip.days:${email}`, days = JSON.parse(localStorage.getItem(k) || "[]");
+      if (!days.includes(d)) localStorage.setItem(k, JSON.stringify([...days, d]));
+    } catch (e) {}
+    window.Site.sb?.from("tip_answers").upsert({ email, day: d }, { onConflict: "email,day", ignoreDuplicates: true }).then(() => {});
+    document.dispatchEvent(new CustomEvent("tip-answered", { detail: d }));
+  }
 
   const PREF = "site.tip.course", ALL = Object.keys(COURSE);
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -112,6 +124,7 @@
   async function account() {
     let me = null;
     try { me = await Promise.race([window.Site.whoami(), new Promise((r) => setTimeout(r, 10000))]); } catch (e) {}
+    email = (me && me.email) || null;
     const own = (me && me.subjects) || [], asked = (me && me.requested) || [];
     return { signedIn: !!me, mine: (own.length ? own : asked).filter((c) => COURSE[c]) };
   }
@@ -168,6 +181,7 @@
     dlg.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => {
       dlg.querySelectorAll("[data-i]").forEach((x) => x.removeAttribute("aria-pressed"));
       b.setAttribute("aria-pressed", "true");
+      record();
       dlg.querySelector(".tip-why").textContent = (Number(b.dataset.i) === right ? "Yes. " : "Not quite. ") + why;
     }));
   }

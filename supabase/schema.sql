@@ -2009,3 +2009,29 @@ alter table public.admin_teach_order enable row level security;
 drop policy if exists admin_teach_order_all on public.admin_teach_order;
 create policy admin_teach_order_all on public.admin_teach_order for all using (is_admin()) with check (is_admin());
 grant select, insert, update, delete on public.admin_teach_order to authenticated;
+
+
+-- ========== v22: daily tip answers (points and weekly quests on the student dashboard) ==========
+-- One row per account per day on which a tip question was answered.
+create table if not exists public.tip_answers (
+  email text not null check (email = lower(email)),
+  day   date not null,
+  primary key (email, day)
+);
+alter table public.tip_answers enable row level security;
+drop policy if exists tip_answers_select on public.tip_answers;
+create policy tip_answers_select on public.tip_answers for select using (email = my_key());
+drop policy if exists tip_answers_insert on public.tip_answers;
+-- only around today, so past days cannot be filled in (a day either side covers time zones)
+create policy tip_answers_insert on public.tip_answers for insert
+  with check (email = my_key() and day between current_date - 1 and current_date + 1);
+grant select, insert on public.tip_answers to authenticated;
+-- removing an account removes its rows
+create or replace function public._drop_tip_answers() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from tip_answers where email = old.email;
+  return old;
+end $$;
+drop trigger if exists profiles_drop_tip_answers on public.profiles;
+create trigger profiles_drop_tip_answers after delete on public.profiles for each row execute function public._drop_tip_answers();

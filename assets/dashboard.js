@@ -97,7 +97,7 @@
       <p class="msg" hidden></p><p class="hint">Your teacher gives you the code. They see your topic tests, assessments, lesson progress and homework.</p></section>`;
   }
 
-  function render(me, done, attempts, tests, reminders = [], hw = []) {
+  function render(me, done, attempts, tests, reminders = [], hw = [], tipDays = []) {
     const mine = me.subjects.filter((k) => catalog.courses[k]);
     const all = subjectSlugs(mine), total = all.size;
     const doneN = [...all].filter((s) => done.has(s)).length;
@@ -175,7 +175,7 @@
       ${reminderCard(reminders)}
       ${resume}
       <div class="stat-tiles">${tiles}</div>
-      ${window.Rewards ? window.Rewards.card(me, done, attempts, tests, catalog) : ""}
+      ${window.Rewards ? window.Rewards.card(me, done, attempts, tests, catalog, tipDays) : ""}
       ${mine.length ? `<h2 class="dash-h2">Your subjects</h2><div class="grid two">${subjectCards}</div>` : ""}
       <div class="grid two dash">${testsCard}${scoresCard}</div>
       <div class="grid two dash">${recentCard}${joinCard(me)}</div>`;
@@ -224,8 +224,11 @@
     catch (e) { root.innerHTML = `<div class="placeholder"><h2>Could not load</h2><p>Check your connection and refresh.</p></div>`; return; }
     // Teachers, tutors, co-teachers and admins get the teacher dashboard (assets/teacher.js).
     if (me.is_admin || me.is_teacher || me.is_school_teacher) { window.TeacherDash.run(root, me, S, catalog); return; }
-    const [done, a, t, r, h] = await Promise.all([S.loadProgress(), S.sb.rpc("my_attempts"), S.sb.rpc("my_test_attempts"), S.sb.rpc("my_reminders"), S.sb.rpc("my_homework")]);
-    render(me, done, a.data || [], t.data || [], r.data || [], h.data || []);
+    const [done, a, t, r, h, tip] = await Promise.all([S.loadProgress(), S.sb.rpc("my_attempts"), S.sb.rpc("my_test_attempts"), S.sb.rpc("my_reminders"), S.sb.rpc("my_homework"),
+      S.sb.from("tip_answers").select("day").eq("email", me.email)]);
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem(`site.tip.days:${me.email}`) || "[]"); } catch (e) {}
+    render(me, done, a.data || [], t.data || [], r.data || [], h.data || [], [...(tip.data || []).map((x) => x.day), ...local]);
   }
   boot();
 })();
