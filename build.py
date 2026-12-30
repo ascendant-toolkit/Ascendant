@@ -875,7 +875,7 @@ def build_dashboard():
             '<p class="hint">Loading your dashboard…</p></div>')
     write("dashboard/index.html", layout("Dashboard", body, "dashboard/", "dashboard",
                                           [("Home", ""), ("Dashboard", None)], auth=True,
-                                          extra=_scripts("trackerkit", "roster", "teacher", "dashboard")))
+                                          extra=_scripts("trackerkit", "roster", "teacher", "rewards", "dashboard")))
 
 
 def build_join():

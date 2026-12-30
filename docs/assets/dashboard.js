@@ -175,6 +175,7 @@
       ${reminderCard(reminders)}
       ${resume}
       <div class="stat-tiles">${tiles}</div>
+      ${window.Rewards ? window.Rewards.card(me, done, attempts, tests, catalog) : ""}
       ${mine.length ? `<h2 class="dash-h2">Your subjects</h2><div class="grid two">${subjectCards}</div>` : ""}
       <div class="grid two dash">${testsCard}${scoresCard}</div>
       <div class="grid two dash">${recentCard}${joinCard(me)}</div>`;
