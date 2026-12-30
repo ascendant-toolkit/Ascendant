@@ -132,8 +132,8 @@
     dlg.className = "tip-pop";
     if (accent) dlg.dataset.accent = accent;
     dlg.setAttribute("aria-label", label);
-    dlg.innerHTML = `<div class="tip-head"><span>Daily tip · ${esc(date)}</span><button type="button" class="tip-x" aria-label="Close">✕</button></div><div class="tip-body">${html}</div>`;
-    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest(".tip-x")) dlg.close(); });
+    dlg.innerHTML = `<div class="tip-head"><span>Daily tip · ${esc(date)}</span><button type="button" class="tip-x" aria-label="Close">✕</button></div><div class="tip-body">${html}</div><div class="tip-foot"><button type="button" class="tip-done">Close</button></div>`;
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest(".tip-x, .tip-done")) dlg.close(); });
     document.body.appendChild(dlg);
     dlg.showModal();
   }
@@ -156,8 +156,8 @@
       : COURSE[course];
     show(title, { "ig-econ": "amber", "a-econ": "plum", "ig-cs": "teal", "a-cs": "indigo" }[course],
       `<p class="tip-kicker">${subject} · 40 seconds</p><h2>${esc(title)}</h2><p>${esc(tip)}</p>
-      <p class="tip-box"><b>Common mistake:</b> ${esc(mistake)}</p><p class="tip-box"><b>Try this:</b> ${esc(fix)}</p>
-      <p class="tip-q">${esc(q)}</p><div class="tip-opts">${opts.map((o, i) => `<button type="button" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+      <div class="tip-pair"><p class="tip-box tip-bad"><b>✕ Common mistake</b>${esc(mistake)}</p><p class="tip-box tip-good"><b>✓ Try this</b>${esc(fix)}</p></div>
+      <p class="tip-q"><span>Quick check</span>${esc(q)}</p><div class="tip-opts">${opts.map((o, i) => `<button type="button" data-i="${i}">${esc(o)}</button>`).join("")}</div>
       <p class="tip-why" aria-live="polite"></p>
       <a class="tip-link" href="${root}${course}/${paths[course.startsWith("ig") ? 0 : 1]}/">Open the lessons for this topic →</a>`);
     dlg.querySelector(".tip-subject")?.addEventListener("change", (e) => {
