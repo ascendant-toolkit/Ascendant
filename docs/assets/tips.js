@@ -111,7 +111,7 @@
   // The account's own subjects (or the ones it has asked for); visitors and new accounts have none yet.
   async function account() {
     let me = null;
-    try { me = await Promise.race([window.Site.whoami(), new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+    try { me = await Promise.race([window.Site.whoami(), new Promise((r) => setTimeout(r, 10000))]); } catch (e) {}
     const own = (me && me.subjects) || [], asked = (me && me.requested) || [];
     return { signedIn: !!me, mine: (own.length ? own : asked).filter((c) => COURSE[c]) };
   }
@@ -194,6 +194,6 @@
     foot.append(" · ", b);
   }
 
-  // Links to a section (sign-up, password reset, notify form) are left alone.
-  if (!location.hash) setTimeout(() => open(true), 800);
+  // Email sign-up and password links are left alone. Other #s (dashboard tabs) still get the tip.
+  if (!location.hash.includes("type=")) setTimeout(() => open(true), 800);
 })();
