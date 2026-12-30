@@ -175,6 +175,8 @@ def layout(title, body, path, active, crumbs=None, accent=None, auth=False, extr
     acc = f' data-accent="{accent}"' if accent else ""
     gate = []  # course and chapter pages only list lesson titles; the lessons themselves are gated by their own shells
     full_title = title if title.startswith(SITE_TITLE) else f"{title} · {SITE_TITLE}"
+    if path.split("/")[0] in ("", "dashboard", *COURSES):
+        extra += f'<script src="{root}assets/tips.js"></script>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
