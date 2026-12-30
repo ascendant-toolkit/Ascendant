@@ -1,4 +1,4 @@
-// Daily tip: one modal, once a day, on the home, dashboard, course and chapter pages (never on lessons or assessments).
+// Daily tip: one modal, opening by itself once a day for signed-in users only (visitors use the footer link), on the home, dashboard, course and chapter pages (never on lessons or assessments).
 // TIPS has one Economics and one Computer Science tip per day from START. Links are chapter pages: [IGCSE, A-Level].
 // After the last day the list repeats, so add to it (keep hooks fairly timeless).
 (function () {
@@ -172,16 +172,16 @@
     }));
   }
 
-  // Once a day when signed out, and once more after signing in so the account sees its own subject.
+  // Opens by itself once a day, and only for a signed-in account.
   async function open(auto) {
     const { signedIn, mine } = await account();
-    const mark = `${stamp}|${signedIn ? "in" : "out"}`;
-    if (auto && get(KEY) === mark) return;
+    const mark = `${stamp}|in`;
+    if (auto && (!signedIn || get(KEY) === mark)) return;
     // Never on top of another popup; try again on the next page instead.
     if (auto && document.querySelector("dialog[open]")) return;
     const course = pickCourse(mine);
     if (course) build(course, mine); else ask(mine);
-    put(KEY, mark);
+    if (signedIn) put(KEY, mark);
   }
 
   const foot = document.querySelector("footer.site p");
