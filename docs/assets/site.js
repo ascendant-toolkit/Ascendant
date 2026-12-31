@@ -91,3 +91,13 @@ document.addEventListener("keydown", (e) => {
     if (fresh || upgrade) localStorage.setItem("site.attr", JSON.stringify({ ...now, r: now.s ? "" : r, l: location.pathname.slice(0, 160), t: Date.now() }));
   } catch (e) {}
 })();
+
+// An invite link (?ref=CODE) is remembered on this device until sign-up or checkout.
+(function () {
+  try {
+    const code = (new URLSearchParams(location.search).get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+    const old = JSON.parse(localStorage.getItem("site.ref") || "null");
+    if (code) localStorage.setItem("site.ref", JSON.stringify({ code, t: Date.now() }));
+    else if (old && Date.now() - old.t > 60 * 864e5) localStorage.removeItem("site.ref");
+  } catch (e) {}
+})();

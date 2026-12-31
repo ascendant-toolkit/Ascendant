@@ -2035,3 +2035,67 @@ begin
 end $$;
 drop trigger if exists profiles_drop_tip_answers on public.profiles;
 create trigger profiles_drop_tip_answers after delete on public.profiles for each row execute function public._drop_tip_answers();
+
+
+-- ========== v23: referrals, and gamification actions that follow the account between devices ==========
+-- One row per account. code is the account's own referral code; referred_by is the code of whoever invited them.
+create table if not exists public.referrals (
+  email       text primary key check (email = lower(email)),
+  code        text not null unique,
+  referred_by text,
+  shared_at   timestamptz,           -- the "Spread the word" badge
+  created_at  timestamptz not null default now()
+);
+-- One reward per referred account, written by the payment webhook when they first pay.
+create table if not exists public.referral_rewards (
+  referred    text primary key check (referred = lower(referred)),
+  referrer    text not null,
+  txn_id      text not null,
+  kind        text not null default 'pending' check (kind in ('pending', 'code', 'extended', 'cancelled')),
+  code        text,
+  discount_id text,
+  created_at  timestamptz not null default now()
+);
+alter table public.referrals enable row level security;        -- no policies: read through referral_me only
+alter table public.referral_rewards enable row level security; -- no policies: written by the webhook
+
+create or replace function public.referral_me(_code text default null) returns json
+language plpgsql security definer set search_path = public as $$
+declare e text := my_key(); r referrals; c text := upper(trim(coalesce(_code, auth.jwt() -> 'user_metadata' ->> 'ref', '')));
+begin
+  if e is null then raise exception 'Sign in first'; end if;
+  insert into referrals (email, code) values (e, upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)))
+    on conflict (email) do nothing;
+  select * into r from referrals where email = e;
+  -- an invite only counts for a new account that has never paid
+  if r.referred_by is null and c <> ''
+     and exists (select 1 from referrals where code = c and email <> e)
+     and not exists (select 1 from payments where email = e)
+     and not exists (select 1 from profiles where email = e and created_at < now() - interval '30 days') then
+    update referrals set referred_by = c where email = e;
+  end if;
+  return json_build_object('code', r.code, 'shared', r.shared_at is not null,
+    'rewards', coalesce((select json_agg(json_build_object('kind', kind, 'code', code, 'at', created_at) order by created_at desc)
+                           from referral_rewards where referrer = e and kind in ('code', 'extended')), '[]'::json));
+end $$;
+
+create or replace function public.mark_shared() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform referral_me();
+  update referrals set shared_at = coalesce(shared_at, now()) where email = my_key();
+end $$;
+revoke all on function public.referral_me(text) from public, anon;
+revoke all on function public.mark_shared() from public, anon;
+grant execute on function public.referral_me(text) to authenticated;
+grant execute on function public.mark_shared() to authenticated;
+
+-- removing an account removes its referral row
+create or replace function public._drop_referrals() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from referrals where email = old.email;
+  return old;
+end $$;
+drop trigger if exists profiles_drop_referrals on public.profiles;
+create trigger profiles_drop_referrals after delete on public.profiles for each row execute function public._drop_referrals();

@@ -5,6 +5,7 @@
 // Deploy with verify_jwt off: Paddle cannot send a Supabase JWT, the signature check below is the authentication.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { licenceFor, mergeLicence } from "./licence.ts";
+import { reward, withdraw, type Deps } from "./referral.ts";
 
 const GRACE_MS = 3 * 24 * 3600 * 1000; // covers renewal webhooks arriving a little after the period ends
 
@@ -166,6 +167,45 @@ async function fulfilTeacher(txn: any, cust: { email: string; name: string | nul
   await anon.auth.resetPasswordForEmail(email, { redirectTo: `${site}/profile/` });
 }
 
+async function paddleApi(method: string, path: string, body?: unknown): Promise<any> {
+  const base = Deno.env.get("PADDLE_ENV") === "live" ? "https://api.paddle.com" : "https://sandbox-api.paddle.com";
+  const r = await fetch(base + path, {
+    method,
+    headers: { Authorization: `Bearer ${Deno.env.get("PADDLE_API_KEY")}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) throw new Error(`Paddle ${method} ${path.split("?")[0]} failed: ${r.status} ${await r.text()}`);
+  return (await r.json()).data;
+}
+
+async function mail(to: string[], subject: string, html: string) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    signal: AbortSignal.timeout(3000),
+    headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: Deno.env.get("NOTIFY_FROM") ?? "Ascendant <onboarding@resend.dev>", to, subject, html }),
+  });
+  if (!res.ok) console.error("mail failed", res.status, await res.text());
+}
+
+const referralDeps: Deps = {
+  db, paddle: paddleApi, graceMs: GRACE_MS,
+  notify: (to, subject, html) => mail([to], subject, html).catch((e) => console.error("mail failed", e)),
+  alert: (note) => mail((Deno.env.get("NOTIFY_TO") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    "Action needed: referral reward", `<p>${esc(note)}</p>`).catch((e) => console.error("mail failed", e)),
+};
+
+// Referral work runs after the reply to Paddle and can never fail a payment.
+function later(work: () => Promise<void>) {
+  const job = work().catch((e) => console.error("referral", e));
+  (globalThis as any).EdgeRuntime?.waitUntil(job);
+}
+
+async function referralFor(txn: any) {
+  const { data: pay } = await db.from("payments").select("email, status").eq("txn_id", txn.id).maybeSingle();
+  if (pay?.status === "granted") await reward(referralDeps, txn, pay.email);
+}
+
 async function fulfil(txn: any) {
   const items: any[] = txn.items ?? [];
   const ids = items.map((i) => i.price?.id ?? i.price_id).filter(Boolean);
@@ -237,6 +277,7 @@ async function refund(adj: any) {
   const { data: pay } = await db.from("payments").select("*").eq("txn_id", adj.transaction_id).maybeSingle();
   if (!pay) return;
   await db.from("payments").update({ status: "refunded" }).eq("txn_id", pay.txn_id);
+  later(() => withdraw(referralDeps, pay.txn_id));
   const sid = /^school:(.+)$/.exec(pay.note ?? "")?.[1];
   if (sid) await db.from("schools").update({ expires_at: new Date().toISOString() }).eq("id", sid); // Teacher plan licence ends at once
   if (pay.product) {
@@ -253,7 +294,10 @@ Deno.serve(async (req) => {
   try {
     const ev = JSON.parse(raw);
     console.log("webhook", ev.event_type, ev.data?.id);
-    if (ev.event_type === "transaction.completed") await fulfil(ev.data);
+    if (ev.event_type === "transaction.completed") {
+      await fulfil(ev.data);
+      later(() => referralFor(ev.data));
+    }
     else if (ev.event_type === "adjustment.updated") await refund(ev.data);
     console.log("done", ev.event_type, `${Date.now() - t0}ms`);
     return new Response("ok");

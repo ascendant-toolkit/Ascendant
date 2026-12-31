@@ -778,6 +778,7 @@ LEGAL = {
         ("Your account", "You need an account to track progress and to use paid lessons. Keep your password private. Accounts are for one person: please do not share logins or the lesson content. If you are under 16, ask a parent or guardian to set up the account and any purchase."),
         ("What you are buying", "A paid plan gives you access to the lessons, assessments and practice for the subjects and tier you chose, for as long as your plan is active. Plans renew automatically each month or year until you cancel. Content is updated and improved over time, and we may add, change or retire individual items."),
         ("Prices, payment and tax", "Prices are shown in US dollars. Prices include VAT and sales tax, so the price you see is the price you pay. At checkout you are charged in your local currency. Our order process is conducted by our online reseller Paddle.com Market Limited. Paddle is the merchant of record for all orders: it sells the plan to you, handles payment, tax, invoices and refunds, and its <a href=\"https://www.paddle.com/legal/checkout-buyer-terms\">checkout buyer terms</a> apply to the purchase alongside these terms."),
+        ("Refer a friend", "Each account has a referral link and code. When someone new joins using yours and pays for a plan for the first time, you get one month free: if you already pay for a plan, your next payment moves back by one month; otherwise you get a code for one free month of a monthly plan, which can be used once and renews at the normal price unless cancelled. A free or refunded purchase earns nothing, and you cannot refer yourself. Free months have no cash value. We may withhold rewards that look like abuse, or change or end the offer."),
         ("Cancelling", "Cancel at any time from your Paddle receipt email or by contacting us. You keep access until the end of the period you have paid for, then the plan stops and you are not charged again. Refunds are covered in the <a href=\"../refunds/\">refund policy</a>."),
         ("Acceptable use", "Use the site for your own revision or teaching. Do not copy, resell, scrape or redistribute the lessons, assessments or answer material, and do not try to break or bypass the site's access controls."),
         ("Our content and your results", "The lessons are our own work, built around the published Cambridge syllabi. We take care to be accurate, but we cannot guarantee any exam result or that the material is free of errors. Always check the official syllabus and mark schemes for your exam series."),
@@ -785,7 +786,7 @@ LEGAL = {
         ("Changes and ending access", "We may update these terms; the date at the top shows the latest version. We may suspend an account that breaks these terms. Nothing in these terms limits any legal rights you have as a consumer."),
     ]),
     "privacy": ("Privacy notice", "What we collect, why, and who handles it.", [
-        ("What we collect", "Your name, email address, the subjects you study, your progress and assessment attempts, any message you send through the contact form, and your email and role (student, parent or teacher) if you join the launch-news list. If you buy a plan, Paddle collects your payment details and billing address; we receive your email, the plan and the payment status, but never your card number."),
+        ("What we collect", "Your name, email address, the subjects you study, your progress and assessment attempts, your daily tip answers, your referral code and whose code you joined with, any message you send through the contact form, and your email and role (student, parent or teacher) if you join the launch-news list. If you buy a plan, Paddle collects your payment details and billing address; we receive your email, the plan and the payment status, but never your card number."),
         ("Why we use it", "To run your account, unlock the lessons you have paid for, show your progress, reply to your messages and send account emails such as password resets. If you join the launch-news list, we use your email only to tell you about paid plans, launch offers and new content, and you can ask to be removed at any time. We do not sell your data and we do not use it for advertising."),
         ("Who handles it", "Supabase hosts our database and logins. Paddle processes payments as merchant of record. Resend delivers our account emails. GitHub hosts the website. Each handles data only to provide its service."),
         ("Cookies and storage", "We use your browser's local storage to keep you signed in and remember your progress. We do not use advertising or cross-site tracking cookies. If you arrive from a link with a campaign tag, such as utm_source, we keep that tag and the name of the site you came from in local storage on your device for up to 90 days. If you then create a free account, we save them with it, so we can see which of our posts brought people to the site. Nothing is shared with anyone else." + (" To see which pages are used, we use Cloudflare Web Analytics, which does not use cookies or local storage and does not build profiles of individual visitors." if CF_BEACON_TOKEN else "")),
@@ -852,7 +853,7 @@ def build_other_profile():
     body = (head("Profile", "Sign in, or manage your details, subjects and plan.", "Account")
             + '<div id="profile-root"><noscript>This page needs JavaScript.</noscript></div>')
     write("profile/index.html", layout("Profile", body, "profile/", "profile", [("Home", ""), ("Profile", None)],
-                                       auth=True, extra=_scripts("roster", "plan", "profile")))
+                                       auth=True, extra=_scripts("referral", "roster", "plan", "profile")))
 
 
 def _scripts(*names):
@@ -875,7 +876,7 @@ def build_dashboard():
             '<p class="hint">Loading your dashboard…</p></div>')
     write("dashboard/index.html", layout("Dashboard", body, "dashboard/", "dashboard",
                                           [("Home", ""), ("Dashboard", None)], auth=True,
-                                          extra=_scripts("trackerkit", "roster", "teacher", "rewards", "dashboard")))
+                                          extra=_scripts("trackerkit", "roster", "teacher", "referral", "rewards", "dashboard")))
 
 
 def build_join():
@@ -1112,6 +1113,7 @@ def build_pricing():
               "document.querySelectorAll('.cta-buy').forEach(function(b){b.addEventListener('click',async function(){"
               "var s=document.querySelector('.subj[data-plan='+b.dataset.plan+']'),id=pid(b.dataset.plan,s&&s.value);if(!id)return;"
               "var o={items:[{priceId:id,quantity:1}]};"
+              "try{var rf=JSON.parse(localStorage.getItem('site.ref')||'null');if(rf&&rf.code)o.customData={ref:rf.code};}catch(e){}"
               "var sd=null,today=new Date().toISOString().slice(0,10);(CFG.sale||[]).forEach(function(w){if(!sd&&w.until>=today&&w.ids[b.dataset.plan])sd=w.ids[b.dataset.plan];});if(sd)o.discountId=sd;else if(b.dataset.plan==='teacher'&&cycle==='m'&&CFG.teacherDiscount)o.discountId=CFG.teacherDiscount;"
               "try{var ses=window.Site&&await Site.session();if(ses&&ses.user.email)o.customer={email:ses.user.email};}catch(e){}"
               "Paddle.Checkout.open(o);});});sync();}"

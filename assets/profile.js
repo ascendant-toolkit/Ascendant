@@ -88,6 +88,8 @@
     });
   }
 
+  const storedRef = () => { try { return JSON.parse(localStorage.getItem("site.ref") || "null")?.code || ""; } catch (e) { return ""; } };
+
   // Free account. free_signup puts them on the roster, then Supabase sign-up emails a confirmation link.
   function viewSignUp() {
     root.innerHTML = `
@@ -96,6 +98,7 @@
           <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
           <label>Email<input type="email" name="email" autocomplete="email" required></label>
           <label>Choose a password <span class="hint">(at least 8 characters)</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+          <label>Referral code <span class="hint">(if a friend gave you one)</span><input name="ref" maxlength="16" autocomplete="off" value="${esc(storedRef())}"></label>
           <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
           <button class="btn" type="submit">Create account</button><p class="msg" hidden></p>
           <p class="hint">Free: open the sample lessons and exam technique samplers, save your progress, and join your teacher's class with a code. Full courses come with a <a href="${S.base}pricing/">plan</a>.</p>
@@ -115,7 +118,9 @@
       // If the v17 SQL has not been applied yet, the extra argument is unknown: sign up without it.
       if (e1 && /_attr|schema cache|could not find the function/i.test(e1.message)) ({ error: e1 } = await sb.rpc("free_signup", args));
       if (e1) { btn.disabled = false; return msg(m, e1.message, false); }
-      const { data, error: e2 } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL(S.base + "profile/", location.href).href } });
+      // The code is kept on the login itself, so confirming the email on another device does not lose it.
+      const ref = f.ref.value.trim().toUpperCase();
+      const { data, error: e2 } = await sb.auth.signUp({ email, password, options: { ...(ref && { data: { ref } }), emailRedirectTo: new URL(S.base + "profile/", location.href).href } });
       if (e2) {
         btn.disabled = false;
         return msg(m, /rate|limit|too many/i.test(e2.message) ? "Too many attempts. Wait a few minutes and try again." : e2.message, false);
@@ -259,7 +264,7 @@
         <form id="f-pw" class="inline"><label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
         <label>Confirm<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
         <button class="btn" type="submit">Change password</button><p class="msg" hidden></p></form>
-        <p><button class="btn ghost" id="signout">Sign out</button></p></section>`;
+        <p><button class="btn ghost" id="signout">Sign out</button></p></section><div id="refer-root"></div>`;
 
   const courseTitle = (p) => catalog.courses[p]?.title || (p === "school-all" ? "All subjects" : p);
   // ---------- student dashboard ----------
@@ -301,6 +306,7 @@
   }
 
   function wireAccount() {
+    window.Referral?.mount(S.me);
     root.querySelectorAll("[data-req],[data-cancel]").forEach((b) => b.addEventListener("click", async () => {
       b.disabled = true;
       const { error } = b.dataset.req ? await sb.rpc("request_subject", { subject: b.dataset.req }) : await sb.rpc("cancel_request", { subject: b.dataset.cancel });

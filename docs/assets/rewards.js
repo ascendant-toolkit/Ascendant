@@ -2,7 +2,6 @@
 // (lessons ticked, assessment and topic test attempts, days a daily tip was answered), so past work counts.
 (function () {
   const LEVELS = [[0, "Starter"], [50, "Explorer"], [150, "Learner"], [300, "Analyst"], [500, "Strategist"], [800, "Specialist"], [1200, "Expert"], [1800, "Master"]];
-  const SHARED = "site.shared";
   const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
   // Days in a row with some work. A quiet Saturday or Sunday does not break a run, and today is not over yet.
@@ -28,7 +27,7 @@
     ["Answer 5 daily tips", 5, 20, tipDates],
   ];
 
-  function stats(me, done, attempts, tests, catalog, tipDays = []) {
+  function stats(me, done, attempts, tests, catalog, tipDays = [], ref = null) {
     const lessons = [...done.entries()].filter(([s]) => catalog.artifacts[s]);
     const passed = attempts.filter((a) => catalog.artifacts[a.slug] && a.pct >= (catalog.assessed?.[a.slug]?.pass ?? 80));
     const bestTest = {}; // retaking a test cannot farm points
@@ -49,8 +48,7 @@
       const slugs = g.chapters.flatMap((c) => c.slugs);
       return slugs.length && slugs.every((s) => done.has(s));
     }));
-    let shared = false;
-    try { shared = !!localStorage.getItem(SHARED); } catch (e) {}
+    const shared = !!ref?.shared;
     const badges = [
       ["🚀", "First lesson", "Finish a lesson", lessons.length >= 1],
       ["📚", "10 lessons", "Finish 10 lessons", lessons.length >= 10],
@@ -90,6 +88,7 @@
       <ul class="rw-quests">${week.map((q) => `<li class="${q.n >= q.target ? "on" : ""}"><span><span aria-hidden="true">${q.n >= q.target ? "✓" : "○"}</span> ${q.label}</span><span class="hint">${q.n} / ${q.target} · +${q.worth}</span></li>`).join("")}</ul>
       <p class="rw-title"><b>Badges</b> <span class="hint">${got} of ${badges.length}</span></p>
       <ul class="rw-badges">${badges.map(([icon, label, how, on]) => `<li class="${on ? "on" : ""}" title="${how}"><span aria-hidden="true">${icon}</span><b>${label}</b><small>${on ? "Earned" : how}</small></li>`).join("")}</ul>
+      <p class="hint">Invite a friend with your link: when they pay for a plan, you get one month free.</p>
       <p class="rw-share"><button type="button" class="btn ghost" data-share>Share Ascendant</button> <span class="hint" aria-live="polite"></span></p></section>`;
   }
 
@@ -97,12 +96,12 @@
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("#rewards [data-share]");
     if (!b) return;
-    const url = window.Site.base, note = b.parentElement.querySelector(".hint");
+    const ref = last?.[6], url = ref ? window.Referral.link(ref.code) : new URL(window.Site.base, location.href).href, note = b.parentElement.querySelector(".hint");
     try {
       if (navigator.share) await navigator.share({ title: "Ascendant", text: "Interactive Cambridge IGCSE and A-Level lessons", url });
       else { await navigator.clipboard.writeText(url); note.textContent = "Link copied. Paste it to a friend."; }
     } catch (err) { return; }
-    try { localStorage.setItem(SHARED, "1"); } catch (err) {}
+    if (ref) { ref.shared = true; window.Site.sb.rpc("mark_shared").then(() => {}); }
     const li = document.querySelector("#rewards .rw-badges li:last-child");
     li.classList.add("on"); li.querySelector("small").textContent = "Earned";
   });
