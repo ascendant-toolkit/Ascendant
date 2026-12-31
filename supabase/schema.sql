@@ -2099,3 +2099,118 @@ begin
 end $$;
 drop trigger if exists profiles_drop_referrals on public.profiles;
 create trigger profiles_drop_referrals after delete on public.profiles for each row execute function public._drop_referrals();
+
+
+-- ========== v24: monthly newsletter (opt-in only) ==========
+create table if not exists public.newsletter_subs (
+  email     text primary key check (email = lower(email)),
+  token     uuid not null unique default gen_random_uuid(),  -- the unsubscribe link
+  joined_at timestamptz not null default now(),
+  left_at   timestamptz
+);
+create table if not exists public.newsletter_issues (
+  id         bigserial primary key,
+  subject    text not null check (length(subject) between 1 and 200),
+  body       text not null check (length(body) <= 20000),
+  created_at timestamptz not null default now(),
+  sent_at    timestamptz
+);
+create table if not exists public.newsletter_sends (
+  issue_id bigint not null references public.newsletter_issues (id) on delete cascade,
+  email    text not null,
+  sent_at  timestamptz not null default now(),
+  primary key (issue_id, email)
+);
+alter table public.newsletter_subs   enable row level security;  -- no policies: functions below only
+alter table public.newsletter_sends  enable row level security;
+alter table public.newsletter_issues enable row level security;
+drop policy if exists newsletter_issues_admin on public.newsletter_issues;
+create policy newsletter_issues_admin on public.newsletter_issues for all using (is_admin()) with check (is_admin());
+grant select, insert, update on public.newsletter_issues to authenticated;
+grant usage on sequence public.newsletter_issues_id_seq to authenticated;
+
+-- The news form and the sign-up tick box. Someone who unsubscribed stays unsubscribed: only they can rejoin, signed in.
+create or replace function public.news_join(_email text, _role text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(trim(coalesce(_email, '')));
+begin
+  if e !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' or length(e) > 254 then raise exception 'Enter a valid email address'; end if;
+  insert into waitlist (email, role) values (e, case when _role in ('student', 'parent', 'teacher') then _role end) on conflict do nothing;
+  insert into newsletter_subs (email) values (e) on conflict (email) do nothing;
+end $$;
+-- The signed-in account's own tick box, keyed on the address they sign in with.
+create or replace function public.news_me() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from newsletter_subs where email = lower(auth.jwt() ->> 'email') and left_at is null)
+$$;
+create or replace function public.news_set(_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(auth.jwt() ->> 'email');
+begin
+  if e is null then raise exception 'Sign in first'; end if;
+  if _on then
+    insert into newsletter_subs (email) values (e) on conflict (email) do update set left_at = null, joined_at = now();
+  else
+    update newsletter_subs set left_at = now() where email = e and left_at is null;
+  end if;
+end $$;
+create or replace function public.news_leave(_token uuid) returns void
+language sql security definer set search_path = public as $$
+  update newsletter_subs set left_at = coalesce(left_at, now()) where token = _token
+$$;
+create or replace function public.admin_news_count(_issue bigint) returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'Admin only'; end if;
+  return (select json_build_object('subscribers', count(*),
+            'waiting', count(*) filter (where not exists (select 1 from newsletter_sends x where x.issue_id = _issue and x.email = s.email)))
+          from newsletter_subs s where left_at is null);
+end $$;
+-- Marks the next batch as sent and returns it, so two clicks cannot email anyone twice. Send function only.
+create or replace function public.news_claim(_issue bigint, _n int) returns table (email text, token uuid)
+language sql security definer set search_path = public as $$
+  with due as (
+    select s.email, s.token from newsletter_subs s
+    where s.left_at is null and not exists (select 1 from newsletter_sends x where x.issue_id = _issue and x.email = s.email)
+    order by s.joined_at limit _n
+  ), claimed as (
+    insert into newsletter_sends (issue_id, email) select _issue, due.email from due on conflict do nothing returning newsletter_sends.email
+  )
+  select due.email, due.token from due join claimed using (email)
+$$;
+revoke all on function public.news_claim(bigint, int) from public, anon, authenticated;
+grant execute on function public.news_claim(bigint, int) to service_role;
+revoke all on function public.news_set(boolean), public.news_me(), public.admin_news_count(bigint) from public, anon;
+grant execute on function public.news_set(boolean), public.news_me(), public.admin_news_count(bigint) to authenticated;
+grant execute on function public.news_join(text, text), public.news_leave(uuid) to anon, authenticated;
+
+create or replace function public._drop_newsletter() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from newsletter_subs where email = old.email;
+  return old;
+end $$;
+drop trigger if exists profiles_drop_newsletter on public.profiles;
+create trigger profiles_drop_newsletter after delete on public.profiles for each row execute function public._drop_newsletter();
+
+-- anyone already on the launch-news list agreed to news and offers
+insert into public.newsletter_subs (email) select lower(email) from public.waitlist on conflict do nothing;
+
+-- first draft, to edit on the Newsletter page
+insert into public.newsletter_issues (subject, body)
+select 'What''s new on Ascendant: January', $news$Happy new year. Here is what has changed on Ascendant and one idea to try this month.
+
+## What's new
+- A daily tip when you sign in, matched to your subjects, with a quick question to check yourself.
+- Points, levels, streaks, badges and three weekly quests on the student dashboard.
+- Refer a friend: when someone joins through your link and pays for a plan, you get one month free.
+- New printable checklists and posters for A-Level Economics.
+
+## Try this month
+Pick one topic you found hard before the break. Write what you remember on a blank page first, then open the lesson and fill the gaps in another colour. The second colour could show you what to revise next.
+
+## Coming up
+May and June exams may feel far off, but one topic a week from now could leave time for past papers in April.
+
+[Open Ascendant](https://ascendant.academy/)$news$
+where not exists (select 1 from public.newsletter_issues);

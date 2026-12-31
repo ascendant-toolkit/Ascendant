@@ -99,6 +99,7 @@
           <label>Email<input type="email" name="email" autocomplete="email" required></label>
           <label>Choose a password <span class="hint">(at least 8 characters)</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
           <label>Referral code <span class="hint">(if a friend gave you one)</span><input name="ref" maxlength="16" autocomplete="off" value="${esc(storedRef())}"></label>
+          <label class="chk"><input type="checkbox" name="news"> Email me the monthly newsletter: what is new, a study tip and offers.</label>
           <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
           <button class="btn" type="submit">Create account</button><p class="msg" hidden></p>
           <p class="hint">Free: open the sample lessons and exam technique samplers, save your progress, and join your teacher's class with a code. Full courses come with a <a href="${S.base}pricing/">plan</a>.</p>
@@ -118,6 +119,7 @@
       // If the v17 SQL has not been applied yet, the extra argument is unknown: sign up without it.
       if (e1 && /_attr|schema cache|could not find the function/i.test(e1.message)) ({ error: e1 } = await sb.rpc("free_signup", args));
       if (e1) { btn.disabled = false; return msg(m, e1.message, false); }
+      if (f.news.checked) await sb.rpc("news_join", { _email: email });
       // The code is kept on the login itself, so confirming the email on another device does not lose it.
       const ref = f.ref.value.trim().toUpperCase();
       const { data, error: e2 } = await sb.auth.signUp({ email, password, options: { ...(ref && { data: { ref } }), emailRedirectTo: new URL(S.base + "profile/", location.href).href } });
@@ -264,7 +266,7 @@
         <form id="f-pw" class="inline"><label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
         <label>Confirm<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
         <button class="btn" type="submit">Change password</button><p class="msg" hidden></p></form>
-        <p><button class="btn ghost" id="signout">Sign out</button></p></section><div id="refer-root"></div>`;
+        <p><button class="btn ghost" id="signout">Sign out</button></p></section><div id="refer-root"></div><div id="news-root"></div>`;
 
   const courseTitle = (p) => catalog.courses[p]?.title || (p === "school-all" ? "All subjects" : p);
   // ---------- student dashboard ----------
@@ -307,6 +309,7 @@
 
   function wireAccount() {
     window.Referral?.mount(S.me);
+    window.News?.mount();
     root.querySelectorAll("[data-req],[data-cancel]").forEach((b) => b.addEventListener("click", async () => {
       b.disabled = true;
       const { error } = b.dataset.req ? await sb.rpc("request_subject", { subject: b.dataset.req }) : await sb.rpc("cancel_request", { subject: b.dataset.cancel });

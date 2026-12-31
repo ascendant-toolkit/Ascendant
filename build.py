@@ -92,7 +92,7 @@ def rel_root(path):
 SITE_URL = "https://ascendant.academy/"
 HOME_TITLE = "Ascendant: interactive Cambridge IGCSE and A-Level Economics and Computer Science lessons"
 SITE_DESC = "Interactive Cambridge IGCSE and A-Level lessons for popular subjects, starting with Economics and Computer Science, with marked assessments."
-PRIVATE = {"blog", "marketing", "dashboard", "profile", "plan", "progress", "assess", "tests"}
+PRIVATE = {"blog", "marketing", "newsletter", "unsubscribe", "dashboard", "profile", "plan", "progress", "assess", "tests"}
 SITEMAP = []
 
 
@@ -645,7 +645,7 @@ NOTIFY = """<section class="sec" id="notify" aria-labelledby="nf"><div class="fr
 <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
 <label>I am a<select name="role"><option value="student">Student</option><option value="parent">Parent</option><option value="teacher">Teacher</option></select></label>
 <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
-<label class="chk consent"><input type="checkbox" name="consent" required> Email me about offers and new content. No spam, and you can opt out any time.</label>
+<label class="chk consent"><input type="checkbox" name="consent" required> Email me the newsletter, with offers and new content. No spam, and you can unsubscribe any time.</label>
 <button class="btn" type="submit">Notify me</button><p class="msg" hidden role="status"></p></form></div></section>"""
 
 
@@ -731,7 +731,7 @@ def build_marketing():
     body = (head("Marketing", "The weekly rhythm: the Big Idea, the daily posts and the daily engagement.", "Admin")
             + '<section class="sec" id="mk-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
             '<iframe id="mk-frame" title="Weekly marketing rhythm" style="display:none;width:100%;border:0" data-src="rhythm.html"></iframe>'
-            '<section class="sec" id="mk-src" hidden><div class="mk-card"><div class="mk-head"><h2>Free sign-ups by source</h2><p class="hint">Last 90 days. Source is the campaign tag on the link, else the site they came from, else direct.</p></div><div id="mk-src-body" class="hint">Loading&hellip;</div></div></section>')
+            '<section class="sec" id="mk-src" hidden><p><a class="btn" href="../newsletter/">Write the newsletter</a></p><div class="mk-card"><div class="mk-head"><h2>Free sign-ups by source</h2><p class="hint">Last 90 days. Source is the campaign tag on the link, else the site they came from, else direct.</p></div><div id="mk-src-body" class="hint">Loading&hellip;</div></div></section>')
     script = ("<script>(function(){var f=document.getElementById('mk-frame'),g=document.getElementById('mk-gate');"
               "function go(){Site.whoami().then(function(){if(Site.me&&Site.me.is_admin){f.src=f.dataset.src;f.style.display='block';g.hidden=true;"
               "f.onload=function(){try{f.style.height=f.contentDocument.documentElement.scrollHeight+'px'}catch(e){}};src()}})}"
@@ -744,6 +744,29 @@ def build_marketing():
               "b.className='';b.innerHTML='<div class=\\'mk-total\\'><b>'+tot+'</b><span>free sign-up'+(tot===1?'':'s')+'</span></div><table class=\\'mk-table\\'><thead><tr><th>Source</th><th>Medium</th><th>Campaign</th><th>Sign-ups</th></tr></thead><tbody>'+d.map(function(x){return '<tr><td><span class=\\'mk-pill\\'>'+e(x.source)+'</span></td><td>'+dash(x.medium)+'</td><td>'+dash(x.campaign)+'</td><td class=\\'mk-n\\'><span class=\\'mk-bar\\' style=\\'width:'+Math.max(6,Math.round(100*Number(x.signups)/max))+'%\\'></span><b>'+x.signups+'</b></td></tr>'}).join('')+'</tbody></table>'})}"
               "if(window.Site&&Site.whoami)go();else window.addEventListener('load',go)})()</script>")
     write("marketing/index.html", layout("Marketing", body, "marketing/", "marketing", [("Home", ""), ("Marketing", None)], extra=script))
+
+
+def build_newsletter():
+    """The admin's newsletter editor at /newsletter/ (nothing on it works without an admin sign-in) and the
+    unsubscribe page that every issue links to."""
+    body = (head("Newsletter", "Write, preview and send the monthly newsletter.", "Admin")
+            + '<section class="sec" id="news-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
+            '<section class="sec" id="news-admin" hidden><div class="free-card"><form id="news-form" class="joinform">'
+            '<label>Issue<select id="news-pick"></select></label>'
+            '<label>Subject<input name="subject" maxlength="200"></label>'
+            '<label>Text<textarea name="body" rows="18" maxlength="20000"></textarea></label>'
+            '<p class="hint">Start a line with ## for a heading or - for a list item. Links: [words](https://address). Leave a blank line between paragraphs.</p>'
+            '<p class="hint" id="news-count"></p>'
+            '<p><button type="button" class="btn ghost" id="news-save">Save</button> <button type="button" class="btn ghost" id="news-see">Preview</button> '
+            '<button type="button" class="btn ghost" id="news-test">Email me a test</button> <button type="button" class="btn" id="news-send">Send</button></p>'
+            '<p class="msg" hidden role="status"></p></form></div>'
+            '<iframe id="news-preview" title="Email preview" sandbox hidden style="width:100%;height:640px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:16px"></iframe></section>')
+    write("newsletter/index.html", layout("Newsletter", body, "newsletter/", "marketing", [("Home", ""), ("Marketing", "marketing/"), ("Newsletter", None)],
+                                          extra='<script src="../assets/newsletter.js"></script>'))
+    off = (head("Unsubscribe", "Stop getting the Ascendant newsletter.", "Newsletter")
+           + '<section class="sec"><p><button type="button" class="btn" id="news-leave">Unsubscribe me</button></p><p class="msg" id="news-leave-msg" hidden role="status"></p></section>')
+    write("unsubscribe/index.html", layout("Unsubscribe", off, "unsubscribe/", "", [("Home", ""), ("Unsubscribe", None)],
+                                           extra='<script src="../assets/newsletter.js"></script>'))
 
 
 def build_contact():
@@ -786,8 +809,8 @@ LEGAL = {
         ("Changes and ending access", "We may update these terms; the date at the top shows the latest version. We may suspend an account that breaks these terms. Nothing in these terms limits any legal rights you have as a consumer."),
     ]),
     "privacy": ("Privacy notice", "What we collect, why, and who handles it.", [
-        ("What we collect", "Your name, email address, the subjects you study, your progress and assessment attempts, your daily tip answers, your referral code and whose code you joined with, any message you send through the contact form, and your email and role (student, parent or teacher) if you join the launch-news list. If you buy a plan, Paddle collects your payment details and billing address; we receive your email, the plan and the payment status, but never your card number."),
-        ("Why we use it", "To run your account, unlock the lessons you have paid for, show your progress, reply to your messages and send account emails such as password resets. If you join the launch-news list, we use your email only to tell you about paid plans, launch offers and new content, and you can ask to be removed at any time. We do not sell your data and we do not use it for advertising."),
+        ("What we collect", "Your name, email address, the subjects you study, your progress and assessment attempts, your daily tip answers, your referral code and whose code you joined with, any message you send through the contact form, and your email and role (student, parent or teacher) if you join the newsletter list. If you buy a plan, Paddle collects your payment details and billing address; we receive your email, the plan and the payment status, but never your card number."),
+        ("Why we use it", "To run your account, unlock the lessons you have paid for, show your progress, reply to your messages and send account emails such as password resets. If you join the newsletter list, we use your email only to send news about the site, study tips and offers. Every email has an unsubscribe link, and signed-in members can also turn it off on their Profile page. We do not sell your data and we do not use it for advertising."),
         ("Who handles it", "Supabase hosts our database and logins. Paddle processes payments as merchant of record. Resend delivers our account emails. GitHub hosts the website. Each handles data only to provide its service."),
         ("Cookies and storage", "We use your browser's local storage to keep you signed in and remember your progress. We do not use advertising or cross-site tracking cookies. If you arrive from a link with a campaign tag, such as utm_source, we keep that tag and the name of the site you came from in local storage on your device for up to 90 days. If you then create a free account, we save them with it, so we can see which of our posts brought people to the site. Nothing is shared with anyone else." + (" To see which pages are used, we use Cloudflare Web Analytics, which does not use cookies or local storage and does not build profiles of individual visitors." if CF_BEACON_TOKEN else "")),
         ("How long we keep it", "While your account exists. Payment records are kept as long as tax and accounting rules require. Ask us to delete your account and we will remove your data, except records we are legally required to keep."),
@@ -853,7 +876,7 @@ def build_other_profile():
     body = (head("Profile", "Sign in, or manage your details, subjects and plan.", "Account")
             + '<div id="profile-root"><noscript>This page needs JavaScript.</noscript></div>')
     write("profile/index.html", layout("Profile", body, "profile/", "profile", [("Home", ""), ("Profile", None)],
-                                       auth=True, extra=_scripts("referral", "roster", "plan", "profile")))
+                                       auth=True, extra=_scripts("referral", "newsletter", "roster", "plan", "profile")))
 
 
 def _scripts(*names):
@@ -1681,6 +1704,7 @@ def build_site():
     build_other_profile()
     build_contact()
     build_marketing()
+    build_newsletter()
     build_blog()
     build_legal()
     build_schools()
