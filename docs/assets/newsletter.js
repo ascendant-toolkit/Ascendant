@@ -1,4 +1,4 @@
-// Monthly newsletter: the account's tick box on Profile, the unsubscribe page, and the admin's editor.
+// Weekly newsletter: the account's tick box on Profile, the unsubscribe page, and the admin's editor.
 (function () {
   const S = window.Site;
   const $ = (s) => document.querySelector(s);
@@ -10,7 +10,7 @@
     const { data, error } = await S.sb.rpc("news_me");
     if (error) return;
     el.innerHTML = `<section class="card block"><h3>Newsletter</h3>
-      <label class="chk"><input type="checkbox"${data ? " checked" : ""}> Email me the monthly newsletter: what is new, a study tip and offers.</label>
+      <label class="chk"><input type="checkbox"${data ? " checked" : ""}> Email me the weekly newsletter: what is new, a study tip and offers.</label>
       <label class="chk" data-personal hidden><input type="checkbox"> Include my progress, scores and next steps in it.</label>
       <p class="msg" aria-live="polite" hidden></p></section>`;
     const box = el.querySelector("input"), msg = el.querySelector(".msg");

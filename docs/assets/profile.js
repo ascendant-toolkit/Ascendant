@@ -99,7 +99,7 @@
           <label>Email<input type="email" name="email" autocomplete="email" required></label>
           <label>Choose a password <span class="hint">(at least 8 characters)</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
           <label>Referral code <span class="hint">(if a friend gave you one)</span><input name="ref" maxlength="16" autocomplete="off" value="${esc(storedRef())}"></label>
-          <label class="chk"><input type="checkbox" name="news"> Email me the monthly newsletter: what is new, a study tip and offers.</label>
+          <label class="chk"><input type="checkbox" name="news"> Email me the weekly newsletter: what is new, a study tip and offers.</label>
           <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
           <button class="btn" type="submit">Create account</button><p class="msg" hidden></p>
           <p class="hint">Free: open the sample lessons and exam technique samplers, save your progress, and join your teacher's class with a code. Full courses come with a <a href="${S.base}pricing/">plan</a>.</p>

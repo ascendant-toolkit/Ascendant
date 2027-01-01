@@ -24,6 +24,6 @@ test("countdown counts from the send day and drops out once passed; quotes are s
   const body = "## Exams\n{countdown 2027-04-26 | to go}\n> Think first";
   const h = render(body, "u", Date.parse("2027-04-24T08:00:00Z"));
   assert.match(h, />2<\/div><div[^>]*>days to go</);
-  assert.match(h, /border-left:3px solid[^>]*>Think first<\/p>/);
+  assert.match(h, /border-left:3px solid[^>]*>&ldquo;Think first&rdquo;<\/p>/);
   assert.ok(!render(body, "u", Date.parse("2027-05-01")).includes("to go<"));
 });

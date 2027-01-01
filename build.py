@@ -749,7 +749,7 @@ def build_marketing():
 def build_newsletter():
     """The admin's newsletter editor at /newsletter/ (nothing on it works without an admin sign-in) and the
     unsubscribe page that every issue links to."""
-    body = (head("Newsletter", "Write, preview and send the monthly newsletter.", "Admin")
+    body = (head("Newsletter", "Write, preview and send the weekly newsletter.", "Admin")
             + '<section class="sec" id="news-gate"><p class="hint">This page is for the site admin. Sign in to see it.</p></section>'
             '<section class="sec" id="news-admin" hidden><div class="free-card"><form id="news-form" class="joinform">'
             '<p class="hint">Students also get their own progress card above your sections. Preview and test sends show a made-up student.</p><label>Issue<select id="news-pick"></select></label>'

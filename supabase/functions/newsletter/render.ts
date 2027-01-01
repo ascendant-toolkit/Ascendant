@@ -41,7 +41,7 @@ function blocks(lines: string[], colour: string, now: number): string {
     const count = line.trim().match(/^\{countdown (\d{4}-\d{2}-\d{2}) \| ([^}]+)\}$/);
     if (!line.trim()) flush();
     else if (count) { flush(); out.push(countdown(count[1], count[2], colour, now)); }
-    else if (line.startsWith("> ")) { flush(); out.push(`<p style="margin:0 0 12px;padding-left:14px;border-left:3px solid ${colour};font-size:18px;line-height:1.55;color:${INK}">${inline(line.slice(2), colour)}</p>`); }
+    else if (line.startsWith("> ")) { flush(); out.push(`<p style="margin:0 0 12px;padding-left:14px;border-left:3px solid ${colour};font-size:15px;line-height:1.65;color:${INK}">&ldquo;${inline(line.slice(2), colour)}&rdquo;</p>`); }
     else if (alone) { flush(); out.push(button(alone[1], alone[2], colour)); }
     else if (line.startsWith("- ")) { if (para.length) flush(); list.push(line.slice(2)); }
     else { if (list.length) flush(); para.push(line); }
