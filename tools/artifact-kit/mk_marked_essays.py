@@ -498,6 +498,8 @@ svg .dot1{fill:var(--accent)} svg .dot2{fill:var(--bad)} svg .dot3{fill:var(--go
 @media (max-width:640px){.tablist{position:static}}
 @media print{.tablist{display:none}[role=tabpanel][hidden]{display:block}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* keep within a phone screen */
+@media(max-width:520px){table.tb.sum{display:block;overflow-x:auto}}
 '''
 
 JS = r'''

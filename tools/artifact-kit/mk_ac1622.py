@@ -252,6 +252,8 @@ const BN = [["Choice of symbols", "&lt;symbol&gt; ::= $ | % | &amp; | @ | #", "S
   ("Terminal", "A character that appears as written."), ("Non-terminal", "A named rule in angle brackets."), ("Loop", "One or more repeats."), ("Bypass", "Optional element.")])
 
 DSYM = sx("symbol", A(*[T(c) for c in "$%&@#"]))
+# keep long terms within a phone screen
+learn = "<style>@media(max-width:520px){li .bx{white-space:normal}}</style>" + learn
 build("ac1622", "ac-16-2-2-syntax-diagrams-bnf", "Syntax Diagrams and BNF", EYA("16.2.2"),
   "How to read and draw syntax diagrams and write Backus-Naur Form, including recursion for repetition; animations, a string checker and the real Paper 3 questions from 2021 to 2025.",
   dict(sub=CBK("Chapter 16 · System software, section 16.2 Translation software"), **tabs(learn, watch, explore, practise, real, exam, tips)), "const DSYM = " + json.dumps(DSYM) + ", DNUM = " + json.dumps(D_NUM24) + ", DWORD = " + json.dumps(sx("word", A(R("letter"), S(R("word"), R("letter"))))) + ", DCODE = " + json.dumps(D_CODE24) + ";\n" + js)
