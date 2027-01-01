@@ -2,7 +2,7 @@
 // "## Label | Title" sets the small label above a title; a link alone on its line becomes a button.
 // Tables and inline styles because Outlook and Gmail ignore most modern CSS.
 const SITE = "https://ascendant.academy";
-const NAVY = "#0b1020", INK = "#0f172a", MUTED = "#5b6478", BORDER = "#e6e9f0", BG = "#f4f6fa";
+const HEADER = "#eaf0ff", INK = "#0f172a", MUTED = "#5b6478", BORDER = "#e6e9f0", BG = "#f4f6fa";
 const COLOURS = ["#3b5bdb", "#0f8a6c", "#b45309", "#7c3aed"]; // cards take these in turn
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const LINK = /\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/;
@@ -56,11 +56,11 @@ export function render(body: string, unsubscribe: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
     `<body style="margin:0;padding:0;background:${BG}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG}"><tr><td align="center">` +
     `<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;text-align:left">` +
-    `<tr><td bgcolor="${NAVY}" style="background:${NAVY} linear-gradient(120deg,${NAVY} 55%,#1e2f6b);border-radius:0 0 16px 16px;padding:36px 28px;font-family:${FONT}">` +
-    `<a href="${tag(SITE + "/")}" style="text-decoration:none"><img src="${SITE}/assets/apple-touch-icon.png" width="44" height="44" alt="" style="display:block;border-radius:10px;border:1px solid #2b3a63">` +
-    `<div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#5ee6a8;margin-top:16px">THE MONTHLY BRIEFING</div>` +
-    `<div style="font-size:34px;line-height:1.1;font-weight:800;color:#ffffff;margin:8px 0 10px">Ascendant</div>` +
-    `<div style="font-size:14px;color:#aab3c7">IGCSE and A-Level Economics and Computer Science.</div></a></td></tr>` +
+    `<tr><td bgcolor="${HEADER}" style="background:${HEADER} linear-gradient(120deg,#f8faff 40%,#dde7ff);border:1px solid #d5defa;border-top:0;border-radius:0 0 16px 16px;padding:36px 28px;font-family:${FONT}">` +
+    `<a href="${tag(SITE + "/")}" style="text-decoration:none"><img src="${SITE}/assets/apple-touch-icon.png" width="44" height="44" alt="" style="display:block;border-radius:10px">` +
+    `<div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0f8a6c;margin-top:16px">THE MONTHLY BRIEFING</div>` +
+    `<div style="font-size:34px;line-height:1.1;font-weight:800;color:${INK};margin:8px 0 10px">Ascendant</div>` +
+    `<div style="font-size:14px;color:${MUTED}">IGCSE and A-Level Economics and Computer Science.</div></a></td></tr>` +
     `<tr><td style="padding:24px 24px 8px;font-family:${FONT}">${blocks(intro, COLOURS[0])}</td></tr>${cards}` +
     `<tr><td align="center" style="padding:12px 24px 34px;font-family:${FONT};font-size:12px;line-height:1.7;color:${MUTED}">` +
     `<p style="margin:0 0 10px">You are getting this because you asked for Ascendant news.</p>` +
