@@ -81,6 +81,28 @@
     button.disabled = false;
   }
 
+  // Fills a new issue from assets/newsletter.json. A tip or thought already in a sent issue is not used again.
+  async function build() {
+    const res = await fetch("../assets/newsletter.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("Could not read the content bank.");
+    const bank = await res.json();
+    const sent = issues.filter((i) => i.sent_at);
+    const since = sent.map((i) => i.sent_at.slice(0, 10)).sort().pop() || "";
+    const fresh = (list) => list.find((t) => !sent.some((i) => i.body.includes(t)));
+    const news = bank.news.filter((n) => n.date > since), tip = fresh(bank.tips), thought = fresh(bank.thoughts);
+    const parts = ["Hello. Here is what is new on Ascendant, and something to try."];
+    if (news.length) parts.push("## On the site | What's new\n" + news.map((n) => "- " + n.text).join("\n") + "\n\n[See your dashboard](https://ascendant.academy/dashboard/)");
+    if (tip) parts.push("## Study skills | Try this\n" + tip + "\n\n[Choose a lesson](https://ascendant.academy/)");
+    parts.push(`## Exams | Countdown\n{countdown ${bank.exam.date} | ${bank.exam.words}}\n${bank.exam.note}`);
+    if (thought) parts.push("## Education | Thought of the week\n> " + thought);
+    await show(null);
+    f.subject.value = "Ascendant: " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    f.body.value = parts.join("\n\n");
+    const gaps = [!news.length && "no site news since the last send", !tip && "no unused tip", !thought && "no unused thought"].filter(Boolean);
+    return "Issue built. Read it through, then Save." + (gaps.length ? ` Left out: ${gaps.join(", ")}.` : "");
+  }
+
+  $("#news-build").addEventListener("click", (e) => run(e.target, build));
   pick.addEventListener("change", () => show(issues.find((i) => String(i.id) === pick.value) || null));
   f.addEventListener("submit", (e) => e.preventDefault());
   $("#news-save").addEventListener("click", (e) => run(e.target, async () => { await save(); return "Saved."; }));
