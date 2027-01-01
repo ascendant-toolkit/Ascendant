@@ -50,7 +50,7 @@ function blocks(lines: string[], colour: string, now: number): string {
   return out.join("");
 }
 
-export function render(body: string, unsubscribe: string, now = Date.now()): string {
+export function render(body: string, unsubscribe: string, now = Date.now(), personal = ""): string {
   const intro: string[] = [], sections: { head: string; lines: string[] }[] = [];
   for (const line of body.replace(/\r/g, "").split("\n")) {
     if (line.startsWith("## ")) sections.push({ head: line.slice(3), lines: [] });
@@ -73,7 +73,7 @@ export function render(body: string, unsubscribe: string, now = Date.now()): str
     `<div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0f8a6c;margin-top:16px">STUDY BRIEFING</div>` +
     `<div style="font-size:34px;line-height:1.1;font-weight:800;color:${INK};margin:8px 0 10px">Ascendant</div>` +
     `<div style="font-size:14px;color:${MUTED}">IGCSE and A-Level Economics and Computer Science.</div></a></td></tr>` +
-    `<tr><td style="padding:24px 24px 8px;font-family:${FONT}">${blocks(intro, COLOURS[0], now)}</td></tr>${cards}` +
+    `<tr><td style="padding:24px 24px 8px;font-family:${FONT}">${blocks(intro, COLOURS[0], now)}</td></tr>${personal}${cards}` +
     `<tr><td align="center" style="padding:12px 24px 34px;font-family:${FONT};font-size:12px;line-height:1.7;color:${MUTED}">` +
     `<p style="margin:0 0 10px">You are getting this because you asked for Ascendant news.</p>` +
     `<p style="margin:0"><a href="${SITE}/profile/" style="color:${MUTED}">Manage preferences</a> &middot; <a href="${esc(unsubscribe)}" style="color:${MUTED}">Unsubscribe</a></p>` +

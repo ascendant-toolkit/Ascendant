@@ -2214,3 +2214,18 @@ May and June exams may feel far off, but one topic a week from now could leave t
 
 [Open Ascendant](https://ascendant.academy/)$news$
 where not exists (select 1 from public.newsletter_issues);
+
+
+-- ========== v25: personal progress in the newsletter, which the account can switch off ==========
+alter table public.newsletter_subs add column if not exists personal boolean not null default true;
+create or replace function public.news_personal() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select personal from newsletter_subs where email = lower(auth.jwt() ->> 'email')), true)
+$$;
+create or replace function public.news_set_personal(_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update newsletter_subs set personal = _on where email = lower(auth.jwt() ->> 'email');
+end $$;
+revoke all on function public.news_personal(), public.news_set_personal(boolean) from public, anon;
+grant execute on function public.news_personal(), public.news_set_personal(boolean) to authenticated;

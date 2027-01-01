@@ -11,11 +11,23 @@
     if (error) return;
     el.innerHTML = `<section class="card block"><h3>Newsletter</h3>
       <label class="chk"><input type="checkbox"${data ? " checked" : ""}> Email me the monthly newsletter: what is new, a study tip and offers.</label>
+      <label class="chk" data-personal hidden><input type="checkbox"> Include my progress, scores and next steps in it.</label>
       <p class="msg" aria-live="polite" hidden></p></section>`;
     const box = el.querySelector("input"), msg = el.querySelector(".msg");
+    const row = el.querySelector("[data-personal]"), mine = row.querySelector("input");
+    const show = () => { row.hidden = !(box.checked && !S.me?.is_admin && !S.me?.is_teacher); };
+    const { data: wants } = await S.sb.rpc("news_personal");
+    mine.checked = wants !== false;
+    show();
+    mine.addEventListener("change", async () => {
+      const { error: e } = await S.sb.rpc("news_set_personal", { _on: mine.checked });
+      if (e) { mine.checked = !mine.checked; return say(msg, "That did not save. Please try again.", false); }
+      say(msg, mine.checked ? "Your progress will be included." : "Your progress will be left out.", true);
+    });
     box.addEventListener("change", async () => {
       const { error: e } = await S.sb.rpc("news_set", { _on: box.checked });
       if (e) { box.checked = !box.checked; return say(msg, "That did not save. Please try again.", false); }
+      show();
       say(msg, box.checked ? "You are on the list." : "You will not get the newsletter.", true);
     });
   }

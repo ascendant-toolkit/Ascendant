@@ -106,5 +106,5 @@
     li.classList.add("on"); li.querySelector("small").textContent = "Earned";
   });
 
-  window.Rewards = { card };
+  window.Rewards = { card, stats };
 })();
