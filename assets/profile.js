@@ -295,7 +295,7 @@
         return `<section class="card block" data-accent="${c.accent}"><h3><a href="${S.base}${c.url}">${esc(c.title)}</a></h3>${chapterMap(c, done)}</section>`;
       }).join("");
       return `<section class="idcard"><h1>${esc(me.name)}</h1><p class="email">${esc(me.email)}${me.email2 ? ` · ${esc(me.email2)}` : ""}</p>${me.is_teacher ? '<p class="hint">Co-teacher: every subject is open to you.</p>' : ""}${subjectPanel(me)}
-        <p class="idcard-cta"><a class="btn" href="${S.base}dashboard/">Open your dashboard →</a></p></section><!--split-->
+        <p class="idcard-cta"><a class="btn" href="${S.base}dashboard/">Open your dashboard →</a>${me.is_admin ? ` <a class="btn ghost" href="${S.base}newsletter/">Newsletter</a>` : ""}</p></section><!--split-->
         <p class="hint">Course map. Each square is a chapter or syllabus section: filled means every activity is done, half means started, grey means nothing there yet.</p>${maps}${account}`;
     }
 
